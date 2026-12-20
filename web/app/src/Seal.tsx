@@ -13,6 +13,12 @@ export function sealState(verified: VerifyResult | null): SealState {
   if (verified.checks.length !== names.length || names.some((name, i) => verified.checks?.[i]?.name !== name)) {
     return "failed";
   }
+  if (verified.checks.some((c) => c.result === "failed")) {
+    return "failed";
+  }
+  if (verified.checks.some((c) => c.result !== "passed")) {
+    return "unverified";
+  }
   return "verified";
 }
 
@@ -25,9 +31,9 @@ export function witnessLine(lang: Lang, verified: VerifyResult | null): string {
     return t(lang, "witnessTime") + ": " + witness.name + " · " + verified.time;
   }
   if (verified.time) {
-    return t(lang, "witnessTime") + ": " + verified.time;
+    return t(lang, "selfDeclared") + ": " + verified.time;
   }
-  return t(lang, "selfDeclared");
+  return t(lang, "selfDeclaredNoTime");
 }
 
 export function hybridLine(lang: Lang, verified: VerifyResult | null): string {
@@ -85,16 +91,18 @@ function Mark({ kind }: { kind: "passed" | "failed" | "unchecked" | "pending" | 
 export function EvidenceSeal({
   lang,
   verified,
+  compact,
 }: {
   lang: Lang;
   verified: VerifyResult | null;
+  compact?: boolean;
 }) {
   const state = sealState(verified);
   const source =
     state === "verified" ? t(lang, "verified") : state === "failed" ? t(lang, "verifyFailed") : t(lang, "unverified");
   const mark = state === "verified" ? "verified" : state === "failed" ? "failed" : "unverified";
   return (
-    <div className={"seal seal-" + state} role="status">
+    <div className={"seal seal-" + state + (compact ? " seal-compact" : "")} role="status">
       <div className="seal-mark">
         <Mark kind={mark} />
       </div>

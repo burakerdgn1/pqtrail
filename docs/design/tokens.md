@@ -1,6 +1,6 @@
 # Tasarım token'ları
 
-Kod: `web/prototype/src/tokens.css`. Açık ve koyu tema `data-theme` ile seçilir. Harici font yoktur; yığın işletim sistemindeki yüzlerdir.
+Kod: `web/app/src/tokens.css` (prototip kopyası `web/prototype/src/tokens.css`). Açık ve koyu tema `data-theme` ile seçilir. Harici font yoktur; yığın işletim sistemindeki yüzlerdir. F5.2 aynı token’ları kullanır; yeni palet yoktur.
 
 ## Kimlik
 
@@ -67,6 +67,7 @@ Gövde `--step-1`. Tablo `--step-0`. Ekran başlığı `--step-3` serif.
 - **Önem rozeti:** kısa kod + tam sözcük.
 - **Defter tablosu:** sıkışık satır, mono kimlik, sağa hizalı sayı.
 - **Komut şeridi:** kopyalanabilir CLI; imza düğmesi yoktur.
-- **Adım listesi:** doğrulayıcının yedi kontrolü; ad, sonuç, anahtar kimliği, kararlı kod.
+- **Adım şeridi:** doğrulayıcının yedi kontrolü tek bakışta; numara, ad, sonuç. Anahtar kimliği teknik ayrıntıdadır.
 - **Bırakma alanı:** kesik çerçeveli dropzone; dosya alanı görünür, düğme değildir.
-- **Zaman bandı:** 2026–2035; BaFin/BSI işaretleri ve varlık konumu.
+- **Zaman bandı:** 2026–2035; BaFin/BSI işaretleri numaralıdır ve listedeki satıra bağlıdır. Mosca `x + y` ile `z` karşılaştırması yazılır.
+- **Merkle yolu:** yaprak, kardeş, kök düğümleri. Ham özet teknik ayrıntıdadır. `prefers-reduced-motion` iken yol statik kalır.

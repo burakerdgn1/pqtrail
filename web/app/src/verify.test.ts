@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { acceptanceView } from "./accept";
-import { sealState } from "./Seal";
-import { humanError, parseVerifyOutput } from "./verify";
+import { sealState, witnessLine } from "./Seal";
+import { humanError, parseVerifyOutput, type VerifyOk } from "./verify";
 
 describe("parseVerifyOutput", () => {
   it("rejects truncated WASM JSON", () => {
@@ -103,6 +103,23 @@ describe("parseVerifyOutput", () => {
     expect(sealState(result)).toBe("verified");
   });
 
+  it("does not light the verified seal when a named check is unchecked", () => {
+    const checks = sevenChecks();
+    checks[4] = { name: "witness-time", result: "unchecked", keyId: "", code: "" };
+    const result = parseVerifyOutput(
+      JSON.stringify({
+        ok: true,
+        checks,
+        decisionResults: [],
+        inclusion: [],
+        witnesses: [],
+      }),
+    );
+    expect(result.ok).toBe(true);
+    expect(sealState(result)).not.toBe("verified");
+    expect(sealState(result)).toBe("unverified");
+  });
+
   it("verifies only when ok is boolean true", () => {
     const result = parseVerifyOutput(
       JSON.stringify({
@@ -121,6 +138,60 @@ describe("decision validity", () => {
     const view = acceptanceView({ status: "accepted", fingerprint: "sha256:aa" }, null, true);
     expect(view.browser).toBe("unverified");
     expect(view.browser).not.toBe("valid");
+  });
+});
+
+describe("witnessLine", () => {
+  it("names the witness and writes the time when both are present", () => {
+    const line = witnessLine("en", okResult({
+      time: "2026-12-20T08:00:00Z",
+      witnesses: [{ name: "witness-a", time: "2026-12-20T08:00:00Z" }],
+    }));
+    expect(line).toContain("Witness time");
+    expect(line).toContain("witness-a");
+    expect(line).toContain("2026-12-20T08:00:00Z");
+    expect(line.toLowerCase()).not.toContain("self-declared");
+
+    const de = witnessLine("de", okResult({
+      time: "2026-12-20T08:00:00Z",
+      witnesses: [{ name: "witness-a", time: "2026-12-20T08:00:00Z" }],
+    }));
+    expect(de).toContain("Zeugenzeit");
+    expect(de).toContain("witness-a");
+    expect(de).toContain("2026-12-20T08:00:00Z");
+  });
+
+  it("labels a dated self-declaration as self-declared and writes the date", () => {
+    const line = witnessLine("en", okResult({ time: "2026-11-01T12:00:00Z", witnesses: [] }));
+    expect(line).toContain("Self-declared time");
+    expect(line).toContain("2026-11-01T12:00:00Z");
+    expect(line).not.toContain("Witness time");
+
+    const de = witnessLine("de", okResult({ time: "2026-11-01T12:00:00Z", witnesses: [] }));
+    expect(de).toContain("Selbst angegebene Zeit");
+    expect(de).toContain("2026-11-01T12:00:00Z");
+    expect(de).not.toContain("Zeugenzeit");
+  });
+
+  it("says there is no time when a self-declaration has no date", () => {
+    const line = witnessLine("en", okResult({ time: "", witnesses: [] }));
+    expect(line.toLowerCase()).toContain("self-declared");
+    expect(line.toLowerCase()).toContain("no time");
+    expect(line).not.toContain("Witness time");
+    expect(line.toLowerCase()).not.toContain("witness time");
+
+    const de = witnessLine("de", okResult({ time: "", witnesses: [] }));
+    expect(de).toContain("Selbst angegeben");
+    expect(de.toLowerCase()).toMatch(/keine zeit/);
+    expect(de).not.toContain("Zeugenzeit");
+  });
+
+  it("does not present a time source before verification succeeds", () => {
+    expect(witnessLine("en", null)).toBe("Evidence time: not yet verified in this browser");
+    expect(witnessLine("de", null)).toBe("Nachweiszeit: in diesem Browser noch nicht geprüft");
+    expect(witnessLine("en", { ok: false, code: "evidence: malformed bundle", error: "bad" })).toBe(
+      "Evidence time: not yet verified in this browser",
+    );
   });
 });
 
@@ -163,6 +234,24 @@ describe("humanError", () => {
     }
   });
 });
+
+function okResult(partial: Partial<VerifyOk> = {}): VerifyOk {
+  return {
+    ok: true,
+    legacy: false,
+    time: "",
+    cbom: "",
+    result: "",
+    report: "",
+    decisions: 0,
+    statements: 0,
+    decisionResults: [],
+    checks: sevenChecks(),
+    inclusion: [],
+    witnesses: [],
+    ...partial,
+  };
+}
 
 function sevenChecks() {
   return [

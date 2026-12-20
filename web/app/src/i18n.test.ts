@@ -20,4 +20,13 @@ describe("i18n", () => {
     expect(t("en", "couldNotVerify")).toBe("Could not be verified");
     expect(t("de", "couldNotVerify")).toBe("Konnte nicht verifiziert werden");
   });
+
+  it("says a self-declaration without a date has no time", () => {
+    expect(t("en", "selfDeclaredNoTime").toLowerCase()).toContain("self-declared");
+    expect(t("en", "selfDeclaredNoTime").toLowerCase()).toContain("no time");
+    expect(t("en", "selfDeclaredNoTime")).not.toContain("Witness time");
+    expect(t("de", "selfDeclaredNoTime")).toContain("Selbst angegebene Zeit");
+    expect(t("de", "selfDeclaredNoTime").toLowerCase()).toMatch(/keine zeit/);
+    expect(t("de", "selfDeclaredNoTime")).not.toContain("Zeugenzeit");
+  });
 });

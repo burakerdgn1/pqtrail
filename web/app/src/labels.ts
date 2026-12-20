@@ -31,14 +31,18 @@ export function countAssetResolutions(assets: { resolution: string }[]): {
   return { resolved, unresolved };
 }
 
+export function shortId(value: string): string {
+  if (!value) return "—";
+  if (value.length <= 18) return value;
+  return value.slice(0, 8) + "…" + value.slice(-6);
+}
+
 export function merklePanelCopy(
   lang: Lang,
   path: { computedRoot: string; checkpointRoot: string; leafHash: string },
   merkleResult: string,
 ): { roots: string; leaf: string } {
-  const leaf = path.leafHash
-    ? t(lang, "leafHash") + ": " + path.leafHash
-    : t(lang, "leafUnbound");
+  const leaf = path.leafHash ? t(lang, "leafBound") : t(lang, "leafUnbound");
   const equal = path.computedRoot !== "" && path.computedRoot === path.checkpointRoot;
   const roots = merkleResult === "passed" && equal ? t(lang, "rootsMatch") : t(lang, "rootsDiffer");
   return { roots, leaf };

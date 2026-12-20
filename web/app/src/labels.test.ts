@@ -5,6 +5,7 @@ import {
   findingStatusLabel,
   historyChangeLabel,
   merklePanelCopy,
+  shortId,
 } from "./labels";
 
 describe("labels", () => {
@@ -37,5 +38,20 @@ describe("labels", () => {
     expect(merklePanelCopy("en", equal, "failed").roots).not.toBe(t("en", "rootsMatch"));
     expect(merklePanelCopy("en", equal, "unchecked").roots).not.toBe(t("en", "rootsMatch"));
     expect(merklePanelCopy("en", { ...equal, leafHash: "" }, "passed").leaf).toMatch(/not bound/i);
+  });
+
+  it("keeps the default merkle leaf line free of the raw hash", () => {
+    const copy = merklePanelCopy("en", { computedRoot: "abc", checkpointRoot: "abc", leafHash: "a".repeat(64) }, "passed");
+    expect(copy.leaf).toBe(t("en", "leafBound"));
+    expect(copy.leaf).not.toContain("a".repeat(64));
+    expect(merklePanelCopy("de", { computedRoot: "abc", checkpointRoot: "abc", leafHash: "b".repeat(64) }, "passed").leaf).toBe(
+      t("de", "leafBound"),
+    );
+  });
+
+  it("shortens long identifiers without dropping the ends", () => {
+    expect(shortId("")).toBe("—");
+    expect(shortId("pqtrail.local/log")).toBe("pqtrail.local/log");
+    expect(shortId("ed25519:6a474592ec8d5df32290473cdfc16135")).toBe("ed25519:…c16135");
   });
 });

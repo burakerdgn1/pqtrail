@@ -93,11 +93,38 @@ export function tickLabel(date: string): string {
   return date.slice(5);
 }
 
+/** Band layout contract. CSS in app.css follows these rem/px values. */
+export const bandLayout = {
+  tickMinPx: 24,
+  rowPitchRem: 2.25,
+  tickOriginRem: 1.3,
+  sameDateMaxAbsOffsetRem: 0.55,
+  sameDateSpreadRem: 0.5,
+  threatLabel: "above-ticks" as const,
+};
+
+export function tickRow(date: string, id: string): 0 | 1 | 2 {
+  const idx = milestones.findIndex((m) => m.id === id);
+  if (idx < 0) {
+    return 0;
+  }
+  const same = milestones.filter((m) => m.date === date);
+  if (same.length >= 2) {
+    const i = same.findIndex((m) => m.id === id);
+    return i <= 0 ? 0 : 2;
+  }
+  return (idx % 3) as 0 | 1 | 2;
+}
+
 export function tickOffset(date: string, id: string): number {
   const same = milestones.filter((m) => m.date === date);
   const i = same.findIndex((m) => m.id === id);
   if (same.length < 2 || i < 0) {
     return 0;
   }
-  return (i - (same.length - 1) / 2) * 1.4;
+  const spread = bandLayout.sameDateSpreadRem;
+  if (date >= "2035-12-31") {
+    return -spread * (same.length - 1 - i);
+  }
+  return (i - (same.length - 1) / 2) * spread;
 }

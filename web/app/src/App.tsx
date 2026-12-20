@@ -29,19 +29,15 @@ import {
 import { approveCommand, requestCommand, revokeCommand } from "./data";
 import { graphFromAssets, graphFromCBOM, graphWindow } from "./graph";
 import { t, type Lang } from "./i18n";
-import {
-  countAssetResolutions,
-  findingStatusLabel,
-  historyChangeLabel,
-  merklePanelCopy,
-} from "./labels";
-import { datePos, milestones, tickLabel, tickOffset } from "./milestones";
-import { moscaBars, moscaDefaults, moscaFor } from "./mosca";
+import { countAssetResolutions, findingStatusLabel, historyChangeLabel } from "./labels";
+import { milestones } from "./milestones";
+import { moscaFor } from "./mosca";
 import { cbomFromPackage, decisionsFromPackage, evaluationFromPackage, packageBodiesReadable, verifiedForPackage, type PackageDecision } from "./package";
-import { EvidenceSeal, StatusMark } from "./Seal";
+import { EvidenceSeal } from "./Seal";
 import { skipToContent } from "./skip";
 import { useApp } from "./state";
-import { checkTitle, humanError, verifyPackage, type InclusionPath, type VerifyResult } from "./verify";
+import { Timeline } from "./Timeline";
+import { VerifyScreen } from "./VerifyScreen";
 
 type Severity = "critical" | "high" | "medium" | "low" | "info";
 
@@ -175,6 +171,7 @@ function Shell() {
       <div className="shell">
         <aside className="spine">
           <p className="brand">{t(lang, "product")}</p>
+          <p className="brand-sub">{t(lang, "ledger")}</p>
           <nav className="nav" aria-label={t(lang, "product")}>
             {nav.map((item) => (
               <Link
@@ -191,24 +188,22 @@ function Shell() {
         </aside>
         <div className="main">
           <header className="top">
-            <div>
-              <div className="muted">
-                {t(lang, "project")}: {project?.name ?? "—"}
-              </div>
-              {projects.data && projects.data.length > 1 ? (
-                <label>
-                  {t(lang, "selectProject")}{" "}
-                  <select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
-                    {projects.data.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ) : null}
-              <EvidenceSeal lang={lang} verified={sealVerified} />
+            <div className="project-row">
+              <span className="project-kicker">{t(lang, "project")}</span>
+              <strong className="project-name">{project?.name ?? "—"}</strong>
             </div>
+            {projects.data && projects.data.length > 1 ? (
+              <label className="project-select">
+                {t(lang, "selectProject")}{" "}
+                <select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+                  {projects.data.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
             <div className="tools">
               <button type="button" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
                 {theme === "light" ? t(lang, "themeDark") : t(lang, "themeLight")}
@@ -221,6 +216,7 @@ function Shell() {
                 </select>
               </label>
             </div>
+            <EvidenceSeal lang={lang} verified={sealVerified} compact />
           </header>
           <main id="content" className="content" tabIndex={-1}>
             <Outlet />
@@ -372,109 +368,15 @@ function Overview() {
   );
 }
 
-function yearPos(year: number): string {
-  return datePos(year + "-01-01");
-}
-
-function Timeline() {
-  const { lang } = useApp();
+function TimelineRoute() {
   const { assets, findings } = useProjectData();
-  const years = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
-  const findingByAsset = new Map<string, FindingItem[]>();
-  for (const f of findings.data ?? []) {
-    const list = findingByAsset.get(f.assetId) ?? [];
-    list.push(f);
-    findingByAsset.set(f.assetId, list);
-  }
   return (
-    <>
-      <h1>{t(lang, "timelineTitle")}</h1>
-      <p className="muted">{t(lang, "timelineNote")}</p>
-      <p>{t(lang, "moscaFormula")}</p>
-      <LoadState pending={assets.isPending || findings.isPending} error={assets.isError || findings.isError} />
-      <div className="band">
-        <div className="band-track">
-          {years.map((y) => (
-            <span
-              className={"band-year" + (milestones.some((m) => m.date.startsWith(String(y))) ? "" : " band-year-minor")}
-              key={y}
-              style={{ left: yearPos(y) }}
-            >
-              {y}
-            </span>
-          ))}
-          <span className="band-threat" style={{ left: yearPos(moscaDefaults.threatYear) }}>
-            <span>
-              {t(lang, "threatYear")} {moscaDefaults.threatYear}
-            </span>
-          </span>
-          {milestones.map((m) => {
-            const shift = tickOffset(m.date, m.id);
-            return (
-              <span
-                className="band-tick"
-                key={m.id}
-                style={{ left: "calc(" + datePos(m.date) + " + " + shift + "rem)" }}
-              >
-                {tickLabel(m.date)}
-              </span>
-            );
-          })}
-        </div>
-        <ol className="band-legend" aria-label={t(lang, "timelineTitle")}>
-          {milestones.map((m) => (
-            <li key={m.id}>
-              <span className="mono">{m.date}</span>
-              <span>{m.source}</span>
-              <span>{lang === "de" ? m.titleDe : m.titleEn}</span>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <ol className="asset-lanes">
-        {(assets.data ?? []).map((a) => {
-          const related = findingByAsset.get(a.id) ?? [];
-          const deadline = related.map((f) => f.deadline).filter(Boolean).sort()[0] ?? "";
-          const year = deadline ? Number(deadline.slice(0, 4)) : 2026;
-          const mosca = moscaFor(a.primitive);
-          const bars = mosca ? moscaBars(mosca) : null;
-          return (
-            <li key={a.id}>
-              <div className="lane-head">
-                <div className="lane-name">{a.name}</div>
-                <div className="mono">{deadline || t(lang, "actNow")}</div>
-              </div>
-              <div className="lane-track">
-                <span className={"lane-dot" + (!deadline ? " now" : "")} style={{ left: yearPos(year) }} />
-              </div>
-              {bars ? (
-                <div className="mosca">
-                  <div className="mosca-row">
-                    <span>{t(lang, "moscaNeed")}</span>
-                    <span className="mosca-bar need">
-                      <span style={{ width: bars.needPct + "%" }} />
-                    </span>
-                    <span className="n-inline">{bars.need}</span>
-                  </div>
-                  <div className="mosca-row">
-                    <span>{t(lang, "moscaHave")}</span>
-                    <span className="mosca-bar">
-                      <span style={{ width: bars.havePct + "%" }} />
-                    </span>
-                    <span className="n-inline">{bars.have}</span>
-                  </div>
-                </div>
-              ) : (
-                <p className="muted">{t(lang, "moscaNone")}</p>
-              )}
-              <div className="lane-meta">
-                <span className="mono">{a.occurrences.map((o) => o.location + ":" + o.line).join(", ")}</span>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </>
+    <Timeline
+      assets={assets.data ?? []}
+      findings={findings.data ?? []}
+      pending={assets.isPending || findings.isPending}
+      error={assets.isError || findings.isError}
+    />
   );
 }
 
@@ -889,279 +791,9 @@ function History() {
   );
 }
 
-function MerklePath({
-  paths,
-  lang,
-  merkleResult,
-}: {
-  paths: InclusionPath[];
-  lang: Lang;
-  merkleResult: string;
-}) {
-  const [entry, setEntry] = useState(paths[0]?.entry ?? "");
-  const [step, setStep] = useState(0);
-  const path = paths.find((p) => p.entry === entry) ?? paths[0];
-  const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  useEffect(() => {
-    if (!path || reduce) {
-      setStep(path ? path.siblings.length : 0);
-      return;
-    }
-    setStep(0);
-    const id = window.setInterval(() => {
-      setStep((n) => (n >= path.siblings.length ? n : n + 1));
-    }, 160);
-    return () => window.clearInterval(id);
-  }, [path, reduce]);
-  if (!path) {
-    return null;
-  }
-  const copy = merklePanelCopy(lang, path, merkleResult);
-  const match = copy.roots === t(lang, "rootsMatch");
-  const last = path.siblings.length;
-  return (
-    <section className="panel follow">
-      <h2>{checkTitle("merkle-inclusion", lang)}</h2>
-      <p className="muted">{t(lang, "merkleNote")}</p>
-      <div className="toolbar">
-        {paths.map((p) => (
-          <button
-            key={p.entry}
-            type="button"
-            className={"btn" + (p.entry === path.entry ? " selected-btn" : "")}
-            onClick={() => setEntry(p.entry)}
-          >
-            {p.entry}
-          </button>
-        ))}
-      </div>
-      <p>
-        {t(lang, "leafIndex")}: <span className="n-inline">{path.leafIndex}</span> · {t(lang, "treeSize")}:{" "}
-        <span className="n-inline">{path.treeSize}</span>
-      </p>
-      <p>
-        {path.leafHash ? (
-          <>
-            {t(lang, "leafHash")}: <span className="mono">{path.leafHash}</span>
-          </>
-        ) : (
-          copy.leaf
-        )}
-      </p>
-      <div className="toolbar">
-        <button type="button" className="btn" onClick={() => setStep((n) => Math.max(0, n - 1))} disabled={step <= 0}>
-          {t(lang, "merklePrev")}
-        </button>
-        <button type="button" className="btn" onClick={() => setStep((n) => Math.min(last, n + 1))} disabled={step >= last}>
-          {t(lang, "merkleNext")}
-        </button>
-        <span className="muted">
-          {t(lang, "merkleStep")}: <span className="n-inline">{step}</span> / <span className="n-inline">{last}</span>
-        </span>
-      </div>
-      <ol className="merkle">
-        <li className="on">{path.leafHash.slice(0, 12)}</li>
-        {path.siblings.map((sib, i) => (
-          <li key={sib + i} className={i < step ? "on" : undefined}>
-            {sib.slice(0, 12)}
-          </li>
-        ))}
-        <li className={step >= last ? (match ? "on" : "bad") : undefined}>{(path.computedRoot || "—").slice(0, 12)}</li>
-      </ol>
-      <p>{t(lang, "siblings")}:</p>
-      <ul className="sibs">
-        {path.siblings.map((sib) => (
-          <li className="mono" key={sib}>
-            {sib}
-          </li>
-        ))}
-      </ul>
-      <p>
-        {t(lang, "computedRoot")}: <span className="mono">{path.computedRoot || "—"}</span>
-      </p>
-      <p>
-        {t(lang, "checkpointRoot")}: <span className="mono">{path.checkpointRoot}</span>
-      </p>
-      <p>{copy.roots}</p>
-    </section>
-  );
-}
-
-function VerifyScreen() {
-  const { lang, verified, setVerified, packageText } = useApp();
+function VerifyRoute() {
   const { evidence } = useProjectData();
-  const [running, setRunning] = useState(false);
-  const [raw, setRaw] = useState("");
-  const [local, setLocal] = useState<VerifyResult | null>(verified);
-  const [checkedText, setCheckedText] = useState(packageText);
-  const [over, setOver] = useState(false);
-  const [keys, setKeys] = useState<"f4" | "sample">("f4");
-  const [usedKeys, setUsedKeys] = useState<"f4" | "sample" | "">("");
-
-  async function run(text: string, keySet: "f4" | "sample" = keys) {
-    setRunning(true);
-    setUsedKeys(keySet);
-    try {
-      const result = await verifyPackage(text, keySet);
-      const shown = verifiedForPackage(text, result) ?? result;
-      setCheckedText(text);
-      setLocal(shown);
-      setVerified(shown);
-      setRaw(JSON.stringify(result, null, 2));
-    } catch (err) {
-      const fail: VerifyResult = {
-        ok: false,
-        code: "empty",
-        error: err instanceof Error ? err.message : String(err),
-      };
-      setCheckedText(text);
-      setLocal(fail);
-      setVerified(fail);
-      setRaw(fail.error);
-    } finally {
-      setRunning(false);
-    }
-  }
-
-  const checks = local?.checks ?? [];
-  const failed = checks.find((c) => c.result === "failed");
-  const inclusion = local?.inclusion ?? [];
-  const merkleResult = checks.find((c) => c.name === "merkle-inclusion")?.result ?? "unchecked";
-  const decisionRows = local?.ok === true && Array.isArray(local.decisionResults) ? local.decisionResults : [];
-
-  return (
-    <>
-      <h1>{t(lang, "verifyTitle")}</h1>
-      <EvidenceSeal lang={lang} verified={verifiedForPackage(checkedText, local)} />
-      {evidence.isError ? <p>{t(lang, "evidenceLoadError")}</p> : null}
-      <label>
-        {t(lang, "keySet")}{" "}
-        <select value={keys} onChange={(e) => setKeys(e.target.value as "f4" | "sample")}>
-          <option value="f4">{t(lang, "keySetF4")}</option>
-          <option value="sample">{t(lang, "keySetSample")}</option>
-        </select>
-      </label>
-      <p className="muted">{keys === "f4" ? t(lang, "trustF4") : t(lang, "trustSample")}</p>
-      <label
-        className={"dropzone" + (over ? " over" : "")}
-        onDragEnter={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={async (e) => {
-          e.preventDefault();
-          setOver(false);
-          const file = e.dataTransfer.files[0];
-          if (file) {
-            await run(await file.text(), keys);
-          }
-        }}
-      >
-        <p>{t(lang, "drop")}</p>
-        <p className="muted">{t(lang, "dropHint")}</p>
-        <span className="drop-choose">{t(lang, "chooseFile")}</span>
-        <input
-          className="file-input"
-          type="file"
-          accept="application/json,.json"
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            if (file) {
-              await run(await file.text(), keys);
-            }
-          }}
-        />
-      </label>
-      <div className="toolbar">
-        <button
-          type="button"
-          className="btn"
-          disabled={!packageText}
-          onClick={() => void run(packageText, keys)}
-        >
-          {t(lang, "verifyApi")}
-        </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={async () => {
-            const text = await (await fetch("/demo/f4-package.json")).text();
-            setKeys("f4");
-            await run(text, "f4");
-          }}
-        >
-          {t(lang, "verifyDemo")}
-        </button>
-        <button
-          type="button"
-          className="btn"
-          onClick={async () => {
-            const text = await (await fetch("/demo/corrupt-signature.json")).text();
-            setKeys("sample");
-            await run(text, "sample");
-          }}
-        >
-          {t(lang, "verifyCorrupt")}
-        </button>
-      </div>
-      {usedKeys === "sample" ? <p>{t(lang, "sampleNoWitness")}</p> : null}
-      <ol className="steps">
-        {(checks.length
-          ? checks
-          : [
-              "ed25519",
-              "ml-dsa-65",
-              "merkle-inclusion",
-              "checkpoint",
-              "witness-time",
-              "trust-chain",
-              "decision-validity",
-            ].map((name) => ({ name, result: running ? "pending" : "unchecked", keyId: "", code: "" }))
-        ).map((c) => (
-          <li key={c.name} className={c.result === "failed" ? "step-failed" : undefined}>
-            <StatusMark result={c.result} lang={lang} />
-            <div>
-              <div>{checkTitle(c.name, lang)}</div>
-              <div className="muted">
-                {t(lang, "keyUsed")}: <span className="mono">{c.keyId || "—"}</span>
-                {c.code ? (
-                  <>
-                    {" "}
-                    · {t(lang, "errorCode")}: <span className="mono">{c.code}</span>
-                  </>
-                ) : null}
-              </div>
-              {c.result === "failed" ? <p>{humanError(c.code, lang, c.name)}</p> : null}
-            </div>
-          </li>
-        ))}
-      </ol>
-      {failed ? (
-        <p className="fail-banner">
-          {t(lang, "checkExplain")}: {checkTitle(failed.name, lang)} — {humanError(failed.code, lang, failed.name)}
-        </p>
-      ) : null}
-      {local && !local.ok && !failed ? <p>{humanError(local.code, lang)}</p> : null}
-      {inclusion.length ? <MerklePath paths={inclusion} lang={lang} merkleResult={merkleResult} /> : null}
-      {decisionRows.map((d) => (
-        <p key={d.id}>
-          <StatusMark result={d.valid ? "passed" : "failed"} lang={lang} /> {d.kind}
-          {d.reason ? " — " + d.reason : ""}
-        </p>
-      ))}
-      <details>
-        <summary>{t(lang, "technical")}</summary>
-        <pre className="tech" tabIndex={0}>
-          {raw || "—"}
-        </pre>
-      </details>
-    </>
-  );
+  return <VerifyScreen evidenceError={evidence.isError} />;
 }
 
 function safeEval(text: string) {
@@ -1177,8 +809,8 @@ const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", com
 const inventoryRoute = createRoute({ getParentRoute: () => rootRoute, path: "/inventory", component: Inventory });
 const findingsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/findings", component: Findings });
 const decisionsRoute = createRoute({ getParentRoute: () => rootRoute, path: "/decisions", component: Decisions });
-const verifyRoute = createRoute({ getParentRoute: () => rootRoute, path: "/verify", component: VerifyScreen });
-const timelineRoute = createRoute({ getParentRoute: () => rootRoute, path: "/timeline", component: Timeline });
+const verifyRoute = createRoute({ getParentRoute: () => rootRoute, path: "/verify", component: VerifyRoute });
+const timelineRoute = createRoute({ getParentRoute: () => rootRoute, path: "/timeline", component: TimelineRoute });
 const graphRoute = createRoute({ getParentRoute: () => rootRoute, path: "/graph", component: GraphScreen });
 const historyRoute = createRoute({ getParentRoute: () => rootRoute, path: "/history", component: History });
 
