@@ -177,3 +177,4 @@ Belirsiz noktalarda alınan en küçük mantıklı seçimler. Biçim: tarih, kar
 - 20.12.2026: İngilizce vitrinde imza kimliği yerel anahtardır; özel anahtar repo dışında kalır. Burak, F8 H2 ve insan-gerekli iç adları dış okur metninde durmaz. Alternatif: iç karar kodlarını vitrinde bırakmak.
 - 20.12.2026: GitHub deposu `burakerdgn1/pqtrail` herkese açıktır. Durum metni kaynağı ve v0.8.0 release'ini public yazar. Alternatif: depoyu hâlâ private gibi yazmak.
 - 20.12.2026: v0.8.0 GitHub release notları İngilizcedir; dış vitrinle aynı dil. Alternatif: release notlarını Türkçe bırakmak.
+- 20.12.2026: `SECURITY.md` güvenlik adresi `be871885@gmail.com` ve age 1.4.0 post-quantum açık anahtarıdır. Özel anahtar repo dışındadır. Alternatif: PGP anahtarı yayımlamak.

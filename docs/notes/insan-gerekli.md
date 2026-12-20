@@ -49,9 +49,9 @@ Kurallar yüzünden yapılmayan ya da insan kararı/eylemi gereken işler. Biçi
   10. `scripts/verify-release.sh DIST "$(git rev-parse --short HEAD)" cosign.pub` ile sağlama, provenance ve imzayı doğrula. COMMIT için `git rev-parse --short HEAD` kullan; sabit eski hash yazma. Kendi CBOM: `demo/own-cbom-2026-12-19/`.
   11. v0.8.0 imzalı artefaktlar public release'tedir: release, provenance ve CBOM. Biri eksikse sürümü "doğrulanabilir" diye yazma.
   12. Demo videosu ve blog yeri sendedir (F8 H4). Ajan video yüklemez.
-  13. `SECURITY.md` için yayın sonrası iletişim adresi ve PGP/age anahtarı sendedir. Adres yok; ajan uydurmadı. "Herkese açık issue açmayın" durur.
+  13. `SECURITY.md` iletişim adresi ve age açık anahtarı yayımlandı. Özel anahtar repo dışındadır. "Herkese açık issue açmayın" durur.
 
-- 20.12.2026 — **SECURITY.md iletişim adresi yok.** Herkese açık güvenlik adresi ve PGP/age anahtarı yayımlanmadı. Ajan adres uydurmadı. `SECURITY.md` "herkese açık issue açmayın" der. Eylem: adresi ve anahtarı sen yaz.
+- 20.12.2026 — **SECURITY.md iletişim adresi yayımlandı.** Adres `be871885@gmail.com`. Age 1.4.0 post-quantum açık anahtar `SECURITY.md` içindedir. Özel anahtar repo dışındadır; yayımlanmadı. "Herkese açık issue açmayın" durur.
 
 - 20.12.2026 — **GitHub kaynağı ve v0.8.0.** GitHub kaynağı herkese açıktır. v0.8.0 imzalı artefaktlar public release'tedir. Snapshot sürüm değildir. İmza yerel anahtardır; tlog yoktur. Doğrulama `--insecure-ignore-tlog` kullanır. `scripts/verify-release.sh` COMMIT değeri için `git rev-parse --short HEAD` kullan; sabit eski hash yazma. Eski snapshot imzası yeni ağaca kopyalanmaz.
 
