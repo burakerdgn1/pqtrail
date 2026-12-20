@@ -1,6 +1,6 @@
 # CBOMkit 2.5.0 yerel koşu — TR-02102-1
 
-Tarih: 19.12.2026. Bu kayıt çalışan CBOMkit 2.5.0 resmi imajına karşı yapılan yerel denemedir. PR gönderilmedi.
+Tarih: 19.12.2026. Bu kayıt çalışan CBOMkit 2.5.0 resmi imajına karşı yapılan yerel denemedir. CBOMkit PR açık: https://github.com/cbomkit/cbomkit/pull/467.
 
 İlk koşu aynı gün MD5 ve AES-ECB için `Not Applicable` gördü. Aynı gün yeniden koşuldu: itiraz edilen simetrik algoritma ve özet `quantum-vulnerable` olur; CBOMkit bunu `Not Quantum Safe` (`levelId` 1, uyumsuz) gösterir. CBOMkit 2.5.0'da ayrı bir `non-compliant` etiketi yoktur (`OPAResult.java`).
 
@@ -111,4 +111,4 @@ MD5, SHA-1 imzası, AES-ECB, 3DES, RC4 ve kısa RSA `Not Applicable` değildir.
 - Değerlendirme tarihi pakette `2026-12-19` olarak sabittir.
 - CBOMkit etiketi `Not Quantum Safe` yazar; MD5 kuantum kırılması değildir. Dört sonuçlu arayüzde uyumsuzluk bu etikete düşer.
 - BSI bu politikayı incelemedi.
-- Katkı GitHub'a gönderilmedi.
+- CBOMkit PR açık: https://github.com/cbomkit/cbomkit/pull/467. Maintainer yanıtı yok.

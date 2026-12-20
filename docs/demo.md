@@ -32,7 +32,7 @@ Bir bayt bozulunca `verify` düşer.
 
 ## 5. Yayın artefaktı
 
-Yayımlanmış ikili henüz yok. Yerel snapshot:
+v0.8.0 imzalı artefaktlar private GitHub deposundadır. Yerel snapshot:
 
 ```
 make snapshot-local

@@ -1,6 +1,6 @@
 # Güvenlik politikası
 
-pqtrail erken geliştirme aşamasındadır. Üretim kullanımı için uygun değildir. İlk public kaynak bu ağaçtır.
+pqtrail erken geliştirme aşamasındadır. Üretim kullanımı için uygun değildir. GitHub kaynağı private'tır; herkese açık değildir. v0.8.0 imzalı artefaktlar private depodadır.
 
 ## Açık bildirme
 Herkese açık bir güvenlik iletişim adresi henüz yoktur. Bulgularınızı doğrudan proje sahibine iletin; herkese açık issue açmayın.

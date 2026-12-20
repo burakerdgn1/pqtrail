@@ -1,8 +1,8 @@
 # Yayın
 
-İlk public kaynak bu ağaçtır. Eski f4–f7 geçmişi yoktur; tek kök commit vardır. Release artefaktları ayrıca eklenir. İmzalı GitHub release, provenance ve kendi CBOM release sayfasında birlikte durur. Biri eksikse sürüm "doğrulanabilir" diye yazılmaz.
+GitHub kaynağı private'tır; herkese açık değildir. v0.8.0 imzalı artefaktlar private depodadır: arşivler, `.sig` dosyaları, `checksums.txt`, `provenance.json`, `cbom.json` ve `cosign.pub`. İmzalı GitHub release, provenance ve kendi CBOM release sayfasında birlikte durur. Biri eksikse sürüm "doğrulanabilir" diye yazılmaz.
 
-GoReleaser 2.20.6 ve cosign v2.6.6 resmi GitHub yayınlarından alındı; SLSA doğrulayıcı inmedi. Provenance yerel kayıttır; SLSA Build L3 değildir. İmza yerel cosign anahtarıyla üretilir; `--tlog-upload=false`. Doğrulama `--insecure-ignore-tlog` kullanır. Rekor şeffaflığı yoktur. Kendi CBOM JS/TS tarayıcısına dayanır; Go envanteri değildir. Dondurulmuş dış ölçüm 0,933 / 0,833 kalır. F7 PR ve issue gönderilmedi. Üretim için değildir.
+GoReleaser 2.20.6 ve cosign v2.6.6 resmi GitHub yayınlarından alındı; SLSA doğrulayıcı inmedi. Provenance yerel kayıttır; SLSA Build L3 değildir. İmza yerel cosign anahtarıyla üretilir; `--tlog-upload=false`. Doğrulama `--insecure-ignore-tlog` kullanır. Rekor şeffaflığı yoktur. Kendi CBOM JS/TS tarayıcısına dayanır; Go envanteri değildir. Dondurulmuş dış ölçüm 0,933 / 0,833 kalır. F7 tartışması açıktır; maintainer yanıtı yoktur; benchmark yazısı yoktur; F7 kapanmadı. Üretim için değildir.
 
 ## İkili
 

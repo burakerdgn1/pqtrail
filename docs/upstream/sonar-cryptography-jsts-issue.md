@@ -1,10 +1,12 @@
 # Issue draft: JavaScript / TypeScript detection for sonar-cryptography
 
-Status: **prepared locally, not submitted**. The current sonar-cryptography
-tree was not downloaded in this session (pqtrail download rules). The design
-below is based on pqtrail's JS/TS scanner, its published measurements, and
-the role PLAN.md gives sonar-cryptography: Java, Python and Go today; JS/TS
-as a later contribution.
+Status: **no new issue was opened**. A comment was posted on the existing
+issue #521: https://github.com/cbomkit/sonar-cryptography/issues/521#issuecomment-7881427373.
+There is no maintainer reply yet. The current sonar-cryptography tree was
+not downloaded (pqtrail download rules). The design below is based on
+pqtrail's JS/TS scanner, its published measurements, and the role PLAN.md
+gives sonar-cryptography: Java, Python and Go today; JS/TS as a later
+contribution.
 
 ## Title
 
