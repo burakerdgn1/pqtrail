@@ -1,15 +1,18 @@
-# Güvenlik politikası
+# Security policy
 
-pqtrail erken geliştirme aşamasındadır. Üretim kullanımı için uygun değildir. GitHub kaynağı private'tır; herkese açık değildir. v0.8.0 imzalı artefaktlar private depodadır.
+pqtrail is in early development. It is not suitable for production use. GitHub source is private; not public. v0.8.0 signed artifacts are in the private repository.
 
-## Açık bildirme
-Herkese açık bir güvenlik iletişim adresi henüz yoktur. Bulgularınızı doğrudan proje sahibine iletin; herkese açık issue açmayın.
+## Reporting
 
-## Kapsam
-- `pqtrail verify` doğrulamayı atlatma (sahte bundle'ın geçmesi)
-- Taranan repo üzerinden tarayan makinede kod çalıştırma
-- Anahtar materyalinin çıktıya, log'a ya da CBOM'a sızması
-- Yayın artefaktının sağlaması, provenance'ı veya imzası
+No public security contact address exists. Send findings directly to the project owner. Do not open a public issue.
 
-## Bilinen sınırlar
-`docs/threat-model.md` içindeki "kalan risk" maddeleri bilinen sınırlardır. İmzalı GitHub release, provenance ve CBOM release sayfasında birlikte durur; biri eksikse "doğrulanabilir sürüm" denmez. İmza yerel cosign anahtarıdır (`--tlog-upload=false`); doğrulama `--insecure-ignore-tlog` kullanır; Rekor şeffaflığı yoktur.
+## Scope
+
+- Bypass of `pqtrail verify` (a forged bundle that still passes)
+- Code execution on the scanning machine through a scanned repository
+- Leakage of key material into output, logs, or the CBOM
+- Checksum, provenance, or signature of a release artifact
+
+## Known limits
+
+The remaining-risk items in `docs/threat-model.md` are known limits. A signed GitHub release, provenance, and CBOM must stand together. If one is missing, do not call it a verifiable release. The signature uses a local cosign key (`--tlog-upload=false`). Verification uses `--insecure-ignore-tlog`. There is no Rekor transparency. Provenance is a local record, not SLSA Build L3. The project's own CBOM is a JS/TS scan, not a Go inventory.
