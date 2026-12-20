@@ -21,7 +21,7 @@ Tarih: 20.12.2026. GitHub kaynağı herkese açıktır. v0.8.0 imzalı artefaktl
 | Kendi CBOM şeması | CycloneDX 1.7; JS/TS tarayıcısına dayanır; Go envanteri değildir |
 | Kaynak | GitHub kaynağı herkese açıktır |
 
-İmzasız snapshot sürüm diye yazılmaz. F7 tartışması açıktır; maintainer yanıtı yoktur; benchmark yazısı yoktur; F7 kapanmadı. Dondurulmuş dış ölçüm 0,933 / 0,833 kalır. Üretim için değildir.
+İmzasız snapshot sürüm diye yazılmaz. F7 tartışması açıktır; CBOMkit bakımcısı tabanın `2.x` olmasını istedi ve replay yapıldı; sonar bakımcı yanıtı yoktur; benchmark yazısı yoktur; F7 kapanmadı. Dondurulmuş dış ölçüm 0,933 / 0,833 kalır. Üretim için değildir.
 
 ## Sınırlar
 

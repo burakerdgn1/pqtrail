@@ -111,4 +111,4 @@ MD5, SHA-1 imzası, AES-ECB, 3DES, RC4 ve kısa RSA `Not Applicable` değildir.
 - Değerlendirme tarihi pakette `2026-12-19` olarak sabittir.
 - CBOMkit etiketi `Not Quantum Safe` yazar; MD5 kuantum kırılması değildir. Dört sonuçlu arayüzde uyumsuzluk bu etikete düşer.
 - BSI bu politikayı incelemedi.
-- CBOMkit PR açık: https://github.com/cbomkit/cbomkit/pull/467. Maintainer yanıtı yok.
+- CBOMkit PR açık: https://github.com/cbomkit/cbomkit/pull/467. 20.12.2026 bakımcı yanıtı: taban `2.x`. Replay yapıldı.

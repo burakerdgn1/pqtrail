@@ -43,4 +43,4 @@ v0.8.0 is already signed on the public release. The local snapshot from `make sn
 
 Recorded run: `demo/f8-senaryo-2026-12-19/`. If a video is recorded, the same steps apply; this repository does not upload video.
 
-Early development; not for production. The F7 discussion is open; there is no maintainer reply; there is no benchmark write-up; F7 is not closed.
+Early development; not for production. The F7 discussion is open; the CBOMkit maintainer asked to retarget PR 467 to `2.x` and that rebase is done; there is no sonar-cryptography maintainer reply; there is no benchmark write-up; F7 is not closed.

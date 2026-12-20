@@ -2,7 +2,7 @@
 
 GitHub source is public. v0.8.0 signed artifacts are on the public release: archives, `.sig` files, `checksums.txt`, `provenance.json`, `cbom.json`, and `cosign.pub`. The signed GitHub release, provenance, and own CBOM stand together on the release page. If any is missing, do not call the release verifiable.
 
-GoReleaser 2.20.6 and cosign v2.6.6 came from official GitHub releases; the SLSA verifier was not downloaded. Provenance is a local record; it is not SLSA Build L3. Signing uses a local cosign key with `--tlog-upload=false`. Verification uses `--insecure-ignore-tlog`. There is no Rekor transparency. The own CBOM is based on the JS/TS scanner; it is not a Go inventory. The frozen external measurement stays precision 0.933, recall 0.833. The F7 discussion is open; there is no maintainer reply; there is no benchmark write-up; F7 is not closed. Early development; not for production.
+GoReleaser 2.20.6 and cosign v2.6.6 came from official GitHub releases; the SLSA verifier was not downloaded. Provenance is a local record; it is not SLSA Build L3. Signing uses a local cosign key with `--tlog-upload=false`. Verification uses `--insecure-ignore-tlog`. There is no Rekor transparency. The own CBOM is based on the JS/TS scanner; it is not a Go inventory. The frozen external measurement stays precision 0.933, recall 0.833. The F7 discussion is open; the CBOMkit maintainer asked to retarget PR 467 to `2.x` and that rebase is done; there is no sonar-cryptography maintainer reply; there is no benchmark write-up; F7 is not closed. Early development; not for production.
 
 ## Binary
 

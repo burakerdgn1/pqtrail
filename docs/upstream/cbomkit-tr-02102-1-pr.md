@@ -1,7 +1,8 @@
 # Pull request: BSI TR-02102-1 policy for CBOMkit OPA compliance
 
 Status: **submitted**. Pull request: https://github.com/cbomkit/cbomkit/pull/467.
-The pull request is open. There is no maintainer reply yet.
+The pull request is open. Base: `2.x`. On 20.12.2026 the maintainer asked
+to replay the policy commit onto `2.x`; that rebase and base change are done.
 
 Target: [cbomkit/cbomkit](https://github.com/cbomkit/cbomkit).
 Default branch: `main`. Last stable release: 2.5.0. The 2.5.0 maintenance
@@ -49,12 +50,11 @@ BSI has not reviewed or endorsed them. Points that could not be verified in
 the source text are listed in the pqtrail policy pack.
 
 This contribution targets the 2.x OPA compliance interface (`opa/`,
-`docs/OPA_COMPLIANCE.md`, `/v1/data/policies/<policy_name>`). As of
-20.12.2026 that interface is still present on default branch `main`
-(`f35e45d6449814d71632ec8d109d7a7b2c396841`) and on `2.x`
-(`dcfc43b42d1d018c840eb8c60ab4829e1b4ce911`). It is absent from `3.x` and
-from the 3.0.0-beta tags, which use a separate `policies/` tree. The patch
-was not rewritten for 3.x.
+`docs/OPA_COMPLIANCE.md`, `/v1/data/policies/<policy_name>`). The pull
+request base is `2.x` (`dcfc43b42d1d018c840eb8c60ab4829e1b4ce911`). After
+#475, current `main` no longer carries `opa/`. The interface is absent
+from `3.x` and from the 3.0.0-beta tags, which use a separate `policies/`
+tree. The patch was not rewritten for 3.x.
 
 ## How it was checked
 
@@ -101,9 +101,9 @@ The patch also applied cleanly to branch `2.x` at
 `dcfc43b42d1d018c840eb8c60ab4829e1b4ce911`, whose `opa/` tree matches
 `main`. That apply is a local check, not a running 2.x deployment.
 
-Which base branch a pull request should use (`main` or `2.x`) is a
-maintainer question. The open pull request is
-https://github.com/cbomkit/cbomkit/pull/467. There is no maintainer reply yet.
+On 20.12.2026 the maintainer asked for base `2.x`. The policy commit was
+replayed onto `2.x` and the pull request base was changed to `2.x`. The
+open pull request is https://github.com/cbomkit/cbomkit/pull/467.
 
 ## Licence
 

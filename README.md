@@ -13,7 +13,7 @@ GitHub source is public (`github.com/burakerdgn1/pqtrail`). v0.8.0 signed artifa
 | policy | Policy packs work | NIS CG roadmap policy still rests on a secondary source. Unverified points: each pack's `UNVERIFIED.md` under `policy/` |
 | evidence | Hybrid signatures, local log, and offline verify work | Release signatures use a local cosign key with `--tlog-upload=false`. Verification uses `--insecure-ignore-tlog`. No Rekor transparency. Provenance is a local record, not SLSA Build L3. Detail: `docs/release.md`, `docs/adr/`, `docs/notes/f1-rapor.md` |
 | server/UI | Server and UI work | Detail: `docs/notes/f4-rapor.md`, `docs/notes/f5-rapor.md` |
-| limits | Early development; not for production. F7 discussion is open | CBOMkit PR https://github.com/cbomkit/cbomkit/pull/467. No maintainer reply. No benchmark write-up. F7 is not closed. GitHub source is public. v0.8.0 signed artifacts are on the public release |
+| limits | Early development; not for production. F7 discussion is open | CBOMkit PR https://github.com/cbomkit/cbomkit/pull/467. Maintainer asked to retarget the PR to `2.x`; that rebase is done. No benchmark write-up. F7 is not closed. GitHub source is public. v0.8.0 signed artifacts are on the public release |
 
 ## Quick start
 
@@ -103,7 +103,7 @@ Other measurement notes (Turkish): `docs/notes/olcum-f3.md`, `docs/notes/olcum-f
 - Own CBOM (`demo/own-cbom-2026-12-19/`) is a JS/TS scan of this tree. It is not a Go inventory. Go standard-library calls are absent from that CBOM.
 - Release signing uses a local cosign key and `--tlog-upload=false`. Verification uses `--insecure-ignore-tlog`. There is no Rekor transparency.
 - Provenance is a local record, not SLSA Build L3.
-- F7 discussion is open. CBOMkit PR: https://github.com/cbomkit/cbomkit/pull/467. sonar-cryptography: no new issue; comment on existing #521 at https://github.com/cbomkit/sonar-cryptography/issues/521#issuecomment-7881427373. No maintainer reply. No benchmark write-up. F7 is not closed.
+- F7 discussion is open. CBOMkit PR: https://github.com/cbomkit/cbomkit/pull/467. The maintainer asked to retarget that PR to `2.x`; the policy commit was replayed onto `2.x`. sonar-cryptography: no new issue; comment on existing #521 at https://github.com/cbomkit/sonar-cryptography/issues/521#issuecomment-7881427373. No sonar-cryptography maintainer reply. No benchmark write-up. F7 is not closed.
 - Dynamic uses (`eval`, computed module names) may be reported as `unresolved` or missed. See `docs/threat-model.md`.
 - Early development; not for production.
 
