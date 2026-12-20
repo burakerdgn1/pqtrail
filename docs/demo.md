@@ -32,14 +32,14 @@ One flipped byte makes `verify` fail.
 
 ## 5. Release artifact
 
-v0.8.0 signed artifacts are in the private GitHub repository. GitHub source is private; not public. Local snapshot:
+v0.8.0 signed artifacts are on the public GitHub release. GitHub source is public. Local snapshot:
 
 ```
 make snapshot-local
 scripts/verify-release.sh dist-snapshot "$(git rev-parse --short HEAD)"
 ```
 
-v0.8.0 is already signed in the private repository. The local snapshot from `make snapshot-local` remains unsigned and is not a release. Own CBOM: `demo/own-cbom-2026-12-19/`. The own CBOM is based on the JS/TS scanner; it is not a Go inventory. Schema CycloneDX 1.7.
+v0.8.0 is already signed on the public release. The local snapshot from `make snapshot-local` remains unsigned and is not a release. Own CBOM: `demo/own-cbom-2026-12-19/`. The own CBOM is based on the JS/TS scanner; it is not a Go inventory. Schema CycloneDX 1.7.
 
 Recorded run: `demo/f8-senaryo-2026-12-19/`. If a video is recorded, the same steps apply; this repository does not upload video.
 

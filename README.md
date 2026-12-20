@@ -4,7 +4,7 @@ pqtrail discovers cryptography in JS/TS source, certificate and key files, allow
 
 ## Status
 
-GitHub source is private (`github.com/burakerdgn1/pqtrail`); not public. v0.8.0 signed artifacts are in the private repository. Early development; not for production.
+GitHub source is public (`github.com/burakerdgn1/pqtrail`). v0.8.0 signed artifacts are on the public release. Early development; not for production.
 
 | Component | Status | Measurement / note |
 |---|---|---|
@@ -13,7 +13,7 @@ GitHub source is private (`github.com/burakerdgn1/pqtrail`); not public. v0.8.0 
 | policy | Policy packs work | NIS CG roadmap policy still rests on a secondary source. Unverified points: each pack's `UNVERIFIED.md` under `policy/` |
 | evidence | Hybrid signatures, local log, and offline verify work | Release signatures use a local cosign key with `--tlog-upload=false`. Verification uses `--insecure-ignore-tlog`. No Rekor transparency. Provenance is a local record, not SLSA Build L3. Detail: `docs/release.md`, `docs/adr/`, `docs/notes/f1-rapor.md` |
 | server/UI | Server and UI work | Detail: `docs/notes/f4-rapor.md`, `docs/notes/f5-rapor.md` |
-| limits | Early development; not for production. F7 discussion is open | CBOMkit PR https://github.com/cbomkit/cbomkit/pull/467. No maintainer reply. No benchmark write-up. F7 is not closed. GitHub source is private; not public. v0.8.0 signed artifacts are in the private repository |
+| limits | Early development; not for production. F7 discussion is open | CBOMkit PR https://github.com/cbomkit/cbomkit/pull/467. No maintainer reply. No benchmark write-up. F7 is not closed. GitHub source is public. v0.8.0 signed artifacts are on the public release |
 
 ## Quick start
 
@@ -52,7 +52,7 @@ bin/pqtrail verify bundle.json --log L --keys K --witness w/witness.vkey [--max-
 
 ## Verify v0.8.0
 
-v0.8.0 signed artifacts are in the private GitHub repository. GitHub source is private; not public. Download these files from that release into one directory:
+v0.8.0 signed artifacts are on the public GitHub release. GitHub source is public. Download these files from that release into one directory:
 
 - platform archives (`*.tar.gz`)
 - matching `.sig` files

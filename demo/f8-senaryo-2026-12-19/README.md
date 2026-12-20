@@ -15,6 +15,6 @@ Komutlar: `docs/demo.md`.
 
 - Hibrit TLS grubu bu senaryoda ölçülmedi. F6 kaydı: örnek uçta `X25519MLKEM768` yok; bulgu açık kalır.
 - Dondurulmuş dış ölçüm hedefi tutmadı: precision 0,933, recall 0,833.
-- v0.8.0 imzalı artefaktlar private depodadır. Yerel snapshot ayrıdır ve sürüm değildir.
+- v0.8.0 imzalı artefaktlar public release'tedir. Yerel snapshot ayrıdır ve sürüm değildir.
 
 Özel anahtar bu dizinde yoktur.

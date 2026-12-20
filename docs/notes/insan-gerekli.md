@@ -10,7 +10,7 @@ Kurallar yüzünden yapılmayan ya da insan kararı/eylemi gereken işler. Biçi
 
   **A. CBOMkit TR-02102-1 politikası (PR)**
 
-  1. GitHub'da [cbomkit/cbomkit](https://github.com/cbomkit/cbomkit) deposunu kendi hesabına fork et. `PQCA/cbomkit` bu adrese yönlenir. Bu depo pqtrail değildir; pqtrail private kalsın, public yapma.
+  1. GitHub'da [cbomkit/cbomkit](https://github.com/cbomkit/cbomkit) deposunu kendi hesabına fork et. `PQCA/cbomkit` bu adrese yönlenir. Bu depo pqtrail değildir. pqtrail GitHub kaynağı herkese açıktır.
   2. Fork'u yerelde ayrı bir dizine klonla, örneğin `~/Code/cbomkit-upstream`. pqtrail çalışma ağacına CBOMkit kodu kopyalama.
   3. Varsayılan dal `main`'dir. Son kararlı sürüm 2.5.0'dır; bakım dalı `2.x`. `3.x` ve `3.0.0-beta` etiketlerinde `opa/` yoktur. Yama `opa/tr_02102_1/` altına yeni dosyalar ekler; mevcut `quantum_safe` dosyasına dokunmaz. 3.x için yama uydurma.
   4. pqtrail çalışma ağacından yamayı uygula:
@@ -37,22 +37,22 @@ Kurallar yüzünden yapılmayan ya da insan kararı/eylemi gereken işler. Biçi
 
 - 19.12.2026 — **F8 yayın adımları Burak'tadır.** Ajan public repo açmadı, push etmedi, remote eklemedi. Kararlar: repo adı `pqtrail` (GitHub, Burak'ın hesabı); imza yerel cosign anahtarı; GoReleaser 2.20.6 ve cosign v2.6.6 indirildi (`docs/notes/indirmeler.md`). Sıra:
 
-  1. Repo adı ve barındırıcı: GitHub `burakerdgn1/pqtrail`. Depo private'tır; herkese açma.
+  1. Repo adı ve barındırıcı: GitHub `burakerdgn1/pqtrail`. Depo herkese açıktır.
   2. İmza kimliği seçildi: yerel anahtar. Özel anahtar repoya girmez; açık anahtar yayımlanır.
   3. GoReleaser ve cosign R2 onayı verildi ve indirildi. SLSA doğrulayıcı inmedi; provenance yerel kayıttır.
   4. Temiz ağaç: `scripts/export-public.sh ~/Code/pqtrail-public` sonra `scripts/check-public.sh ~/Code/pqtrail-public`.
   5. `~/Code/pqtrail-public` içinde `git init`, tek kök commit. Eski `f4`…`f7` geçmişini kopyalama.
   6. Yeni klonda `npm ci --ignore-scripts` ve `make check`.
-  7. GitHub kaynağı private depodadır. Ajan push etmez. Depoyu herkese açma.
+  7. GitHub kaynağı herkese açıktır. Ajan push etmez.
   8. Araçlar kurulunca `make release-snapshot` veya `make snapshot-local`. İmzasız snapshot sürüm değildir.
   9. Yerel anahtar: `COSIGN_PASSWORD` ortamda, `make sign-local DIST=… COSIGN_KEY=~/.pqtrail-release/cosign.key`. Keyless kip çalıştırılmaz.
   10. `scripts/verify-release.sh DIST "$(git rev-parse --short HEAD)" cosign.pub` ile sağlama, provenance ve imzayı doğrula. COMMIT için `git rev-parse --short HEAD` kullan; sabit eski hash yazma. Kendi CBOM: `demo/own-cbom-2026-12-19/`.
-  11. v0.8.0 imzalı artefaktlar private depodadır: release, provenance ve CBOM. Biri eksikse sürümü "doğrulanabilir" diye yazma.
+  11. v0.8.0 imzalı artefaktlar public release'tedir: release, provenance ve CBOM. Biri eksikse sürümü "doğrulanabilir" diye yazma.
   12. Demo videosu ve blog yeri sendedir (F8 H4). Ajan video yüklemez.
   13. `SECURITY.md` için yayın sonrası iletişim adresi ve PGP/age anahtarı sendedir. Adres yok; ajan uydurmadı. "Herkese açık issue açmayın" durur.
 
 - 20.12.2026 — **SECURITY.md iletişim adresi yok.** Herkese açık güvenlik adresi ve PGP/age anahtarı yayımlanmadı. Ajan adres uydurmadı. `SECURITY.md` "herkese açık issue açmayın" der. Eylem: adresi ve anahtarı sen yaz.
 
-- 20.12.2026 — **GitHub kaynağı ve v0.8.0.** GitHub kaynağı private'tır; herkese açık değildir. v0.8.0 imzalı artefaktlar private depodadır. Snapshot sürüm değildir. İmza yerel anahtardır; tlog yoktur. Doğrulama `--insecure-ignore-tlog` kullanır. `scripts/verify-release.sh` COMMIT değeri için `git rev-parse --short HEAD` kullan; sabit eski hash yazma. Eski snapshot imzası yeni ağaca kopyalanmaz. Depoyu herkese açma.
+- 20.12.2026 — **GitHub kaynağı ve v0.8.0.** GitHub kaynağı herkese açıktır. v0.8.0 imzalı artefaktlar public release'tedir. Snapshot sürüm değildir. İmza yerel anahtardır; tlog yoktur. Doğrulama `--insecure-ignore-tlog` kullanır. `scripts/verify-release.sh` COMMIT değeri için `git rev-parse --short HEAD` kullan; sabit eski hash yazma. Eski snapshot imzası yeni ağaca kopyalanmaz.
 
 - 19.12.2026 — **Cosign bayrak denemesi kamu Rekor günlüğüne bir kayıt yazdı.** Yerel anahtar varsayılanı `--tlog-upload=true` olduğu için, `hello` içerikli deneme dosyası geçici bir test anahtarıyla imzalanıp yüklendi (tlog index `4496625159`). Yayın anahtarı ve yayın arşivi yüklenmedi. Betikler artık `--tlog-upload=false` kullanır. Eylem: kaydı silmek mümkün değil; yayın imzasını Rekor'a yükleme.

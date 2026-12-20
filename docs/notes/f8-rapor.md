@@ -1,6 +1,6 @@
 # F8 raporu
 
-Tarih: 20.12.2026. GitHub kaynağı private'tır; herkese açık değildir. v0.8.0 imzalı artefaktlar private depodadır. GoReleaser 2.20.6 ve cosign v2.6.6 resmi GitHub yayınlarından indirildi.
+Tarih: 20.12.2026. GitHub kaynağı herkese açıktır. v0.8.0 imzalı artefaktlar public release'tedir. GoReleaser 2.20.6 ve cosign v2.6.6 resmi GitHub yayınlarından indirildi.
 
 ## Yapılanlar
 
@@ -16,10 +16,10 @@ Tarih: 20.12.2026. GitHub kaynağı private'tır; herkese açık değildir. v0.8
 
 | Ölçüt | Durum |
 |---|---|
-| İmzalı sürüm | v0.8.0 imzalı artefaktlar private depodadır: arşivler, `.sig`, provenance ve CBOM. Snapshot sürüm değildir |
+| İmzalı sürüm | v0.8.0 imzalı artefaktlar public release'tedir: arşivler, `.sig`, provenance ve CBOM. Snapshot sürüm değildir |
 | Provenance doğrulaması | Yerel kayıttır. SLSA Build L3 değildir |
 | Kendi CBOM şeması | CycloneDX 1.7; JS/TS tarayıcısına dayanır; Go envanteri değildir |
-| Kaynak | GitHub kaynağı private'tır; herkese açık değildir |
+| Kaynak | GitHub kaynağı herkese açıktır |
 
 İmzasız snapshot sürüm diye yazılmaz. F7 tartışması açıktır; maintainer yanıtı yoktur; benchmark yazısı yoktur; F7 kapanmadı. Dondurulmuş dış ölçüm 0,933 / 0,833 kalır. Üretim için değildir.
 

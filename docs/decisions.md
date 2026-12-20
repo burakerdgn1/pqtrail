@@ -175,3 +175,4 @@ Belirsiz noktalarda alınan en küçük mantıklı seçimler. Biçim: tarih, kar
 - 20.12.2026: Vitrine documents (README.md, SECURITY.md, docs/release.md, docs/demo.md) are English; internal notes stay Turkish. Alternative: keep all documentation in Turkish.
 - 20.12.2026: İngilizce README Status tablosu dış okur için scanner, CBOM, policy, evidence, server/UI ve limits satırlarına iner; F1–F8 iç günlüğü tabloya yığılmaz, ayrıntı docs'ta kalır. Alternatif: faz faz durum tablosunu bırakmak.
 - 20.12.2026: İngilizce vitrinde imza kimliği yerel anahtardır; özel anahtar repo dışında kalır. Burak, F8 H2 ve insan-gerekli iç adları dış okur metninde durmaz. Alternatif: iç karar kodlarını vitrinde bırakmak.
+- 20.12.2026: GitHub deposu `burakerdgn1/pqtrail` herkese açıktır. Durum metni kaynağı ve v0.8.0 release'ini public yazar. Alternatif: depoyu hâlâ private gibi yazmak.

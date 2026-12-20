@@ -1,6 +1,6 @@
 # Security policy
 
-pqtrail is in early development. It is not suitable for production use. GitHub source is private; not public. v0.8.0 signed artifacts are in the private repository.
+pqtrail is in early development. It is not suitable for production use. GitHub source is public. v0.8.0 signed artifacts are on the public release.
 
 ## Reporting
 
