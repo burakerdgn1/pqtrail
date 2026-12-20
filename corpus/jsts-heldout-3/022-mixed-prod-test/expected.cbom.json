@@ -1,0 +1,86 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "022-mixed-prod-test"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/token.js",
+      "name": "src/token.js"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/token.test.js",
+      "name": "src/token.test.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/token.js",
+            "line": 4,
+            "offset": 10,
+            "symbol": "crypto.createHash",
+            "additionalContext": "node:crypto.createHash"
+          },
+          {
+            "location": "src/token.test.js",
+            "line": 4,
+            "offset": 18,
+            "symbol": "createHash",
+            "additionalContext": "node:crypto.createHash pqtrail:context=test"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/token.js",
+        "file:src/token.test.js"
+      ]
+    },
+    {
+      "ref": "file:src/token.js",
+      "dependsOn": [
+        "crypto:sha-256"
+      ]
+    },
+    {
+      "ref": "file:src/token.test.js",
+      "dependsOn": [
+        "crypto:sha-256"
+      ]
+    }
+  ]
+}

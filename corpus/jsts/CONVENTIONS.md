@@ -341,7 +341,7 @@ OpenSSL digest aliases name the digest: `createHash('RSA-SHA256')` -> SHA-256.
 | @noble/post-quantum `<set>.keygen/sign/verify/encapsulate/decapsulate` | the parameter set |
 | @noble/secp256k1, @noble/ed25519, secp256k1 | sign / verify / shared secret |
 | crypto-js | hashes, `Hmac*`, `PBKDF2` (without `hasher` -> PBKDF2, the default changed between releases), `EvpKDF`, `<cipher>.encrypt/decrypt` (documented default mode CBC), `algo.*.create`, `lib.WordArray.random`; `SHA3` is Keccak-<outputLength, default 512> |
-| tweetnacl, libsodium-wrappers(-sumo), sodium-native | fixed algorithms; `box` gives X25519 and XSalsa20-Poly1305 |
+| tweetnacl, libsodium-wrappers(-sumo), sodium-native | fixed algorithms; `box` gives X25519 and XSalsa20-Poly1305; `nacl.auth` is HMAC-SHA-512-256; `nacl.scalarMult` and `nacl.scalarMult.base` are X25519; `crypto_generichash` is BLAKE2b-256/512 when the wrappers length or the sodium-native output buffer length is the constant 32/64 |
 | elliptic `new ec(curve)`, `new eddsa('ed25519')` | ECDSA-<curve> (as N `generateKeyPair('ec')`), Ed25519 |
 | argon2, @node-rs/argon2 | `hash`: `type` / `algorithm`, default Argon2id; `verify`: Argon2 |
 | bcrypt-nodejs, @node-rs/bcrypt | like bcrypt |

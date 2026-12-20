@@ -94,7 +94,8 @@ describe('node:crypto', () => {
 });
 
 describe('WebCrypto', () => {
-  table("const GCM = { name: 'AES-GCM', length: 256 };\nconst { subtle } = globalThis.crypto;", [
+  table("const GCM = { name: 'AES-GCM', length: 256 };\nconst { subtle } = globalThis.crypto;\nconst DIGEST = 'SHA-256';", [
+    ['subtle.digest(DIGEST, d);', 'SHA-256'],
     ['subtle.generateKey(GCM, true, []);', 'AES-256-GCM'],
     ['subtle.encrypt({ ...GCM, iv }, k, d);', 'AES-GCM'],
     ["subtle.importKey('raw', r, 'AES-GCM', false, []);", 'AES-GCM'],
@@ -211,11 +212,12 @@ describe('noble', () => {
 });
 
 describe('crypto-js', () => {
-  table("const CryptoJS = require('crypto-js');\nimport AES from 'crypto-js/aes';\nimport ecb from 'crypto-js/mode-ecb';\nimport sha256 from 'crypto-js/sha256';", [
+  table("const CryptoJS = require('crypto-js');\nimport AES from 'crypto-js/aes';\nimport ecb from 'crypto-js/mode-ecb';\nimport sha256 from 'crypto-js/sha256';\nconst aesOpts = { mode: CryptoJS.mode.CBC };", [
     ["CryptoJS.AES.encrypt('m', k);", 'AES-CBC'],
     ['CryptoJS.AES.encrypt(m, k, { mode: CryptoJS.mode.ECB, padding: CryptoJS.pad.Pkcs7 });', 'AES-ECB'],
     ['CryptoJS.AES.decrypt(m, k, { mode: CryptoJS.mode.CTR });', 'AES-CTR'],
     ['CryptoJS.AES.decrypt(m, k, opts);', U],
+    ['CryptoJS.AES.encrypt(m, k, aesOpts);', 'AES-CBC'],
     ['AES.encrypt(m, k, { mode: ecb });', 'AES-ECB'],
     ['CryptoJS.TripleDES.encrypt(m, k);', 'DES-EDE3-CBC'],
     ['CryptoJS.RC4.encrypt(m, k);', 'RC4'],
@@ -232,17 +234,24 @@ describe('crypto-js', () => {
 });
 
 describe('other packages', () => {
-  const B = "const nacl = require('tweetnacl');\nconst sodium = require('libsodium-wrappers');\nconst { ec: EC, eddsa } = require('elliptic');\nconst argon2 = require('argon2');\nconst NodeRSA = require('node-rsa');";
+  const B = "const nacl = require('tweetnacl');\nconst sodium = require('libsodium-wrappers');\nconst native = require('sodium-native');\nconst { ec: EC, eddsa } = require('elliptic');\nconst argon2 = require('argon2');\nconst NodeRSA = require('node-rsa');";
   table(B, [
     ['nacl.secretbox(m, n, k);', 'XSalsa20-Poly1305'],
     ['nacl.box(m, n, pk, sk);', 'X25519 + XSalsa20-Poly1305'],
     ['nacl.sign.detached.verify(m, s, k);', 'Ed25519'],
     ['nacl.sign.keyPair();', 'Ed25519'],
     ['nacl.hash(m);', 'SHA-512'],
+    ['nacl.auth(m, k);', 'HMAC-SHA-512-256'],
+    ['nacl.scalarMult.base(sk);', 'X25519'],
     ['sodium.crypto_secretbox_easy(m, n, k);', 'XSalsa20-Poly1305'],
     ['sodium.crypto_aead_xchacha20poly1305_ietf_encrypt(m, a, null, n, k);', 'XChaCha20-Poly1305'],
     ['sodium.crypto_sign_detached(m, k);', 'Ed25519'],
-    ['sodium.crypto_generichash(32, m);', 'BLAKE2b'],
+    ['sodium.crypto_generichash(32, m);', 'BLAKE2b-256'],
+    ['sodium.crypto_generichash(64, m);', 'BLAKE2b-512'],
+    ['sodium.crypto_generichash(n, m);', 'BLAKE2b'],
+    ['native.crypto_generichash(Buffer.alloc(32), m);', 'BLAKE2b-256'],
+    ['native.crypto_generichash(new Uint8Array(64), m);', 'BLAKE2b-512'],
+    ['native.crypto_generichash(out, m);', 'BLAKE2b'],
     ['sodium.crypto_pwhash(32, p, s, 2, 65536, sodium.crypto_pwhash_ALG_ARGON2ID13);', 'Argon2id'],
     ['sodium.crypto_pwhash(32, p, s, 2, 65536, alg);', 'Argon2'],
     ['sodium.randombytes_buf(24);', 'CSPRNG'],

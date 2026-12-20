@@ -1,0 +1,79 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "004-release-sign"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:sign.cjs",
+      "name": "sign.cjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsassa-pkcs1-sha-256",
+      "name": "RSASSA-PKCS1-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sign.cjs",
+            "line": 5,
+            "offset": 18,
+            "symbol": "crypto.createSign",
+            "additionalContext": "node:crypto.createSign"
+          },
+          {
+            "location": "sign.cjs",
+            "line": 11,
+            "offset": 20,
+            "symbol": "crypto.createVerify",
+            "additionalContext": "node:crypto.createVerify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createSign"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createVerify"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:sign.cjs"
+      ]
+    },
+    {
+      "ref": "file:sign.cjs",
+      "dependsOn": [
+        "crypto:rsassa-pkcs1-sha-256"
+      ]
+    }
+  ]
+}

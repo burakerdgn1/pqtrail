@@ -119,7 +119,10 @@ const tweetnacl: Rule = (_an, path) => {
     case 'box.before':
     case 'box.keyPair':
     case 'scalarMult':
+    case 'scalarMult.base':
       return one(api, A.x25519Asset());
+    case 'auth':
+      return one(api, A.macAsset('HMAC-SHA-512-256', 'HMAC'));
     case 'sign':
     case 'sign.open':
     case 'sign.detached':
@@ -173,6 +176,14 @@ const sodium: Rule = (an, path, args, mod) => {
     if (/ARGON2ID13$|_ALG_DEFAULT$|^2$/.test(alg)) return one(api, A.argon2Asset('Argon2id'));
     if (/ARGON2I13$|^1$/.test(alg)) return one(api, A.argon2Asset('Argon2i'));
     return one(api, A.argon2Asset('Argon2'));
+  }
+  if (/^crypto_generichash(?:_batch)?$/.test(name)) {
+    const first = args[0] && an.evaluate(args[0]);
+    // libsodium-wrappers: first arg is the output length. sodium-native: first arg is the output buffer.
+    const n = first?.k === 'num' ? first.v : first?.k === 'bytes' ? first.n : undefined;
+    if (n === 32) return one(api, A.hashAsset('blake2b256'));
+    if (n === 64) return one(api, A.hashAsset('blake2b512'));
+    return one(api, A.hashAsset('blake2b'));
   }
   const hit = SODIUM.find(([re]) => re.test(name));
   return hit && { api, assets: hit[1]() };
