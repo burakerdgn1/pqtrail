@@ -1,0 +1,106 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-036"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "3"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/net/mtls-server.cjs",
+      "name": "src/net/mtls-server.cjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:7a81e31e221839ad",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/net/mtls-server.cjs",
+            "line": 19,
+            "offset": 18,
+            "symbol": "createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/net/mtls-server.cjs"
+      ]
+    },
+    {
+      "ref": "file:src/net/mtls-server.cjs",
+      "dependsOn": [
+        "crypto:7a81e31e221839ad"
+      ]
+    }
+  ]
+}

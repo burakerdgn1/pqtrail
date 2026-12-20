@@ -1,0 +1,46 @@
+{
+  "id": "002-ec-selfsigned-sec1",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "certificate",
+  "description": "Self-signed ECDSA certificate; the key file starts with the EC PARAMETERS block that openssl ecparam writes. The parameters are neither key nor certificate.",
+  "keys": {
+    "a": "p-256"
+  },
+  "certs": {
+    "a": {
+      "subject": "dev.corpus.test",
+      "key": "a",
+      "sig": "ECDSA-SHA-256"
+    }
+  },
+  "files": [
+    {
+      "path": "certs/dev.crt",
+      "parts": [
+        {
+          "cert": "a"
+        }
+      ]
+    },
+    {
+      "path": "certs/dev-ec.pem",
+      "parts": [
+        {
+          "text": "-----BEGIN EC PARAMETERS-----\nBggqhkjOPQMBBw==\n-----END EC PARAMETERS-----\n"
+        },
+        {
+          "key": "a",
+          "format": "sec1"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "certs/dev.crt#1|certificate|X.509 ECDSA-SHA-256||resolved",
+    "certs/dev.crt#1|algorithm|ECDSA-SHA-256|signature|resolved",
+    "certs/dev.crt#1|algorithm|ECDSA-P-256|signature|resolved",
+    "certs/dev-ec.pem#2|material|private-key||resolved",
+    "certs/dev-ec.pem#2|algorithm|ECDSA-P-256|signature|resolved"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "011-replaced-certificate",
+  "source": "image",
+  "split": "dev",
+  "category": "deleted",
+  "description": "An upper layer replaces a certificate; only the upper one is in the image.",
+  "keys": {
+    "a": "rsa-2048",
+    "b": "p-256"
+  },
+  "certs": {
+    "a": {
+      "subject": "old.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    },
+    "b": {
+      "subject": "new.corpus.test",
+      "key": "b",
+      "sig": "ECDSA-SHA-256"
+    }
+  },
+  "image": {
+    "name": "app.tar",
+    "format": "docker",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "etc/tls/server.crt",
+            "parts": [
+              {
+                "cert": "a"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "path": "etc/tls/server.crt",
+            "parts": [
+              {
+                "cert": "b"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "expect": [
+    "etc/tls/server.crt#1|certificate|X.509 ECDSA-SHA-256||resolved",
+    "etc/tls/server.crt#1|algorithm|ECDSA-SHA-256|signature|resolved",
+    "etc/tls/server.crt#1|algorithm|ECDSA-P-256|signature|resolved"
+  ]
+}

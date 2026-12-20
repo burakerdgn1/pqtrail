@@ -1,0 +1,518 @@
+{
+ "../../corpus/jsts/001-require-crypto-md5/expected.cbom.json": {
+  "digest": "sha256:5cff8b206c5f18568f8cabba6eb97eacc8d32a80178f6ea9554941291aecaec8",
+  "refs": [
+   "crypto:4aa5e170819a6cfb",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/002-node-prefix-sha1/expected.cbom.json": {
+  "digest": "sha256:866140314fced6425a89c70a90f6529975399150f2b33133f752cc26c600c721",
+  "refs": [
+   "crypto:de02e6c855ed2579",
+   "file:index.cjs"
+  ]
+ },
+ "../../corpus/jsts/003-import-star-sha256/expected.cbom.json": {
+  "digest": "sha256:8a1992b05edf1780f7a79065f4b8e938a8a7db0700aeedc9acefdfe70a4f0fb8",
+  "refs": [
+   "crypto:7a81e31e221839ad",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/004-named-import-sha512/expected.cbom.json": {
+  "digest": "sha256:7a58acf216a316113911d730d5a5ac6200badb5331ff7c6c1074a855e3147cf2",
+  "refs": [
+   "crypto:274c6fd4ba11a3e3",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/005-aliased-destructuring-sha3/expected.cbom.json": {
+  "digest": "sha256:216c5363c362bc36dca90582f5c9a7c603eaa953355031a0a46db807bf6e1507",
+  "refs": [
+   "crypto:5306bf5cc81b2023",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/006-default-import-hmac/expected.cbom.json": {
+  "digest": "sha256:7ef5fd5c92df1c5d2c7829b7dbf04fd6e382ff6018f95db8464839a666868947",
+  "refs": [
+   "crypto:13f09834ee14387d",
+   "crypto:1e7e64b94231293d",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/007-cipher-aes-128-gcm/expected.cbom.json": {
+  "digest": "sha256:6f875b48e7e351aa6a1d3f035b7fa8040cf9b973f40ebf95f908155bcdb13137",
+  "refs": [
+   "crypto:c5140a736565c4e7",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/008-cipher-aes-256-cbc/expected.cbom.json": {
+  "digest": "sha256:eacd551e9538da0654625b6b008c7533d54b2829d67447d54f2d173306f71ebc",
+  "refs": [
+   "crypto:0a50961784150cd4",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/009-cipher-aes-128-ecb/expected.cbom.json": {
+  "digest": "sha256:c3e4289bcdee7e87654a3d799ffd9489361edd8d09385e5728884fa827702ab6",
+  "refs": [
+   "crypto:879accb05aa15b7f",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/010-legacy-3des-rc4/expected.cbom.json": {
+  "digest": "sha256:2d59c65c554e291c9e13a5a04ac52af734f1f8bec667c6874a567419a14bff47",
+  "refs": [
+   "crypto:b3412c5e720d9d40",
+   "crypto:cce00dcbab916ac6",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/011-cipher-chacha20-poly1305/expected.cbom.json": {
+  "digest": "sha256:7301874666572483c8484a288634f96afe8cd3b7bd0525f4bdc692dfa6be7ddb",
+  "refs": [
+   "crypto:dd3dd20828f3faca",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/012-create-sign-verify/expected.cbom.json": {
+  "digest": "sha256:7047cc58ea65da840c3b64cb126cb955cb92c04daf3b7523fc57c1a40014c519",
+  "refs": [
+   "crypto:3a48a831e4c9cf30",
+   "crypto:9515f11dc42cd86a",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/013-one-shot-sign-ed25519/expected.cbom.json": {
+  "digest": "sha256:8fb65ce1cc6549ba1ae72e6c4f91e12fa0e528d677f2b1e7ed65b715bd010a99",
+  "refs": [
+   "crypto:3a48a831e4c9cf30",
+   "crypto:d1ba68888bfc3064",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/014-rsa-keypair-2048/expected.cbom.json": {
+  "digest": "sha256:760544ca11f96625d6357260d2d1782dcaab752d30c4c479f971552d5c9377c4",
+  "refs": [
+   "crypto:2aa93a4c9b481915",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/015-rsa-keypair-sync-4096/expected.cbom.json": {
+  "digest": "sha256:40c5d0e077ca3fc54c27be879b018898aa231bccfa1c037f5d921e9f7329ffbd",
+  "refs": [
+   "crypto:9e374d14b3f33063",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/016-ec-keypair-nist-curves/expected.cbom.json": {
+  "digest": "sha256:1b56d8eca3c8a4837c0367b4d39c843930520dc188b8d28c9539112924e6c21f",
+  "refs": [
+   "crypto:417cb67e7dca9e99",
+   "crypto:efc49fb8c71f0a8c",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/017-ec-keypair-secp256k1-p256-alias/expected.cbom.json": {
+  "digest": "sha256:79dedcf8b3aefec380bec2403c45daa93dc0ac86a8055fc3ab44f8e1002eafaa",
+  "refs": [
+   "crypto:417cb67e7dca9e99",
+   "crypto:50b2faf50f6bbcf9",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/018-ed25519-x25519-keypairs/expected.cbom.json": {
+  "digest": "sha256:a1d148a1092480e73dc75b3056a256777ef8dcc3b01b3f701ea45ea673935eef",
+  "refs": [
+   "crypto:b0776719de424df0",
+   "crypto:d1ba68888bfc3064",
+   "file:index.cjs"
+  ]
+ },
+ "../../corpus/jsts/019-pbkdf2/expected.cbom.json": {
+  "digest": "sha256:e93dbcb48c227ac91a6c05677bd934c7ade06113e60a93342214171ac2cc7cbc",
+  "refs": [
+   "crypto:632fe46b0b11c352",
+   "crypto:664ca761bc8bc78a",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/020-scrypt/expected.cbom.json": {
+  "digest": "sha256:d2a4c18e694a1de7c17f25efcdc6d704b0b52dbeaeaecc398a0ca5b1f635fa79",
+  "refs": [
+   "crypto:9bc14c7901cf6d51",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/021-random-bytes/expected.cbom.json": {
+  "digest": "sha256:fe7f5c365784bd8782b6de9fd18fdba297db2c20414c1eaa969539296deb223f",
+  "refs": [
+   "crypto:473f39633de64458",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/022-diffie-hellman-ecdh/expected.cbom.json": {
+  "digest": "sha256:fb7b947f64e5719428982cea8b1dc29d548789ea33510b484c9e53a2ef7c2cbd",
+  "refs": [
+   "crypto:6a6b805046e0f178",
+   "crypto:898d18aac53109e6",
+   "crypto:d00d3af0c8d4ff6a",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/023-hkdf/expected.cbom.json": {
+  "digest": "sha256:3f712ef5778ec6ecab447652b73daeb3682913b1d5f0fc5613c8d25f45d57f46",
+  "refs": [
+   "crypto:fbd46491ad405afc",
+   "crypto:fdffa4a567c77255",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/024-webcrypto-global-digest/expected.cbom.json": {
+  "digest": "sha256:0588ad996076a3da4664e6ab06df7abc2230e27fefdea7a47f5ce92fd55ace91",
+  "refs": [
+   "crypto:1c1302e04e3391b4",
+   "crypto:7a81e31e221839ad",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/025-webcrypto-globalthis-ecdsa/expected.cbom.json": {
+  "digest": "sha256:3765911bddf66a1b3d1904dfc0c5374c9f27f2251be452581aff1a3752ffa963",
+  "refs": [
+   "crypto:417cb67e7dca9e99",
+   "crypto:82187624ebcfc916",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/026-webcrypto-require-rsassa/expected.cbom.json": {
+  "digest": "sha256:ebb9193a32f18fd55c6235a5e345b1ccdcbc54e9d41f2d266b2d197c880eef21",
+  "refs": [
+   "crypto:591820fb7ffd081d",
+   "crypto:9515f11dc42cd86a",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/027-webcrypto-hmac/expected.cbom.json": {
+  "digest": "sha256:ba005f3a5208ae5142d0625130e2447c7aa256acc2f9893de6c063784dc5e99d",
+  "refs": [
+   "crypto:1e7e64b94231293d",
+   "crypto:44a866b4a3b311f4",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/028-webcrypto-ed25519/expected.cbom.json": {
+  "digest": "sha256:8943317a00c81df4ead5cc2d389fef1bd7b8633e86db4aacbefe1e7d967faeec",
+  "refs": [
+   "crypto:d1ba68888bfc3064",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/029-webcrypto-aes-gcm/expected.cbom.json": {
+  "digest": "sha256:a2edca967efcd7f771cf5a46f245b205bbe30db19ea9bb592065d93e56bd7359",
+  "refs": [
+   "crypto:221eb50197b67068",
+   "crypto:473f39633de64458",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/030-webcrypto-aes-cbc/expected.cbom.json": {
+  "digest": "sha256:b0724166f4a48ab7a7a138a2d8478b83dc8e752433c5c9414129e40e39c146b0",
+  "refs": [
+   "crypto:7d9b693572dc9fe8",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/031-webcrypto-rsa-oaep/expected.cbom.json": {
+  "digest": "sha256:2df7c4dcb94a89ed20fcb912a5976e5a9116e446bb937ac5725e5e53ff0c53ec",
+  "refs": [
+   "crypto:12bcf105012ea48e",
+   "crypto:30bac614bdd481a3",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/032-webcrypto-derive-pbkdf2/expected.cbom.json": {
+  "digest": "sha256:f5a1914348d92608aa0e8eb7ad9631240d7a582ea6ebfae90c7ca045a52618fb",
+  "refs": [
+   "crypto:221eb50197b67068",
+   "crypto:632fe46b0b11c352",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/033-webcrypto-derive-ecdh/expected.cbom.json": {
+  "digest": "sha256:521746b8f33111ed892dff1133b8deb457e2ff495cbbea5c8429e1ec59fdc294",
+  "refs": [
+   "crypto:12606112a30792d7",
+   "crypto:c5140a736565c4e7",
+   "crypto:d00d3af0c8d4ff6a",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/034-webcrypto-derive-hkdf/expected.cbom.json": {
+  "digest": "sha256:f21d80b617a63a952defdc461f54b7b2614e00408761449d890091be06dc20d5",
+  "refs": [
+   "crypto:1e7e64b94231293d",
+   "crypto:fdffa4a567c77255",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/035-jose-signjwt-jwtverify/expected.cbom.json": {
+  "digest": "sha256:576a28dc4666e1c4ffa415b762a65edfd05fc5b7beab7912d85abad3362904da",
+  "refs": [
+   "crypto:1e7e64b94231293d",
+   "crypto:417cb67e7dca9e99",
+   "crypto:d1ba68888bfc3064",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/036-jose-namespace-keypair-multiline/expected.cbom.json": {
+  "digest": "sha256:97d566ceb5c1b33b4958c12a18351004672a4805c4371c32b1aa3dff54b9a912",
+  "refs": [
+   "crypto:d1ba68888bfc3064",
+   "crypto:efc49fb8c71f0a8c",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/037-jsonwebtoken-default-hs256/expected.cbom.json": {
+  "digest": "sha256:e1c873ab01c22587d41f5cb52aa3afb5e69d570964171bdb190d5d3d2b716b11",
+  "refs": [
+   "crypto:1e7e64b94231293d",
+   "crypto:9515f11dc42cd86a",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/038-jsonwebtoken-esm-es256-ps256/expected.cbom.json": {
+  "digest": "sha256:878c01466fc9412661070d33a0cb4418872b5ddddb5c09b7acd112d012c63065",
+  "refs": [
+   "crypto:058bb27e3a78b950",
+   "crypto:417cb67e7dca9e99",
+   "crypto:70c790472b351339",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/039-node-forge-hashes-rsa/expected.cbom.json": {
+  "digest": "sha256:8ff51636b3fbbb492ab6c70a3c9b885c3e5f61b2543dce8174ce392ea6768cb3",
+  "refs": [
+   "crypto:2aa93a4c9b481915",
+   "crypto:4aa5e170819a6cfb",
+   "crypto:de02e6c855ed2579",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/040-node-forge-ciphers/expected.cbom.json": {
+  "digest": "sha256:7cb7865ba87ddb08a76c2f5f23cab81c3cd4ddb921bc4e1679bdef184d808b76",
+  "refs": [
+   "crypto:59641c1387aae43b",
+   "crypto:7d9b693572dc9fe8",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/041-noble-curves/expected.cbom.json": {
+  "digest": "sha256:4db7eee2f4dc2c9d15d316dde036b8aaa55ce33b81718b5ba3195dca13eb7c3b",
+  "refs": [
+   "crypto:417cb67e7dca9e99",
+   "crypto:50b2faf50f6bbcf9",
+   "crypto:d1ba68888bfc3064",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/042-noble-hashes/expected.cbom.json": {
+  "digest": "sha256:3710d3a2414e82443632b691485e038f00f29af5d8ea5db47a0eedc4099d17b5",
+  "refs": [
+   "crypto:274c6fd4ba11a3e3",
+   "crypto:5306bf5cc81b2023",
+   "crypto:7a81e31e221839ad",
+   "crypto:de02e6c855ed2579",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/043-bcrypt/expected.cbom.json": {
+  "digest": "sha256:132105681fdf504081f3ee36eb3e883a39d13d6b493404a794703dead3daf4eb",
+  "refs": [
+   "crypto:546b59457451b8fa",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/044-hard-local-variable/expected.cbom.json": {
+  "digest": "sha256:d5429752b88eaac78679bf931f615e334a1aec9679d2e0b1c9a5e3acfb5d9b2f",
+  "refs": [
+   "crypto:7a81e31e221839ad",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/045-hard-same-file-const/expected.cbom.json": {
+  "digest": "sha256:531bc48040527ca3ac5553136dbf0438bb17efdc31a317f96d0e076767263b38",
+  "refs": [
+   "crypto:221eb50197b67068",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/046-hard-imported-const/expected.cbom.json": {
+  "digest": "sha256:f5fe12a1a9e68e818e294355d47ca7d279802f0450735332eb0d4ac3ea93c65f",
+  "refs": [
+   "crypto:1c1302e04e3391b4",
+   "crypto:664ca761bc8bc78a",
+   "file:main.mjs"
+  ]
+ },
+ "../../corpus/jsts/047-hard-concat-template/expected.cbom.json": {
+  "digest": "sha256:3c29be76e0b34af4505f5c936d0c3b277d6e1cf094cf5583ff0e3aa596af5a4c",
+  "refs": [
+   "crypto:0a50961784150cd4",
+   "crypto:7a81e31e221839ad",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/048-hard-object-property/expected.cbom.json": {
+  "digest": "sha256:241338484c206d3dbe05a43f3b947ee93ed6a3e6a259cd53dc1309f121df232e",
+  "refs": [
+   "crypto:1e7e64b94231293d",
+   "crypto:274c6fd4ba11a3e3",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/049-hard-param-single-caller/expected.cbom.json": {
+  "digest": "sha256:24df71424006e1339959a68864dfbbfdd93cac99da340898641611f170761a4c",
+  "refs": [
+   "crypto:e1041bb5e7029217",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/050-hard-dynamic-values/expected.cbom.json": {
+  "digest": "sha256:8cffd1693bdc72e0ac9216820fa9ca0b9cdb67741dfad732e8b77c61b8465996",
+  "refs": [
+   "crypto:058bb27e3a78b950",
+   "crypto:1ad0b08274436721",
+   "crypto:e1041bb5e7029217",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/051-hard-ternary/expected.cbom.json": {
+  "digest": "sha256:7a4e5584eb0bd5335b0394ad498bca2bccf18cc67f4fbe2a85799097f1216d62",
+  "refs": [
+   "crypto:e1041bb5e7029217",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/052-hard-reassigned-variable/expected.cbom.json": {
+  "digest": "sha256:0d30f98e1600f4afd9e49f441a38afae60ccc6306d43964797d1335e95e34ab8",
+  "refs": [
+   "crypto:e1041bb5e7029217",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/053-hard-typescript-as-const/expected.cbom.json": {
+  "digest": "sha256:8c4933c55f83fc03279499a88af451194d7a8e23a0852d152e2c3f9d848e1ba5",
+  "refs": [
+   "crypto:274c6fd4ba11a3e3",
+   "crypto:417cb67e7dca9e99",
+   "crypto:7a81e31e221839ad",
+   "file:index.ts"
+  ]
+ },
+ "../../corpus/jsts/054-hard-dynamic-webcrypto/expected.cbom.json": {
+  "digest": "sha256:3c14a3fbfbe63a61d2b3880a1910d5c42b8f34efaed37d3ae053a47e78164ece",
+  "refs": [
+   "crypto:058bb27e3a78b950",
+   "crypto:e1041bb5e7029217",
+   "file:index.ts"
+  ]
+ },
+ "../../corpus/jsts/055-fp-comments/expected.cbom.json": {
+  "digest": "sha256:da6d4905ce3913ae63bf2c26525ed342f782f8635a2b17bee80c0b3bcd8017ee",
+  "refs": []
+ },
+ "../../corpus/jsts/056-fp-strings/expected.cbom.json": {
+  "digest": "sha256:65e558c96b7ef70ff112422af4b330eeaa96582859e0de4dc91bad803cf220b2",
+  "refs": []
+ },
+ "../../corpus/jsts/057-fp-local-createhash/expected.cbom.json": {
+  "digest": "sha256:94b741b74e48c109afb780be72c6494b52e463276baa2b840223f9bc4a9c92b0",
+  "refs": []
+ },
+ "../../corpus/jsts/058-fp-shadowed-crypto/expected.cbom.json": {
+  "digest": "sha256:f200b3dfa5aa73d733a0228c01988e69413955b5de588325d02b0cadd7d156c7",
+  "refs": []
+ },
+ "../../corpus/jsts/059-fp-lookalike-modules/expected.cbom.json": {
+  "digest": "sha256:451cea5102ae876ba9c43b58b8a47a4f0956d4bb58b156efc6a2f62800b58197",
+  "refs": []
+ },
+ "../../corpus/jsts/060-fp-introspection/expected.cbom.json": {
+  "digest": "sha256:67e26d59ad5f98d181c6affe8362b8a2004578a55efaa5599c382c6cdef0f568",
+  "refs": []
+ },
+ "../../corpus/jsts/061-fp-typescript-types/expected.cbom.json": {
+  "digest": "sha256:09cc7fa40f28043fdf9b4e0f70ca2a8bea6045725865de425f4ec13d40c97594",
+  "refs": []
+ },
+ "../../corpus/jsts/062-fp-unrelated-methods/expected.cbom.json": {
+  "digest": "sha256:d399ab1761e54bdf011938c6eaf7659535a4c0a8e603fe8b700d99743ea4c722",
+  "refs": []
+ },
+ "../../corpus/jsts/063-mixed-real-and-fake/expected.cbom.json": {
+  "digest": "sha256:6a728633a54bbf6756cf206cf3460922d8f9ac2041241dd31a4d5e3fda122e1f",
+  "refs": [
+   "crypto:7a81e31e221839ad",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/064-context-test-files/expected.cbom.json": {
+  "digest": "sha256:c40c2ad1d654a75c925e0f6d65ed9f6ae698bc42b450b57e8f15d9efacbae012",
+  "refs": [
+   "crypto:473f39633de64458",
+   "crypto:4aa5e170819a6cfb",
+   "crypto:7a81e31e221839ad",
+   "file:examples/usage.mjs",
+   "file:src/digest.js",
+   "file:src/digest.test.js",
+   "file:test/fixtures/legacy.js"
+  ]
+ },
+ "../../corpus/jsts/065-context-lookalike-paths/expected.cbom.json": {
+  "digest": "sha256:51cea20d448f7a67d69d90a4fa0cb40122648cd1fb3b511d5ba95bbce2e96ab7",
+  "refs": [
+   "crypto:274c6fd4ba11a3e3",
+   "crypto:4aa5e170819a6cfb",
+   "file:src/latest/contest.js",
+   "file:src/testing/attest.js"
+  ]
+ },
+ "../../corpus/jsts/066-sign-null-key-same-scope/expected.cbom.json": {
+  "digest": "sha256:faca81947722c7862cc0e6f38b54bfc3897d98c05228256c62ae96d2c53850f9",
+  "refs": [
+   "crypto:2aa93a4c9b481915",
+   "crypto:417cb67e7dca9e99",
+   "crypto:591820fb7ffd081d",
+   "crypto:d1ba68888bfc3064",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/067-sign-null-key-callback-jwk/expected.cbom.json": {
+  "digest": "sha256:c8b5913c69b06a0edc3b993b775c9fcc93f8e3e7aa014bf128e0bf4edbc1e6d4",
+  "refs": [
+   "crypto:d1ba68888bfc3064",
+   "crypto:efc49fb8c71f0a8c",
+   "file:index.mjs"
+  ]
+ },
+ "../../corpus/jsts/068-hard-sign-null-unknown-key/expected.cbom.json": {
+  "digest": "sha256:4766426b87f9293a5c2e441526bcd1d47b72b39accc093462d577f3c63dffb22",
+  "refs": [
+   "crypto:2aa93a4c9b481915",
+   "crypto:3a48a831e4c9cf30",
+   "crypto:d1ba68888bfc3064",
+   "file:index.js"
+  ]
+ },
+ "../../corpus/jsts/069-occurrence-api/expected.cbom.json": {
+  "digest": "sha256:5c50070d66490521d4250d3f094fa0a2c421b6231b5d54c1e31e798c621a341f",
+  "refs": [
+   "crypto:3a48a831e4c9cf30",
+   "crypto:7a81e31e221839ad",
+   "file:index.js"
+  ]
+ }
+}

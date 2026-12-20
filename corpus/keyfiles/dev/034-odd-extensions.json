@@ -1,0 +1,67 @@
+{
+  "id": "034-odd-extensions",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "layout",
+  "description": "Keys and certificates under names that do not tell the content.",
+  "keys": {
+    "a": "rsa-2048",
+    "b": "p-384"
+  },
+  "certs": {
+    "a": {
+      "subject": "names.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    }
+  },
+  "files": [
+    {
+      "path": "backup/server.txt",
+      "parts": [
+        {
+          "cert": "a"
+        }
+      ]
+    },
+    {
+      "path": "backup/server.pem.bak",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs8"
+        }
+      ]
+    },
+    {
+      "path": "backup/credential",
+      "parts": [
+        {
+          "key": "b",
+          "format": "sec1"
+        }
+      ]
+    },
+    {
+      "path": "backup/cert.bin",
+      "parts": [
+        {
+          "cert": "a",
+          "der": true
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "backup/server.txt#1|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "backup/server.txt#1|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "backup/server.txt#1|algorithm|RSA-2048|pke|resolved",
+    "backup/server.pem.bak#1|material|private-key||resolved",
+    "backup/server.pem.bak#1|algorithm|RSA-2048|pke|resolved",
+    "backup/credential#1|material|private-key||resolved",
+    "backup/credential#1|algorithm|ECDSA-P-384|signature|resolved",
+    "backup/cert.bin|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "backup/cert.bin|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "backup/cert.bin|algorithm|RSA-2048|pke|resolved"
+  ]
+}

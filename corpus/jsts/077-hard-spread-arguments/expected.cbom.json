@@ -1,0 +1,167 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "077-hard-spread-arguments"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:index.js",
+      "name": "index.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:pbkdf2-hmac-sha-256",
+      "name": "PBKDF2-HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "PBKDF2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 7,
+            "offset": 10,
+            "symbol": "crypto.pbkdf2Sync",
+            "additionalContext": "node:crypto.pbkdf2Sync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.pbkdf2Sync"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 16,
+            "offset": 32,
+            "symbol": "crypto.createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-kdf",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 12,
+            "offset": 10,
+            "symbol": "crypto.pbkdf2Sync",
+            "additionalContext": "node:crypto.pbkdf2Sync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.pbkdf2Sync"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-unknown",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 15,
+            "offset": 28,
+            "symbol": "jwt.sign",
+            "additionalContext": "jsonwebtoken.sign"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jsonwebtoken.sign"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:index.js"
+      ]
+    },
+    {
+      "ref": "file:index.js",
+      "dependsOn": [
+        "crypto:pbkdf2-hmac-sha-256",
+        "crypto:sha-256",
+        "crypto:unresolved-kdf",
+        "crypto:unresolved-unknown"
+      ]
+    }
+  ]
+}

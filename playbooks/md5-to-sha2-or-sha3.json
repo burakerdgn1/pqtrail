@@ -1,0 +1,48 @@
+{
+  "schema": "pqtrail-playbook/v0.1",
+  "id": "md5-to-sha2-or-sha3",
+  "version": "1",
+  "ruleIds": ["TR02102-1-MD5"],
+  "source": {
+    "document": "BSI TR-02102-1",
+    "version": "2026-01",
+    "section": "1.1, 4 (Table 4.1)",
+    "page": "19, 47"
+  },
+  "target": {
+    "algorithms": ["SHA-256", "SHA-384", "SHA-512", "SHA-512/256", "SHA3-256", "SHA3-384", "SHA3-512"],
+    "source": {
+      "document": "BSI TR-02102-1",
+      "version": "2026-01",
+      "section": "4 (Table 4.1)",
+      "page": "47"
+    }
+  },
+  "fileTypes": [".c", ".cc", ".cpp", ".cs", ".go", ".h", ".java", ".js", ".jsx", ".kt", ".php", ".py", ".rb", ".rs", ".ts", ".tsx"],
+  "steps": [
+    {
+      "id": "locate",
+      "text": "Open each location named by the TR02102-1-MD5 finding and identify the MD5 call, configuration, or stored digest."
+    },
+    {
+      "id": "choose-target",
+      "text": "Choose SHA-256 or a SHA-3 function listed in BSI TR-02102-1 2026-01 Table 4.1 (SHA3-256, SHA3-384, SHA3-512). Do not replace MD5 with SHA-1."
+    },
+    {
+      "id": "replace",
+      "text": "Replace the MD5 use with the chosen Table 4.1 hash. Keep the same call sites and stored-digest fields; change only the hash algorithm and any digest length that follows from it."
+    },
+    {
+      "id": "dependents",
+      "text": "Update tests, fixtures, and stored digest comparisons that still expect an MD5 value. Do not leave a dual MD5 path for new data."
+    },
+    {
+      "id": "rescan",
+      "text": "Run the project's tests, then rescan. The acceptance test below must pass before the change is proposed for approval."
+    }
+  ],
+  "acceptance": {
+    "description": "After the change, a rescan of the same asset must not emit TR02102-1-MD5. The replacement hash must be SHA-256 or a SHA-3 function listed in BSI TR-02102-1 2026-01 Table 4.1. Project tests that cover the changed call sites must pass.",
+    "absentRuleIds": ["TR02102-1-MD5"]
+  }
+}

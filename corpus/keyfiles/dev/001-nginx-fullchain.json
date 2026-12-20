@@ -1,0 +1,76 @@
+{
+  "id": "001-nginx-fullchain",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "layout",
+  "description": "Web server directory: leaf and intermediate in one file, key next to it, configuration that only names the files.",
+  "keys": {
+    "leaf": "rsa-2048",
+    "inter": "rsa-3072",
+    "root": "rsa-4096"
+  },
+  "certs": {
+    "leaf": {
+      "subject": "www.corpus.test",
+      "key": "leaf",
+      "sig": "RSASSA-PKCS1-SHA-256",
+      "dns": [
+        "www.corpus.test"
+      ],
+      "issuer": "inter"
+    },
+    "inter": {
+      "subject": "Corpus Issuing CA",
+      "key": "inter",
+      "sig": "RSASSA-PKCS1-SHA-384",
+      "ca": true,
+      "issuer": "root"
+    },
+    "root": {
+      "subject": "Corpus Root CA",
+      "key": "root",
+      "sig": "RSASSA-PKCS1-SHA-512",
+      "ca": true
+    }
+  },
+  "files": [
+    {
+      "path": "etc/nginx/nginx.conf",
+      "parts": [
+        {
+          "text": "server {\n  listen 443 ssl;\n  ssl_certificate /etc/nginx/ssl/fullchain.pem;\n  ssl_certificate_key /etc/nginx/ssl/privkey.pem;\n}\n"
+        }
+      ]
+    },
+    {
+      "path": "etc/nginx/ssl/fullchain.pem",
+      "parts": [
+        {
+          "cert": "leaf"
+        },
+        {
+          "cert": "inter"
+        }
+      ]
+    },
+    {
+      "path": "etc/nginx/ssl/privkey.pem",
+      "parts": [
+        {
+          "key": "leaf",
+          "format": "pkcs8"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "etc/nginx/ssl/fullchain.pem#1|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "etc/nginx/ssl/fullchain.pem#1|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "etc/nginx/ssl/fullchain.pem#1|algorithm|RSA-2048|pke|resolved",
+    "etc/nginx/ssl/fullchain.pem#2|certificate|X.509 RSASSA-PKCS1-SHA-384||resolved",
+    "etc/nginx/ssl/fullchain.pem#2|algorithm|RSASSA-PKCS1-SHA-384|signature|resolved",
+    "etc/nginx/ssl/fullchain.pem#2|algorithm|RSA-3072|pke|resolved",
+    "etc/nginx/ssl/privkey.pem#1|material|private-key||resolved",
+    "etc/nginx/ssl/privkey.pem#1|algorithm|RSA-2048|pke|resolved"
+  ]
+}

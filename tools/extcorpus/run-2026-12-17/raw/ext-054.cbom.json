@@ -1,0 +1,242 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-054"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/kex/ecdh-node.ts",
+      "name": "src/kex/ecdh-node.ts"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/kex/x25519-keyobj.ts",
+      "name": "src/kex/x25519-keyobj.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:221eb50197b67068",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/kex/ecdh-node.ts",
+            "line": 18,
+            "offset": 18,
+            "symbol": "createCipheriv",
+            "additionalContext": "node:crypto.createCipheriv"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createCipheriv"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:6a6b805046e0f178",
+      "name": "ECDH-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "nist/P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/kex/ecdh-node.ts",
+            "line": 14,
+            "offset": 16,
+            "symbol": "createECDH",
+            "additionalContext": "node:crypto.createECDH"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createECDH"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:fdffa4a567c77255",
+      "name": "HKDF-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "HKDF"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/kex/ecdh-node.ts",
+            "line": 17,
+            "offset": 36,
+            "symbol": "hkdfAsync",
+            "additionalContext": "node:crypto.hkdf"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.hkdf"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:b0776719de424df0",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "other/Curve25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/kex/x25519-keyobj.ts",
+            "line": 4,
+            "offset": 10,
+            "symbol": "generateKeyPairSync",
+            "additionalContext": "node:crypto.generateKeyPairSync"
+          },
+          {
+            "location": "src/kex/x25519-keyobj.ts",
+            "line": 8,
+            "offset": 37,
+            "symbol": "generateKeyPairSync",
+            "additionalContext": "node:crypto.generateKeyPairSync"
+          },
+          {
+            "location": "src/kex/x25519-keyobj.ts",
+            "line": 9,
+            "offset": 18,
+            "symbol": "diffieHellman",
+            "additionalContext": "node:crypto.diffieHellman"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.diffieHellman"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.generateKeyPairSync"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/kex/ecdh-node.ts",
+        "file:src/kex/x25519-keyobj.ts"
+      ]
+    },
+    {
+      "ref": "file:src/kex/ecdh-node.ts",
+      "dependsOn": [
+        "crypto:221eb50197b67068",
+        "crypto:6a6b805046e0f178",
+        "crypto:fdffa4a567c77255"
+      ]
+    },
+    {
+      "ref": "file:src/kex/x25519-keyobj.ts",
+      "dependsOn": [
+        "crypto:b0776719de424df0"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "041-noble-curves"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:index.mjs",
+      "name": "index.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdsa-p-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "nist/P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 8,
+            "offset": 13,
+            "symbol": "p256.sign",
+            "additionalContext": "@noble/curves.p256.sign"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.p256.sign"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdsa-secp256k1",
+      "name": "ECDSA-secp256k1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "secg/secp256k1",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 7,
+            "offset": 13,
+            "symbol": "secp256k1.sign",
+            "additionalContext": "@noble/curves.secp256k1.sign"
+          },
+          {
+            "location": "index.mjs",
+            "line": 13,
+            "offset": 10,
+            "symbol": "secp256k1.verify",
+            "additionalContext": "@noble/curves.secp256k1.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.secp256k1.sign"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.secp256k1.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ed25519",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "ellipticCurve": "other/Ed25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 6,
+            "offset": 13,
+            "symbol": "ed25519.sign",
+            "additionalContext": "@noble/curves.ed25519.sign"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.ed25519.sign"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:index.mjs"
+      ]
+    },
+    {
+      "ref": "file:index.mjs",
+      "dependsOn": [
+        "crypto:ecdsa-p-256",
+        "crypto:ecdsa-secp256k1",
+        "crypto:ed25519"
+      ]
+    }
+  ]
+}

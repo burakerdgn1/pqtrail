@@ -1,0 +1,59 @@
+{
+  "id": "004-deleted-key",
+  "source": "image",
+  "split": "dev",
+  "category": "deleted",
+  "description": "A key is copied in one layer and removed in the next: it can still be read from the image.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "tls.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    }
+  },
+  "image": {
+    "name": "app.tar",
+    "format": "docker",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "etc/os-release",
+            "parts": [
+              {
+                "text": "ID=debian\nVERSION_ID=\"12\"\n"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "path": "build/signing.pem",
+            "parts": [
+              {
+                "key": "a",
+                "format": "pkcs8"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "path": "build/.wh.signing.pem"
+          }
+        ]
+      }
+    ]
+  },
+  "expect": [
+    "build/signing.pem#1|material|private-key||resolved|deleted",
+    "build/signing.pem#1|algorithm|RSA-2048|pke|resolved"
+  ]
+}

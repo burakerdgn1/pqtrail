@@ -1,0 +1,118 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "039-test-fixtures"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/test/helpers.js",
+      "name": "src/test/helpers.js"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/token.test.js",
+      "name": "src/token.test.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsa-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "2048",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/test/helpers.js",
+            "line": 3,
+            "offset": 26,
+            "symbol": "crypto.generateKeyPairSync",
+            "additionalContext": "node:crypto.generateKeyPairSync pqtrail:context=test"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.generateKeyPairSync"
+        },
+        {
+          "name": "pqtrail:keySize",
+          "value": "2048"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsassa-pkcs1-sha-256",
+      "name": "RSASSA-PKCS1-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/token.test.js",
+            "line": 6,
+            "offset": 3,
+            "symbol": "jwt.sign",
+            "additionalContext": "jsonwebtoken.sign pqtrail:context=test"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jsonwebtoken.sign"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/test/helpers.js",
+        "file:src/token.test.js"
+      ]
+    },
+    {
+      "ref": "file:src/test/helpers.js",
+      "dependsOn": [
+        "crypto:rsa-2048"
+      ]
+    },
+    {
+      "ref": "file:src/token.test.js",
+      "dependsOn": [
+        "crypto:rsassa-pkcs1-sha-256"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "id": "012-ec-chain-three",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "certificate",
+  "description": "Chain of three with a different curve at each level; each signature uses the key of the issuer.",
+  "keys": {
+    "l": "p-256",
+    "i": "p-384",
+    "r": "p-521"
+  },
+  "certs": {
+    "l": {
+      "subject": "svc.corpus.test",
+      "key": "l",
+      "sig": "ECDSA-SHA-384",
+      "issuer": "i"
+    },
+    "i": {
+      "subject": "EC Issuing",
+      "key": "i",
+      "sig": "ECDSA-SHA-512",
+      "ca": true,
+      "issuer": "r"
+    },
+    "r": {
+      "subject": "EC Root",
+      "key": "r",
+      "sig": "ECDSA-SHA-512",
+      "ca": true,
+      "notAfter": "2055-01-01"
+    }
+  },
+  "files": [
+    {
+      "path": "pki/chain.pem",
+      "parts": [
+        {
+          "cert": "l"
+        },
+        {
+          "cert": "i"
+        },
+        {
+          "cert": "r"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "pki/chain.pem#1|certificate|X.509 ECDSA-SHA-384||resolved",
+    "pki/chain.pem#1|algorithm|ECDSA-SHA-384|signature|resolved",
+    "pki/chain.pem#1|algorithm|ECDSA-P-256|signature|resolved",
+    "pki/chain.pem#2|certificate|X.509 ECDSA-SHA-512||resolved",
+    "pki/chain.pem#2|algorithm|ECDSA-SHA-512|signature|resolved",
+    "pki/chain.pem#2|algorithm|ECDSA-P-384|signature|resolved",
+    "pki/chain.pem#3|certificate|X.509 ECDSA-SHA-512||resolved",
+    "pki/chain.pem#3|algorithm|ECDSA-SHA-512|signature|resolved",
+    "pki/chain.pem#3|algorithm|ECDSA-P-521|signature|resolved"
+  ]
+}

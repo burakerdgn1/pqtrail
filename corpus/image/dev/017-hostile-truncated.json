@@ -1,0 +1,46 @@
+{
+  "id": "017-hostile-truncated",
+  "source": "image",
+  "split": "dev",
+  "category": "hostile",
+  "description": "Archive that ends in the middle; it has no manifest.",
+  "keys": {
+    "a": "p-256"
+  },
+  "certs": {
+    "a": {
+      "subject": "tls.corpus.test",
+      "key": "a",
+      "sig": "ECDSA-SHA-256"
+    }
+  },
+  "image": {
+    "name": "app.tar",
+    "format": "docker",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "app/cert.pem",
+            "parts": [
+              {
+                "cert": "a"
+              }
+            ]
+          },
+          {
+            "path": "app/filler.bin",
+            "parts": [
+              {
+                "random": 60000
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tamper": "truncate"
+  },
+  "expect": [],
+  "allowError": true
+}

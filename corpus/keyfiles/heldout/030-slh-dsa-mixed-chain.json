@@ -1,0 +1,56 @@
+{
+  "id": "030-slh-dsa-mixed-chain",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "pqc",
+  "description": "SLH-DSA root that signs an ML-DSA certificate (the SLH-DSA signatures are random data of the right length).",
+  "keys": {
+    "r": "slh-dsa-sha2-128s",
+    "l": "ml-dsa-44"
+  },
+  "certs": {
+    "r": {
+      "subject": "SLH Root",
+      "key": "r",
+      "sig": "SLH-DSA-SHA2-128s",
+      "ca": true
+    },
+    "l": {
+      "subject": "ml44.corpus.test",
+      "key": "l",
+      "sig": "SLH-DSA-SHA2-128s",
+      "issuer": "r"
+    }
+  },
+  "files": [
+    {
+      "path": "pq/bundle.pem",
+      "parts": [
+        {
+          "cert": "l"
+        },
+        {
+          "cert": "r"
+        }
+      ]
+    },
+    {
+      "path": "pq/root.pem",
+      "parts": [
+        {
+          "key": "r",
+          "format": "pkcs8"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "pq/bundle.pem#1|certificate|X.509 SLH-DSA-SHA2-128s||resolved",
+    "pq/bundle.pem#1|algorithm|SLH-DSA-SHA2-128s|signature|resolved",
+    "pq/bundle.pem#1|algorithm|ML-DSA-44|signature|resolved",
+    "pq/bundle.pem#2|certificate|X.509 SLH-DSA-SHA2-128s||resolved",
+    "pq/bundle.pem#2|algorithm|SLH-DSA-SHA2-128s|signature|resolved",
+    "pq/root.pem#1|material|private-key||resolved",
+    "pq/root.pem#1|algorithm|SLH-DSA-SHA2-128s|signature|resolved"
+  ]
+}

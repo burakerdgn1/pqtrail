@@ -1,0 +1,231 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-031"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/web/vault.ts",
+      "name": "src/web/vault.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:221eb50197b67068",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/web/vault.ts",
+            "line": 6,
+            "offset": 10,
+            "symbol": "subtle.generateKey",
+            "additionalContext": "webcrypto.subtle.generateKey"
+          },
+          {
+            "location": "src/web/vault.ts",
+            "line": 29,
+            "offset": 10,
+            "symbol": "subtle.deriveKey",
+            "additionalContext": "webcrypto.subtle.deriveKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.deriveKey"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.generateKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:dd58b4b0c3a37af3",
+      "name": "AES-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/web/vault.ts",
+            "line": 54,
+            "offset": 28,
+            "symbol": "subtle.encrypt",
+            "additionalContext": "webcrypto.subtle.encrypt"
+          },
+          {
+            "location": "src/web/vault.ts",
+            "line": 66,
+            "offset": 29,
+            "symbol": "subtle.decrypt",
+            "additionalContext": "webcrypto.subtle.decrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.decrypt"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.encrypt"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:473f39633de64458",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/web/vault.ts",
+            "line": 50,
+            "offset": 14,
+            "symbol": "globalThis.crypto.getRandomValues",
+            "additionalContext": "webcrypto.getRandomValues"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.getRandomValues"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:632fe46b0b11c352",
+      "name": "PBKDF2-HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "PBKDF2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/web/vault.ts",
+            "line": 29,
+            "offset": 10,
+            "symbol": "subtle.deriveKey",
+            "additionalContext": "webcrypto.subtle.deriveKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.deriveKey"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/web/vault.ts"
+      ]
+    },
+    {
+      "ref": "file:src/web/vault.ts",
+      "dependsOn": [
+        "crypto:221eb50197b67068",
+        "crypto:473f39633de64458",
+        "crypto:632fe46b0b11c352",
+        "crypto:dd58b4b0c3a37af3"
+      ]
+    }
+  ]
+}

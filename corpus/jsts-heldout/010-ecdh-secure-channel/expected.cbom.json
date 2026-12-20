@@ -1,0 +1,182 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "010-ecdh-secure-channel"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/channel/handshake.ts",
+      "name": "src/channel/handshake.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-128-gcm",
+      "name": "AES-128-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "128",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/channel/handshake.ts",
+            "line": 34,
+            "offset": 20,
+            "symbol": "createCipheriv",
+            "additionalContext": "node:crypto.createCipheriv"
+          },
+          {
+            "location": "src/channel/handshake.ts",
+            "line": 40,
+            "offset": 22,
+            "symbol": "createDecipheriv",
+            "additionalContext": "node:crypto.createDecipheriv"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createCipheriv"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createDecipheriv"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:csprng",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/channel/handshake.ts",
+            "line": 33,
+            "offset": 19,
+            "symbol": "randomFillSync",
+            "additionalContext": "node:crypto.randomFillSync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.randomFillSync"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdh-p-256",
+      "name": "ECDH-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "nist/P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/channel/handshake.ts",
+            "line": 15,
+            "offset": 33,
+            "symbol": "createECDH",
+            "additionalContext": "node:crypto.createECDH"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createECDH"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hkdf-sha-256",
+      "name": "HKDF-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "HKDF"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/channel/handshake.ts",
+            "line": 28,
+            "offset": 28,
+            "symbol": "hkdfSync",
+            "additionalContext": "node:crypto.hkdfSync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.hkdfSync"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/channel/handshake.ts"
+      ]
+    },
+    {
+      "ref": "file:src/channel/handshake.ts",
+      "dependsOn": [
+        "crypto:aes-128-gcm",
+        "crypto:csprng",
+        "crypto:ecdh-p-256",
+        "crypto:hkdf-sha-256"
+      ]
+    }
+  ]
+}

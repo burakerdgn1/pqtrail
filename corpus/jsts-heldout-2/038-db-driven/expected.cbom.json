@@ -1,0 +1,131 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "038-db-driven"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/verify.js",
+      "name": "src/verify.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-hash",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/verify.js",
+            "line": 5,
+            "offset": 18,
+            "symbol": "crypto.createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-kdf",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/verify.js",
+            "line": 15,
+            "offset": 10,
+            "symbol": "crypto.pbkdf2Sync",
+            "additionalContext": "node:crypto.pbkdf2Sync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.pbkdf2Sync"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-mac",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/verify.js",
+            "line": 11,
+            "offset": 10,
+            "symbol": "crypto.createHmac",
+            "additionalContext": "node:crypto.createHmac"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHmac"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/verify.js"
+      ]
+    },
+    {
+      "ref": "file:src/verify.js",
+      "dependsOn": [
+        "crypto:unresolved-hash",
+        "crypto:unresolved-kdf",
+        "crypto:unresolved-mac"
+      ]
+    }
+  ]
+}

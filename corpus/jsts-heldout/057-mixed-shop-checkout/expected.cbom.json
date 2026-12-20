@@ -1,0 +1,99 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "057-mixed-shop-checkout"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/checkout/coupon.ts",
+      "name": "src/checkout/coupon.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:csprng",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/checkout/coupon.ts",
+            "line": 21,
+            "offset": 16,
+            "symbol": "randomBytes",
+            "additionalContext": "node:crypto.randomBytes"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.randomBytes"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hmac-sha-256",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/checkout/coupon.ts",
+            "line": 22,
+            "offset": 21,
+            "symbol": "createHmac",
+            "additionalContext": "node:crypto.createHmac"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHmac"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/checkout/coupon.ts"
+      ]
+    },
+    {
+      "ref": "file:src/checkout/coupon.ts",
+      "dependsOn": [
+        "crypto:csprng",
+        "crypto:hmac-sha-256"
+      ]
+    }
+  ]
+}

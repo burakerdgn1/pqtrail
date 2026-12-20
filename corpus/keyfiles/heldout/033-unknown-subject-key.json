@@ -1,0 +1,46 @@
+{
+  "id": "033-unknown-subject-key",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "unknown-oid",
+  "description": "Certificate with a known signature over an unknown subject key.",
+  "keys": {
+    "a": "unknown",
+    "ca": "p-256"
+  },
+  "certs": {
+    "a": {
+      "subject": "mystery.corpus.test",
+      "key": "a",
+      "sig": "ECDSA-SHA-256",
+      "issuer": "ca"
+    },
+    "ca": {
+      "subject": "Known CA",
+      "key": "ca",
+      "sig": "ECDSA-SHA-256",
+      "ca": true
+    }
+  },
+  "files": [
+    {
+      "path": "odd/issued.crt",
+      "parts": [
+        {
+          "cert": "a"
+        },
+        {
+          "cert": "ca"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "odd/issued.crt#1|certificate|X.509 ECDSA-SHA-256||resolved",
+    "odd/issued.crt#1|algorithm|UNRESOLVED|unknown|unresolved",
+    "odd/issued.crt#1|algorithm|ECDSA-SHA-256|signature|resolved",
+    "odd/issued.crt#2|certificate|X.509 ECDSA-SHA-256||resolved",
+    "odd/issued.crt#2|algorithm|ECDSA-SHA-256|signature|resolved",
+    "odd/issued.crt#2|algorithm|ECDSA-P-256|signature|resolved"
+  ]
+}

@@ -1,0 +1,1 @@
+Dosyalar PQCA/cbomkit 2.5.0 sürüm arşivinden (github.com/PQCA/cbomkit/archive/refs/tags/2.5.0.tar.gz, SHA-256 5a12e526e2b9db1801bdfa71f0d692716f777a18233817af5f148843937452cd) değiştirilmeden kopyalandı. Lisans: Apache-2.0 (dosya başlıkları). Yalnız arayüz referansı olarak tutulur.

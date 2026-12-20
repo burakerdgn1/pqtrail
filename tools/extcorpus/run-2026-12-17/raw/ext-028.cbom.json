@@ -1,0 +1,279 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-028"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "1"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/envelope.ts",
+      "name": "src/envelope.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:221eb50197b67068",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/envelope.ts",
+            "line": 4,
+            "offset": 10,
+            "symbol": "subtle.deriveKey",
+            "additionalContext": "webcrypto.subtle.deriveKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.deriveKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:dd58b4b0c3a37af3",
+      "name": "AES-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/envelope.ts",
+            "line": 10,
+            "offset": 10,
+            "symbol": "subtle.encrypt",
+            "additionalContext": "webcrypto.subtle.encrypt"
+          },
+          {
+            "location": "src/envelope.ts",
+            "line": 15,
+            "offset": 10,
+            "symbol": "subtle.decrypt",
+            "additionalContext": "webcrypto.subtle.decrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.decrypt"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.encrypt"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:0e51e88c60255d11",
+      "name": "AES-KW",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-wrap",
+          "algorithmFamily": "AES",
+          "mode": "other"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/envelope.ts",
+            "line": 23,
+            "offset": 10,
+            "symbol": "subtle.importKey",
+            "additionalContext": "webcrypto.subtle.importKey"
+          },
+          {
+            "location": "src/envelope.ts",
+            "line": 31,
+            "offset": 10,
+            "symbol": "subtle.wrapKey",
+            "additionalContext": "webcrypto.subtle.wrapKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.importKey"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.wrapKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:fdffa4a567c77255",
+      "name": "HKDF-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "HKDF"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/envelope.ts",
+            "line": 4,
+            "offset": 10,
+            "symbol": "subtle.deriveKey",
+            "additionalContext": "webcrypto.subtle.deriveKey"
+          },
+          {
+            "location": "src/envelope.ts",
+            "line": 27,
+            "offset": 10,
+            "symbol": "subtle.deriveBits",
+            "additionalContext": "webcrypto.subtle.deriveBits"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.deriveBits"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.deriveKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:7a81e31e221839ad",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/envelope.ts",
+            "line": 19,
+            "offset": 10,
+            "symbol": "subtle.digest",
+            "additionalContext": "webcrypto.subtle.digest"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.digest"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/envelope.ts"
+      ]
+    },
+    {
+      "ref": "file:src/envelope.ts",
+      "dependsOn": [
+        "crypto:0e51e88c60255d11",
+        "crypto:221eb50197b67068",
+        "crypto:7a81e31e221839ad",
+        "crypto:dd58b4b0c3a37af3",
+        "crypto:fdffa4a567c77255"
+      ]
+    }
+  ]
+}

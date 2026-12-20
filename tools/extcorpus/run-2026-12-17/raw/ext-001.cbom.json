@@ -1,0 +1,139 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-001"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "1"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/routes/login.ts",
+      "name": "src/routes/login.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:1e7e64b94231293d",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/routes/login.ts",
+            "line": 17,
+            "offset": 17,
+            "symbol": "jwt.sign",
+            "additionalContext": "jsonwebtoken.sign"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jsonwebtoken.sign"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:546b59457451b8fa",
+      "name": "bcrypt",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "bcrypt"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/routes/login.ts",
+            "line": 14,
+            "offset": 23,
+            "symbol": "bcrypt.compare",
+            "additionalContext": "bcrypt.compare"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "bcrypt.compare"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/routes/login.ts"
+      ]
+    },
+    {
+      "ref": "file:src/routes/login.ts",
+      "dependsOn": [
+        "crypto:1e7e64b94231293d",
+        "crypto:546b59457451b8fa"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "020-scrypt"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:index.mjs",
+      "name": "index.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:scrypt",
+      "name": "scrypt",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 4,
+            "offset": 3,
+            "symbol": "scrypt",
+            "additionalContext": "node:crypto.scrypt"
+          },
+          {
+            "location": "index.mjs",
+            "line": 7,
+            "offset": 38,
+            "symbol": "scryptSync",
+            "additionalContext": "node:crypto.scryptSync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.scrypt"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.scryptSync"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:index.mjs"
+      ]
+    },
+    {
+      "ref": "file:index.mjs",
+      "dependsOn": [
+        "crypto:scrypt"
+      ]
+    }
+  ]
+}

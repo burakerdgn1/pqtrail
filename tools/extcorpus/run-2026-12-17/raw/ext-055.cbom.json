@@ -1,0 +1,271 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-055"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/exchange/token-wrap.ts",
+      "name": "src/exchange/token-wrap.ts"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/exchange/web-ecdh.ts",
+      "name": "src/exchange/web-ecdh.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:221eb50197b67068",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/exchange/web-ecdh.ts",
+            "line": 8,
+            "offset": 10,
+            "symbol": "crypto.subtle.deriveKey",
+            "additionalContext": "webcrypto.subtle.deriveKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.deriveKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:dd58b4b0c3a37af3",
+      "name": "AES-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/exchange/web-ecdh.ts",
+            "line": 18,
+            "offset": 10,
+            "symbol": "crypto.subtle.encrypt",
+            "additionalContext": "webcrypto.subtle.encrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.encrypt"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:12606112a30792d7",
+      "name": "ECDH",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/exchange/web-ecdh.ts",
+            "line": 8,
+            "offset": 10,
+            "symbol": "crypto.subtle.deriveKey",
+            "additionalContext": "webcrypto.subtle.deriveKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.deriveKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:6a6b805046e0f178",
+      "name": "ECDH-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "nist/P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/exchange/web-ecdh.ts",
+            "line": 3,
+            "offset": 27,
+            "symbol": "crypto.subtle.generateKey",
+            "additionalContext": "webcrypto.subtle.generateKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.generateKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:417cb67e7dca9e99",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "nist/P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/exchange/token-wrap.ts",
+            "line": 7,
+            "offset": 10,
+            "symbol": "new SignJWT().setProtectedHeader",
+            "additionalContext": "jose.SignJWT.setProtectedHeader"
+          },
+          {
+            "location": "src/exchange/token-wrap.ts",
+            "line": 15,
+            "offset": 10,
+            "symbol": "jwtVerify",
+            "additionalContext": "jose.jwtVerify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.SignJWT.setProtectedHeader"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.jwtVerify"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/exchange/token-wrap.ts",
+        "file:src/exchange/web-ecdh.ts"
+      ]
+    },
+    {
+      "ref": "file:src/exchange/token-wrap.ts",
+      "dependsOn": [
+        "crypto:417cb67e7dca9e99"
+      ]
+    },
+    {
+      "ref": "file:src/exchange/web-ecdh.ts",
+      "dependsOn": [
+        "crypto:12606112a30792d7",
+        "crypto:221eb50197b67068",
+        "crypto:6a6b805046e0f178",
+        "crypto:dd58b4b0c3a37af3"
+      ]
+    }
+  ]
+}

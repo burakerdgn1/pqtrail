@@ -1,0 +1,76 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "021-random-bytes"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:index.js",
+      "name": "index.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:csprng",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 4,
+            "offset": 10,
+            "symbol": "crypto.randomBytes",
+            "additionalContext": "node:crypto.randomBytes"
+          },
+          {
+            "location": "index.js",
+            "line": 8,
+            "offset": 10,
+            "symbol": "crypto.randomFillSync",
+            "additionalContext": "node:crypto.randomFillSync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.randomBytes"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.randomFillSync"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:index.js"
+      ]
+    },
+    {
+      "ref": "file:index.js",
+      "dependsOn": [
+        "crypto:csprng"
+      ]
+    }
+  ]
+}

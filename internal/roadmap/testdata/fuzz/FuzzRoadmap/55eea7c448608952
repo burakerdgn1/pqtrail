@@ -1,0 +1,7 @@
+go test fuzz v1
+string("\\")
+string("\\|")
+string("Www.x.y")
+string("2026-01-01")
+string("critical")
+int(0)

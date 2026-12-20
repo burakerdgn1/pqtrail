@@ -1,0 +1,34 @@
+{
+  "id": "003-expired-sha1",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "certificate",
+  "description": "Expired certificate with a SHA-1 signature and a 1024-bit key. Expiry does not remove it from the inventory.",
+  "keys": {
+    "a": "rsa-1024"
+  },
+  "certs": {
+    "a": {
+      "subject": "legacy.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-1",
+      "notBefore": "2008-03-01",
+      "notAfter": "2013-03-01"
+    }
+  },
+  "files": [
+    {
+      "path": "old/legacy.pem",
+      "parts": [
+        {
+          "cert": "a"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "old/legacy.pem#1|certificate|X.509 RSASSA-PKCS1-SHA-1||resolved",
+    "old/legacy.pem#1|algorithm|RSASSA-PKCS1-SHA-1|signature|resolved",
+    "old/legacy.pem#1|algorithm|RSA-1024|pke|resolved"
+  ]
+}

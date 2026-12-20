@@ -1,0 +1,38 @@
+{
+  "id": "007-dpkg-libraries",
+  "source": "image",
+  "split": "dev",
+  "category": "libraries",
+  "description": "Debian package database with three crypto libraries among others.",
+  "image": {
+    "name": "app.tar",
+    "format": "docker",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "etc/os-release",
+            "parts": [
+              {
+                "text": "ID=debian\nVERSION_ID=\"12\"\n"
+              }
+            ]
+          },
+          {
+            "path": "var/lib/dpkg/status",
+            "parts": [
+              {
+                "text": "Package: libc6\nStatus: install ok installed\nPriority: optional\nSection: libs\nMaintainer: Corpus <corpus@example.invalid>\nArchitecture: amd64\nVersion: 2.36-9+deb12u9\nDescription: corpus entry\n\nPackage: libssl3\nStatus: install ok installed\nPriority: optional\nSection: libs\nMaintainer: Corpus <corpus@example.invalid>\nArchitecture: amd64\nVersion: 3.0.15-1~deb12u1\nDescription: corpus entry\n\nPackage: libgnutls30\nStatus: install ok installed\nPriority: optional\nSection: libs\nMaintainer: Corpus <corpus@example.invalid>\nArchitecture: amd64\nVersion: 3.7.9-2+deb12u3\nDescription: corpus entry\n\nPackage: libgcrypt20\nStatus: install ok installed\nPriority: optional\nSection: libs\nMaintainer: Corpus <corpus@example.invalid>\nArchitecture: amd64\nVersion: 1.10.1-3\nDescription: corpus entry\n\nPackage: zlib1g\nStatus: install ok installed\nPriority: optional\nSection: libs\nMaintainer: Corpus <corpus@example.invalid>\nArchitecture: amd64\nVersion: 1:1.2.13.dfsg-1\nDescription: corpus entry\n\n"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "expect": [
+    "|library|libssl3|3.0.15-1~deb12u1|",
+    "|library|libgnutls30|3.7.9-2+deb12u3|",
+    "|library|libgcrypt20|1.10.1-3|"
+  ]
+}

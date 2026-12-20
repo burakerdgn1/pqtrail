@@ -1,0 +1,42 @@
+{
+  "id": "010-ed25519",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "certificate",
+  "description": "Ed25519: signature and key algorithm are the same, so the algorithm counts once per certificate.",
+  "keys": {
+    "a": "ed25519"
+  },
+  "certs": {
+    "a": {
+      "subject": "ed.corpus.test",
+      "key": "a",
+      "sig": "Ed25519"
+    }
+  },
+  "files": [
+    {
+      "path": "ed/cert.pem",
+      "parts": [
+        {
+          "cert": "a"
+        }
+      ]
+    },
+    {
+      "path": "ed/key.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs8"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "ed/cert.pem#1|certificate|X.509 Ed25519||resolved",
+    "ed/cert.pem#1|algorithm|Ed25519|signature|resolved",
+    "ed/key.pem#1|material|private-key||resolved",
+    "ed/key.pem#1|algorithm|Ed25519|signature|resolved"
+  ]
+}

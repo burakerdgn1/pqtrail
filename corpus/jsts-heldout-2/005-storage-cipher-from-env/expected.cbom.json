@@ -1,0 +1,109 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "005-storage-cipher-from-env"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/storage.ts",
+      "name": "src/storage.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-hash",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/storage.ts",
+            "line": 14,
+            "offset": 10,
+            "symbol": "crypto.createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-unknown",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/storage.ts",
+            "line": 5,
+            "offset": 10,
+            "symbol": "crypto.createCipheriv",
+            "additionalContext": "node:crypto.createCipheriv"
+          },
+          {
+            "location": "src/storage.ts",
+            "line": 9,
+            "offset": 10,
+            "symbol": "crypto.createDecipheriv",
+            "additionalContext": "node:crypto.createDecipheriv"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createCipheriv"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createDecipheriv"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/storage.ts"
+      ]
+    },
+    {
+      "ref": "file:src/storage.ts",
+      "dependsOn": [
+        "crypto:unresolved-hash",
+        "crypto:unresolved-unknown"
+      ]
+    }
+  ]
+}

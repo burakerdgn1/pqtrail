@@ -1,0 +1,238 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "084-noble-mac-kdf-aead"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:index.mjs",
+      "name": "index.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-gcm",
+      "name": "AES-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 12,
+            "offset": 34,
+            "symbol": "gcm",
+            "additionalContext": "@noble/ciphers.gcm"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/ciphers.gcm"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:csprng",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 11,
+            "offset": 28,
+            "symbol": "randomBytes",
+            "additionalContext": "@noble/hashes.randomBytes"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/hashes.randomBytes"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:chacha20-poly1305",
+      "name": "ChaCha20-Poly1305",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "ChaCha20"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 13,
+            "offset": 37,
+            "symbol": "chacha20poly1305",
+            "additionalContext": "@noble/ciphers.chacha20poly1305"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/ciphers.chacha20poly1305"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hkdf-sha-256",
+      "name": "HKDF-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "HKDF"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 10,
+            "offset": 38,
+            "symbol": "hkdf",
+            "additionalContext": "@noble/hashes.hkdf"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/hashes.hkdf"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hmac-sha-256",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 9,
+            "offset": 30,
+            "symbol": "hmac",
+            "additionalContext": "@noble/hashes.hmac"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/hashes.hmac"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:x25519",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "other/Curve25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 14,
+            "offset": 38,
+            "symbol": "x25519.getSharedSecret",
+            "additionalContext": "@noble/curves.x25519.getSharedSecret"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.x25519.getSharedSecret"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:index.mjs"
+      ]
+    },
+    {
+      "ref": "file:index.mjs",
+      "dependsOn": [
+        "crypto:aes-gcm",
+        "crypto:chacha20-poly1305",
+        "crypto:csprng",
+        "crypto:hkdf-sha-256",
+        "crypto:hmac-sha-256",
+        "crypto:x25519"
+      ]
+    }
+  ]
+}

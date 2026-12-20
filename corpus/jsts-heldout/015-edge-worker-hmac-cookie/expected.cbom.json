@@ -1,0 +1,111 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "015-edge-worker-hmac-cookie"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/cookie.ts",
+      "name": "src/cookie.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hmac",
+      "name": "HMAC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/cookie.ts",
+            "line": 11,
+            "offset": 21,
+            "symbol": "crypto.subtle.sign",
+            "additionalContext": "webcrypto.subtle.sign"
+          },
+          {
+            "location": "src/cookie.ts",
+            "line": 20,
+            "offset": 20,
+            "symbol": "crypto.subtle.verify",
+            "additionalContext": "webcrypto.subtle.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.sign"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hmac-sha-256",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/cookie.ts",
+            "line": 4,
+            "offset": 3,
+            "symbol": "crypto.subtle.importKey",
+            "additionalContext": "webcrypto.subtle.importKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.importKey"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/cookie.ts"
+      ]
+    },
+    {
+      "ref": "file:src/cookie.ts",
+      "dependsOn": [
+        "crypto:hmac",
+        "crypto:hmac-sha-256"
+      ]
+    }
+  ]
+}

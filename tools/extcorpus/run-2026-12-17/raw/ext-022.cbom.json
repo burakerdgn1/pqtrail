@@ -1,0 +1,153 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-022"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "1"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/auth/dynamic-tokens.mjs",
+      "name": "src/auth/dynamic-tokens.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:417cb67e7dca9e99",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "nist/P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/auth/dynamic-tokens.mjs",
+            "line": 7,
+            "offset": 10,
+            "symbol": "new SignJWT().setProtectedHeader",
+            "additionalContext": "jose.SignJWT.setProtectedHeader"
+          },
+          {
+            "location": "src/auth/dynamic-tokens.mjs",
+            "line": 13,
+            "offset": 10,
+            "symbol": "jwtVerify",
+            "additionalContext": "jose.jwtVerify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.SignJWT.setProtectedHeader"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.jwtVerify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:1c1302e04e3391b4",
+      "name": "SHA-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "384"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/auth/dynamic-tokens.mjs",
+            "line": 17,
+            "offset": 10,
+            "symbol": "createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/auth/dynamic-tokens.mjs"
+      ]
+    },
+    {
+      "ref": "file:src/auth/dynamic-tokens.mjs",
+      "dependsOn": [
+        "crypto:1c1302e04e3391b4",
+        "crypto:417cb67e7dca9e99"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "105-keysize-noble-ciphers"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:index.mjs",
+      "name": "index.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-128-gcm",
+      "name": "AES-128-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "128",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 8,
+            "offset": 28,
+            "symbol": "gcm",
+            "additionalContext": "@noble/ciphers.gcm"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/ciphers.gcm"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-256-gcm",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 7,
+            "offset": 28,
+            "symbol": "gcm",
+            "additionalContext": "@noble/ciphers.gcm"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/ciphers.gcm"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-gcm",
+      "name": "AES-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 9,
+            "offset": 31,
+            "symbol": "gcm",
+            "additionalContext": "@noble/ciphers.gcm"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/ciphers.gcm"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:csprng",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 4,
+            "offset": 14,
+            "symbol": "randomBytes",
+            "additionalContext": "@noble/hashes.randomBytes"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/hashes.randomBytes"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:index.mjs"
+      ]
+    },
+    {
+      "ref": "file:index.mjs",
+      "dependsOn": [
+        "crypto:aes-128-gcm",
+        "crypto:aes-256-gcm",
+        "crypto:aes-gcm",
+        "crypto:csprng"
+      ]
+    }
+  ]
+}

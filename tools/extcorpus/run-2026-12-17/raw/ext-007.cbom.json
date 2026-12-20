@@ -1,0 +1,209 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-007"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "1"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/legacy-adapter.ts",
+      "name": "src/legacy-adapter.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:7d9b693572dc9fe8",
+      "name": "AES-CBC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "mode": "cbc"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy-adapter.ts",
+            "line": 13,
+            "offset": 18,
+            "symbol": "forge.cipher.createCipher",
+            "additionalContext": "node-forge.cipher.createCipher"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.cipher.createCipher"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:1e7e64b94231293d",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy-adapter.ts",
+            "line": 22,
+            "offset": 3,
+            "symbol": "hmac.start",
+            "additionalContext": "node-forge.hmac.start"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.hmac.start"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:632fe46b0b11c352",
+      "name": "PBKDF2-HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "PBKDF2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy-adapter.ts",
+            "line": 8,
+            "offset": 10,
+            "symbol": "forge.pkcs5.pbkdf2",
+            "additionalContext": "node-forge.pkcs5.pbkdf2"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.pkcs5.pbkdf2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:7a81e31e221839ad",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy-adapter.ts",
+            "line": 8,
+            "offset": 57,
+            "symbol": "forge.md.sha256.create",
+            "additionalContext": "node-forge.md.sha256.create"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.md.sha256.create"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/legacy-adapter.ts"
+      ]
+    },
+    {
+      "ref": "file:src/legacy-adapter.ts",
+      "dependsOn": [
+        "crypto:1e7e64b94231293d",
+        "crypto:632fe46b0b11c352",
+        "crypto:7a81e31e221839ad",
+        "crypto:7d9b693572dc9fe8"
+      ]
+    }
+  ]
+}

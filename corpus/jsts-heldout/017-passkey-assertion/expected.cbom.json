@@ -1,0 +1,257 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "017-passkey-assertion"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/webauthn/verifyAssertion.ts",
+      "name": "src/webauthn/verifyAssertion.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdsa",
+      "name": "ECDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/webauthn/verifyAssertion.ts",
+            "line": 14,
+            "offset": 12,
+            "symbol": "subtle.verify",
+            "additionalContext": "webcrypto.subtle.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdsa-p-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "nist/P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/webauthn/verifyAssertion.ts",
+            "line": 13,
+            "offset": 23,
+            "symbol": "subtle.importKey",
+            "additionalContext": "webcrypto.subtle.importKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.importKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ed25519",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "ellipticCurve": "other/Ed25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/webauthn/verifyAssertion.ts",
+            "line": 22,
+            "offset": 23,
+            "symbol": "subtle.importKey",
+            "additionalContext": "webcrypto.subtle.importKey"
+          },
+          {
+            "location": "src/webauthn/verifyAssertion.ts",
+            "line": 23,
+            "offset": 12,
+            "symbol": "subtle.verify",
+            "additionalContext": "webcrypto.subtle.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.importKey"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsassa-pkcs1",
+      "name": "RSASSA-PKCS1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/webauthn/verifyAssertion.ts",
+            "line": 19,
+            "offset": 12,
+            "symbol": "subtle.verify",
+            "additionalContext": "webcrypto.subtle.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsassa-pkcs1-sha-256",
+      "name": "RSASSA-PKCS1-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/webauthn/verifyAssertion.ts",
+            "line": 18,
+            "offset": 23,
+            "symbol": "subtle.importKey",
+            "additionalContext": "webcrypto.subtle.importKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.importKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/webauthn/verifyAssertion.ts",
+            "line": 34,
+            "offset": 43,
+            "symbol": "crypto.subtle.digest",
+            "additionalContext": "webcrypto.subtle.digest"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.digest"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/webauthn/verifyAssertion.ts"
+      ]
+    },
+    {
+      "ref": "file:src/webauthn/verifyAssertion.ts",
+      "dependsOn": [
+        "crypto:ecdsa",
+        "crypto:ecdsa-p-256",
+        "crypto:ed25519",
+        "crypto:rsassa-pkcs1",
+        "crypto:rsassa-pkcs1-sha-256",
+        "crypto:sha-256"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "072-hard-enum-class-fields"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:vault.ts",
+      "name": "vault.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-256-gcm",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vault.ts",
+            "line": 17,
+            "offset": 37,
+            "symbol": "crypto.createCipheriv",
+            "additionalContext": "node:crypto.createCipheriv"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createCipheriv"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hmac-sha-256",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vault.ts",
+            "line": 19,
+            "offset": 24,
+            "symbol": "crypto.createHmac",
+            "additionalContext": "node:crypto.createHmac"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHmac"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:pbkdf2-hmac-sha-512",
+      "name": "PBKDF2-HMAC-SHA-512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "PBKDF2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vault.ts",
+            "line": 18,
+            "offset": 35,
+            "symbol": "crypto.pbkdf2Sync",
+            "additionalContext": "node:crypto.pbkdf2Sync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.pbkdf2Sync"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vault.ts",
+            "line": 20,
+            "offset": 23,
+            "symbol": "crypto.createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-hash",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "vault.ts",
+            "line": 22,
+            "offset": 24,
+            "symbol": "crypto.createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:vault.ts"
+      ]
+    },
+    {
+      "ref": "file:vault.ts",
+      "dependsOn": [
+        "crypto:aes-256-gcm",
+        "crypto:hmac-sha-256",
+        "crypto:pbkdf2-hmac-sha-512",
+        "crypto:sha-1",
+        "crypto:unresolved-hash"
+      ]
+    }
+  ]
+}

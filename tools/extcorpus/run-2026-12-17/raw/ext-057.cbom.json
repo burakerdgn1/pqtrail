@@ -1,0 +1,204 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-057"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/loader/worker.mjs",
+      "name": "src/loader/worker.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:1ad0b08274436721",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/loader/worker.mjs",
+            "line": 10,
+            "offset": 15,
+            "symbol": "createHmac",
+            "additionalContext": "node:crypto.createHmac"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHmac"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:d77c6b39b6a9cfe5",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/loader/worker.mjs",
+            "line": 11,
+            "offset": 27,
+            "symbol": "argon2.hash",
+            "additionalContext": "argon2.hash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "argon2.hash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:546b59457451b8fa",
+      "name": "bcrypt",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "bcrypt"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/loader/worker.mjs",
+            "line": 12,
+            "offset": 28,
+            "symbol": "bcrypt.hash",
+            "additionalContext": "bcrypt.hash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "bcrypt.hash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:9bc14c7901cf6d51",
+      "name": "scrypt",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/loader/worker.mjs",
+            "line": 14,
+            "offset": 5,
+            "symbol": "scrypt",
+            "additionalContext": "node:crypto.scrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.scrypt"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/loader/worker.mjs"
+      ]
+    },
+    {
+      "ref": "file:src/loader/worker.mjs",
+      "dependsOn": [
+        "crypto:1ad0b08274436721",
+        "crypto:546b59457451b8fa",
+        "crypto:9bc14c7901cf6d51",
+        "crypto:d77c6b39b6a9cfe5"
+      ]
+    }
+  ]
+}

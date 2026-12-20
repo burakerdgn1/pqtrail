@@ -1,0 +1,46 @@
+{
+  "pqtrail": {
+    "policy": {
+      "name": "ietf-tls-baseline",
+      "version": "2022-11",
+      "query": "data.pqtrail.ietf_tls_baseline.findings",
+      "sources": [
+        {
+          "document": "RFC 7465",
+          "version": "7465",
+          "published": "2015-02",
+          "file": "docs/sources/RFC-7465.txt",
+          "sha256": "0c619db38176f199f739dc696a2d3faabbe658ee82d59621c6d040d0b7cce2dd"
+        },
+        {
+          "document": "RFC 7568",
+          "version": "7568",
+          "published": "2015-06",
+          "file": "docs/sources/RFC-7568.txt",
+          "sha256": "84e8adcafd4cde891e258342f9d5c3381f746d0ff40b196a8b83bb0b6a43c7d1"
+        },
+        {
+          "document": "RFC 8996",
+          "version": "8996",
+          "published": "2021-03",
+          "file": "docs/sources/RFC-8996.txt",
+          "sha256": "a8250792df7fc533328f2021dbdcce847bbdfbc703de89a93e18ce165d4b8d14"
+        },
+        {
+          "document": "RFC 9325",
+          "version": "9325",
+          "published": "2022-11",
+          "file": "docs/sources/RFC-9325.txt",
+          "sha256": "e3475381d056bde1eed65252954cce68250168454387f6799b38660806f215bc"
+        },
+        {
+          "document": "pqtrail policy ietf-tls-baseline",
+          "version": "2022-11",
+          "published": "",
+          "file": "policy/ietf-tls-baseline/README.md",
+          "sha256": ""
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "021-jose-issuer"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/issuer.mjs",
+      "name": "src/issuer.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdsa-p-384",
+      "name": "ECDSA-P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "nist/P-384",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/issuer.mjs",
+            "line": 5,
+            "offset": 29,
+            "symbol": "jose.generateKeyPair",
+            "additionalContext": "jose.generateKeyPair"
+          },
+          {
+            "location": "src/issuer.mjs",
+            "line": 8,
+            "offset": 3,
+            "symbol": "new jose.SignJWT",
+            "additionalContext": "jose.SignJWT.setProtectedHeader"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.SignJWT.setProtectedHeader"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.generateKeyPair"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-unknown",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/issuer.mjs",
+            "line": 12,
+            "offset": 46,
+            "symbol": "new jose.SignJWT",
+            "additionalContext": "jose.SignJWT.setProtectedHeader"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.SignJWT.setProtectedHeader"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/issuer.mjs"
+      ]
+    },
+    {
+      "ref": "file:src/issuer.mjs",
+      "dependsOn": [
+        "crypto:ecdsa-p-384",
+        "crypto:unresolved-unknown"
+      ]
+    }
+  ]
+}

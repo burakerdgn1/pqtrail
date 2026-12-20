@@ -1,0 +1,184 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "031-sealed-box"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/sealedBox.mjs",
+      "name": "src/sealedBox.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:chacha20-poly1305",
+      "name": "ChaCha20-Poly1305",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "ChaCha20"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/sealedBox.mjs",
+            "line": 13,
+            "offset": 16,
+            "symbol": "chacha20poly1305",
+            "additionalContext": "@noble/ciphers.chacha20poly1305"
+          },
+          {
+            "location": "src/sealedBox.mjs",
+            "line": 18,
+            "offset": 16,
+            "symbol": "chacha20poly1305",
+            "additionalContext": "@noble/ciphers.chacha20poly1305"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/ciphers.chacha20poly1305"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:csprng",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/sealedBox.mjs",
+            "line": 11,
+            "offset": 36,
+            "symbol": "randomBytes",
+            "additionalContext": "node:crypto.randomBytes"
+          },
+          {
+            "location": "src/sealedBox.mjs",
+            "line": 12,
+            "offset": 32,
+            "symbol": "randomBytes",
+            "additionalContext": "node:crypto.randomBytes"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.randomBytes"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-512",
+      "name": "SHA-512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "512"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/sealedBox.mjs",
+            "line": 8,
+            "offset": 34,
+            "symbol": "sha512",
+            "additionalContext": "@noble/hashes.sha512"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/hashes.sha512"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:x25519",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "other/Curve25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/sealedBox.mjs",
+            "line": 8,
+            "offset": 41,
+            "symbol": "x25519.getSharedSecret",
+            "additionalContext": "@noble/curves.x25519.getSharedSecret"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.x25519.getSharedSecret"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/sealedBox.mjs"
+      ]
+    },
+    {
+      "ref": "file:src/sealedBox.mjs",
+      "dependsOn": [
+        "crypto:chacha20-poly1305",
+        "crypto:csprng",
+        "crypto:sha-512",
+        "crypto:x25519"
+      ]
+    }
+  ]
+}

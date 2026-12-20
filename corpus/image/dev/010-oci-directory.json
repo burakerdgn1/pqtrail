@@ -1,0 +1,49 @@
+{
+  "id": "010-oci-directory",
+  "source": "image",
+  "split": "dev",
+  "category": "layout",
+  "description": "Unpacked OCI layout directory.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "tls.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    }
+  },
+  "image": {
+    "name": "app-oci",
+    "format": "oci-dir",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "etc/os-release",
+            "parts": [
+              {
+                "text": "ID=debian\nVERSION_ID=\"12\"\n"
+              }
+            ]
+          },
+          {
+            "path": "usr/share/trust/ca.crt",
+            "parts": [
+              {
+                "cert": "a"
+              }
+            ]
+          }
+        ],
+        "gzip": true
+      }
+    ]
+  },
+  "expect": [
+    "usr/share/trust/ca.crt#1|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "usr/share/trust/ca.crt#1|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "usr/share/trust/ca.crt#1|algorithm|RSA-2048|pke|resolved"
+  ]
+}

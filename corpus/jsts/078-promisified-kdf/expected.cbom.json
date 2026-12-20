@@ -1,0 +1,146 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "078-promisified-kdf"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:index.mjs",
+      "name": "index.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ed25519",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "ellipticCurve": "other/Ed25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 15,
+            "offset": 32,
+            "symbol": "generate",
+            "additionalContext": "node:crypto.generateKeyPair"
+          },
+          {
+            "location": "index.mjs",
+            "line": 16,
+            "offset": 10,
+            "symbol": "crypto.sign",
+            "additionalContext": "node:crypto.sign"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.generateKeyPair"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.sign"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:pbkdf2-hmac-sha-512",
+      "name": "PBKDF2-HMAC-SHA-512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "PBKDF2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 10,
+            "offset": 33,
+            "symbol": "pbkdf2",
+            "additionalContext": "node:crypto.pbkdf2"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.pbkdf2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:scrypt",
+      "name": "scrypt",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.mjs",
+            "line": 11,
+            "offset": 47,
+            "symbol": "scryptAsync",
+            "additionalContext": "node:crypto.scrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.scrypt"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:index.mjs"
+      ]
+    },
+    {
+      "ref": "file:index.mjs",
+      "dependsOn": [
+        "crypto:ed25519",
+        "crypto:pbkdf2-hmac-sha-512",
+        "crypto:scrypt"
+      ]
+    }
+  ]
+}

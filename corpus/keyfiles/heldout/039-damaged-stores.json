@@ -1,0 +1,54 @@
+{
+  "id": "039-damaged-stores",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "damaged",
+  "description": "Half a PKCS#12 file beside an intact certificate.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "half.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    }
+  },
+  "files": [
+    {
+      "path": "drop/half.p12",
+      "parts": [
+        {
+          "store": {
+            "type": "pkcs12",
+            "key": "a",
+            "certs": [
+              "a"
+            ]
+          },
+          "cut": "half"
+        }
+      ]
+    },
+    {
+      "path": "drop/cert.pem",
+      "parts": [
+        {
+          "cert": "a"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "drop/cert.pem#1|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "drop/cert.pem#1|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "drop/cert.pem#1|algorithm|RSA-2048|pke|resolved"
+  ],
+  "unscored": [
+    "drop/half.p12|algorithm|*|*|*",
+    "drop/half.p12|material|*|*|unresolved"
+  ],
+  "mustSkip": [
+    "drop/half.p12"
+  ]
+}

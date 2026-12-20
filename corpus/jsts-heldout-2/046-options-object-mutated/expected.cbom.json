@@ -1,0 +1,65 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "046-options-object-mutated"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/mutate.js",
+      "name": "src/mutate.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-unknown",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/mutate.js",
+            "line": 7,
+            "offset": 37,
+            "symbol": "jwt.sign",
+            "additionalContext": "jsonwebtoken.sign"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jsonwebtoken.sign"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/mutate.js"
+      ]
+    },
+    {
+      "ref": "file:src/mutate.js",
+      "dependsOn": [
+        "crypto:unresolved-unknown"
+      ]
+    }
+  ]
+}

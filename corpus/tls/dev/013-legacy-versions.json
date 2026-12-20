@@ -1,0 +1,59 @@
+{
+  "id": "013-legacy-versions",
+  "source": "tls",
+  "split": "dev",
+  "category": "protocol",
+  "description": "Server from TLS 1.0 to 1.2 with one CBC suite and an expired SHA-1 certificate.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "legacy.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-1",
+      "notBefore": "2010-01-01",
+      "notAfter": "2015-01-01"
+    }
+  },
+  "servers": [
+    {
+      "name": "a",
+      "min": "1.0",
+      "max": "1.2",
+      "chain": [
+        "a"
+      ],
+      "groups": [
+        "P-256"
+      ],
+      "suites": [
+        "TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA"
+      ]
+    }
+  ],
+  "expect": [
+    "server:a|protocol|tls 1.0||resolved",
+    "server:a|cipher-suite|TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA|1.0|resolved",
+    "server:a|protocol|tls 1.1||resolved",
+    "server:a|cipher-suite|TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA|1.1|resolved",
+    "server:a|protocol|tls 1.2||resolved",
+    "server:a|cipher-suite|TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA|1.2|resolved",
+    "server:a|algorithm|ECDH-P-256|key-agree|resolved",
+    "server:a|algorithm|RSASSA-PKCS1-SHA-1|signature|resolved",
+    "server:a|algorithm|RSA-2048|pke|resolved",
+    "server:a|certificate|X.509 RSASSA-PKCS1-SHA-1||resolved"
+  ],
+  "unscored": [
+    "server:a|algorithm|*|ae|resolved",
+    "server:a|algorithm|*|block-cipher|resolved",
+    "server:a|algorithm|*|stream-cipher|resolved",
+    "server:a|algorithm|*|hash|resolved",
+    "server:a|algorithm|*|mac|resolved",
+    "server:a|algorithm|*|kdf|resolved",
+    "server:a|algorithm|ECDH|key-agree|resolved",
+    "server:a|algorithm|ECDSA|signature|resolved",
+    "server:a|algorithm|RSASSA-PKCS1|signature|resolved",
+    "server:a|algorithm|RSA|pke|resolved"
+  ]
+}

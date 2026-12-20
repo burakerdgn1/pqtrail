@@ -1,0 +1,35 @@
+{
+  "id": "007-leading-text",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "certificate",
+  "description": "Human-readable dump before the block, as openssl x509 -text writes it. The line is that of the BEGIN marker.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "text.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-512"
+    }
+  },
+  "files": [
+    {
+      "path": "doc/server-cert.pem",
+      "parts": [
+        {
+          "text": "Certificate:\n    Data:\n        Version: 3 (0x2)\n        Signature Algorithm: sha512WithRSAEncryption\n        Subject: CN=text.corpus.test\n        Subject Public Key Info:\n            Public Key Algorithm: rsaEncryption\n                Public-Key: (2048 bit)\n"
+        },
+        {
+          "cert": "a"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "doc/server-cert.pem#2|certificate|X.509 RSASSA-PKCS1-SHA-512||resolved",
+    "doc/server-cert.pem#2|algorithm|RSASSA-PKCS1-SHA-512|signature|resolved",
+    "doc/server-cert.pem#2|algorithm|RSA-2048|pke|resolved"
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "007-hkdf-session-keys"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/keys.ts",
+      "name": "src/keys.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hkdf-sha-256",
+      "name": "HKDF-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "HKDF"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/keys.ts",
+            "line": 6,
+            "offset": 10,
+            "symbol": "hkdfSync",
+            "additionalContext": "node:crypto.hkdfSync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.hkdfSync"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hkdf-sha-384",
+      "name": "HKDF-SHA-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "HKDF"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/keys.ts",
+            "line": 10,
+            "offset": 3,
+            "symbol": "hkdf",
+            "additionalContext": "node:crypto.hkdf"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.hkdf"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-kdf",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/keys.ts",
+            "line": 14,
+            "offset": 10,
+            "symbol": "hkdfSync",
+            "additionalContext": "node:crypto.hkdfSync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.hkdfSync"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/keys.ts"
+      ]
+    },
+    {
+      "ref": "file:src/keys.ts",
+      "dependsOn": [
+        "crypto:hkdf-sha-256",
+        "crypto:hkdf-sha-384",
+        "crypto:unresolved-kdf"
+      ]
+    }
+  ]
+}

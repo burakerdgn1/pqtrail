@@ -1,0 +1,49 @@
+{
+  "id": "005-tls12-rsa-key-exchange",
+  "source": "tls",
+  "split": "dev",
+  "category": "protocol",
+  "description": "TLS 1.2 with RSA key transport: no group is negotiated.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "tls.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    }
+  },
+  "servers": [
+    {
+      "name": "a",
+      "min": "1.2",
+      "max": "1.2",
+      "chain": [
+        "a"
+      ],
+      "suites": [
+        "TLS_RSA_WITH_AES_128_CBC_SHA"
+      ]
+    }
+  ],
+  "expect": [
+    "server:a|protocol|tls 1.2||resolved",
+    "server:a|cipher-suite|TLS_RSA_WITH_AES_128_CBC_SHA|1.2|resolved",
+    "server:a|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "server:a|algorithm|RSA-2048|pke|resolved",
+    "server:a|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved"
+  ],
+  "unscored": [
+    "server:a|algorithm|*|ae|resolved",
+    "server:a|algorithm|*|block-cipher|resolved",
+    "server:a|algorithm|*|stream-cipher|resolved",
+    "server:a|algorithm|*|hash|resolved",
+    "server:a|algorithm|*|mac|resolved",
+    "server:a|algorithm|*|kdf|resolved",
+    "server:a|algorithm|ECDH|key-agree|resolved",
+    "server:a|algorithm|ECDSA|signature|resolved",
+    "server:a|algorithm|RSASSA-PKCS1|signature|resolved",
+    "server:a|algorithm|RSA|pke|resolved"
+  ]
+}

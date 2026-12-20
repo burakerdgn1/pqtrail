@@ -1,0 +1,60 @@
+{
+  "id": "037-montgomery-edwards",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "key",
+  "description": "Key agreement keys and an Ed448 key.",
+  "keys": {
+    "a": "x25519",
+    "b": "ed448",
+    "c": "x448"
+  },
+  "files": [
+    {
+      "path": "kx/a.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs8"
+        }
+      ]
+    },
+    {
+      "path": "kx/a.pub",
+      "parts": [
+        {
+          "key": "a",
+          "format": "spki"
+        }
+      ]
+    },
+    {
+      "path": "kx/b.pem",
+      "parts": [
+        {
+          "key": "b",
+          "format": "pkcs8"
+        }
+      ]
+    },
+    {
+      "path": "kx/c.pub",
+      "parts": [
+        {
+          "key": "c",
+          "format": "spki"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "kx/a.pem#1|material|private-key||resolved",
+    "kx/a.pem#1|algorithm|X25519|key-agree|resolved",
+    "kx/a.pub#1|material|public-key||resolved",
+    "kx/a.pub#1|algorithm|X25519|key-agree|resolved",
+    "kx/b.pem#1|material|private-key||resolved",
+    "kx/b.pem#1|algorithm|Ed448|signature|resolved",
+    "kx/c.pub#1|material|public-key||resolved",
+    "kx/c.pub#1|algorithm|X448|key-agree|resolved"
+  ]
+}

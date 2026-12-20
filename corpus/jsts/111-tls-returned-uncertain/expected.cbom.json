@@ -1,0 +1,199 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "111-tls-returned-uncertain"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:index.js",
+      "name": "index.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:tls-1.3",
+      "name": "TLS 1.3",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 17,
+            "offset": 1,
+            "symbol": "tls.createServer",
+            "additionalContext": "node:tls.createServer"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:tls.createServer"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:tls-suites-tls_rsa_with_aes_128_cbc_sha",
+      "name": "TLS",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "cipherSuites": [
+            {
+              "name": "TLS_RSA_WITH_AES_128_CBC_SHA"
+            }
+          ]
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 16,
+            "offset": 1,
+            "symbol": "tls.createServer",
+            "additionalContext": "node:tls.createServer"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:tls.createServer"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-key-agree",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 16,
+            "offset": 1,
+            "symbol": "tls.createServer",
+            "additionalContext": "node:tls.createServer"
+          },
+          {
+            "location": "index.js",
+            "line": 22,
+            "offset": 10,
+            "symbol": "tls.createSecureContext",
+            "additionalContext": "node:tls.createSecureContext"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:tls.createSecureContext"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:tls.createServer"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-protocol",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 16,
+            "offset": 1,
+            "symbol": "tls.createServer",
+            "additionalContext": "node:tls.createServer"
+          },
+          {
+            "location": "index.js",
+            "line": 17,
+            "offset": 1,
+            "symbol": "tls.createServer",
+            "additionalContext": "node:tls.createServer"
+          },
+          {
+            "location": "index.js",
+            "line": 18,
+            "offset": 1,
+            "symbol": "tls.connect",
+            "additionalContext": "node:tls.connect"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:tls.connect"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:tls.createServer"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:index.js"
+      ]
+    },
+    {
+      "ref": "file:index.js",
+      "dependsOn": [
+        "crypto:tls-1.3",
+        "crypto:tls-suites-tls_rsa_with_aes_128_cbc_sha",
+        "crypto:unresolved-key-agree",
+        "crypto:unresolved-protocol"
+      ]
+    }
+  ]
+}

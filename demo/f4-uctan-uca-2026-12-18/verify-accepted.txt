@@ -1,0 +1,43 @@
+OK signatures: Ed25519 (ed25519:6a474592ec8d5df22290473cdfc16125) and ML-DSA-65 (mldsa65:a0a8ad3e88e99e98c67d401b56b5030e) on cbom, evaluation and report; 3 decision entries are in the log
+OK log: inclusion proofs, Ed25519 and ML-DSA-65 checkpoint signatures (pqtrail.local/log) and consistency with the log in /var/folders/4q/hxvwt8gn2b1_bkgthk6chx1r0000gn/T/TestF4CloseDemo1264070827/001/log
+OK time: witness witness.example/w1 cosigned the checkpoint at 2026-12-18T22:42:52Z
+   valid as of 2026-12-18T22:42:52Z; later log entries are not visible here. That the witness is run by someone other than the log operator cannot be checked by this tool.
+   cbom sha256:8e31d2d1c874d4a81f50a60c153bd5f6fb71ed95370c93e8769584b5a147e309
+   result sha256:c1cffa25fa7b72317be93184a4b63527946ba504ee4e7e052665c3c855ab3f5c
+   report sha256:70e945977e4b2c652c8d567a20475cf841bb640d5873be03092815142fd14955
+signed context:
+   target "target", commit none, scanner pqtrail 0.3.0-f3 / pqtrail-scanner-jsts 0.1.0, pqtrail-scanner-keyfiles 0.1.0
+   engine opa 1.23.2, evaluation date 2026-12-15 (set by the operator, not the day of the scan)
+   context sha256:308030f2d16d4e585ede4c76a5e9d86f95063d431c05d089c7d020ea42d36251
+   context applied: threat year 2030, default criticality normal, 0 rules (0 set criticality none)
+   policy tr-02102-1@2026-01 (sha256:b359804f7d726f438306f0d13b182043f6aa03b3b30747528d1771fe1c6257e4), findings critical=1 high=0 medium=1 low=4 info=0
+   scan coverage: pqtrail-scanner-jsts: filesScanned: 2
+   scan coverage: pqtrail-scanner-jsts: skipped.byteCap: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.excludedDirs: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.fileCap: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.symlink: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.tooLarge: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.unreadable: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.files: 3
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.dirTooLarge: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.fileCap: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.gitDirs: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.limit: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.malformed: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.marker: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.outputCap: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.partial: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.special: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.symlink: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.tooDeep: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.tooLarge: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.unreadable: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.unrecognized: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.unsupported: 0
+   note: only the bundle is verified; files next to it (e.g. out/report.md) are not. Use --extract to obtain the verified artifacts.
+OK reevaluate: [tr-02102-1@2026-01] (engine opa 1.23.2, date 2026-12-15, context sha256:308030f2d16d4e585ede4c76a5e9d86f95063d431c05d089c7d020ea42d36251) reproduces result sha256:c1cffa25fa7b72317be93184a4b63527946ba504ee4e7e052665c3c855ab3f5c
+warning: risk acceptance cannot cover this finding: crypto:d5639b7cbdf15c7f TR02102-1-EC-CURVE-UNKNOWN: fingerprint: unhashable: missing spki
+warning: risk acceptance cannot cover this finding: crypto:417cb67e7dca9e99 TR02102-1-EC-PARAMS: fingerprint: unhashable: missing spki
+warning: risk acceptance cannot cover this finding: crypto:417cb67e7dca9e99 TR02102-1-CLASSIC-SIG: fingerprint: unhashable: missing spki
+warning: risk acceptance cannot cover this finding: crypto:d5639b7cbdf15c7f TR02102-1-CLASSIC-SIG: fingerprint: unhashable: missing spki
+OK report: rendering the report again gives the signed text

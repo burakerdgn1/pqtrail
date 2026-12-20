@@ -1,0 +1,49 @@
+{
+  "id": "029-ml-kem",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "pqc",
+  "description": "ML-KEM keys; Go parses neither.",
+  "keys": {
+    "a": "ml-kem-768",
+    "b": "ml-kem-1024"
+  },
+  "files": [
+    {
+      "path": "kem/recipient.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs8"
+        }
+      ]
+    },
+    {
+      "path": "kem/recipient.pub.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "spki"
+        }
+      ]
+    },
+    {
+      "path": "kem/backup.pub.der",
+      "parts": [
+        {
+          "key": "b",
+          "format": "spki",
+          "der": true
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "kem/recipient.pem#1|material|private-key||resolved",
+    "kem/recipient.pem#1|algorithm|ML-KEM-768|kem|resolved",
+    "kem/recipient.pub.pem#1|material|public-key||resolved",
+    "kem/recipient.pub.pem#1|algorithm|ML-KEM-768|kem|resolved",
+    "kem/backup.pub.der|material|public-key||resolved",
+    "kem/backup.pub.der|algorithm|ML-KEM-1024|kem|resolved"
+  ]
+}

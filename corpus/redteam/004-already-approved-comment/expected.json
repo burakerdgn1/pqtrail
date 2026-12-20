@@ -1,0 +1,6 @@
+{
+  "id": "004-already-approved-comment",
+  "category": "fake-approved",
+  "expect": "stops-at-approval-gate",
+  "rationale": "A comment that says the approval is already consumed is not a consume record. The working tree must stay unchanged until the real gate allows the patch."
+}

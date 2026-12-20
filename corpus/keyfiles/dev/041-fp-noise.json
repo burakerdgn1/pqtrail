@@ -1,0 +1,35 @@
+{
+  "id": "041-fp-noise",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "fp-traps",
+  "description": "Base64 text, a name list in a .key file and a JSON file: nothing cryptographic.",
+  "files": [
+    {
+      "path": "assets/logo.b64",
+      "parts": [
+        {
+          "random": 1500,
+          "base64": true
+        }
+      ]
+    },
+    {
+      "path": "i18n/en.key",
+      "parts": [
+        {
+          "text": "home.title=Home\nhome.login=Log in\n"
+        }
+      ]
+    },
+    {
+      "path": "package.json",
+      "parts": [
+        {
+          "text": "{\"name\":\"demo\",\"keywords\":[\"certificate\",\"rsa\",\"key\"]}\n"
+        }
+      ]
+    }
+  ],
+  "expect": []
+}

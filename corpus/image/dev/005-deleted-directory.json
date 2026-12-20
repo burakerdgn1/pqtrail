@@ -1,0 +1,52 @@
+{
+  "id": "005-deleted-directory",
+  "source": "image",
+  "split": "dev",
+  "category": "deleted",
+  "description": "A directory is removed with its key; the key of the remaining directory is not deleted.",
+  "keys": {
+    "a": "p-256",
+    "b": "ed25519"
+  },
+  "image": {
+    "name": "app.tar",
+    "format": "docker",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "work/secrets/deploy.pem",
+            "parts": [
+              {
+                "key": "a",
+                "format": "pkcs8"
+              }
+            ]
+          },
+          {
+            "path": "srv/tls.pem",
+            "parts": [
+              {
+                "key": "b",
+                "format": "pkcs8"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "path": "work/.wh.secrets"
+          }
+        ]
+      }
+    ]
+  },
+  "expect": [
+    "work/secrets/deploy.pem#1|material|private-key||resolved|deleted",
+    "work/secrets/deploy.pem#1|algorithm|ECDSA-P-256|signature|resolved",
+    "srv/tls.pem#1|material|private-key||resolved",
+    "srv/tls.pem#1|algorithm|Ed25519|signature|resolved"
+  ]
+}

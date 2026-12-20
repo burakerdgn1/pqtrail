@@ -1,0 +1,121 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "029-wallet-signing"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/wallet/signer.ts",
+      "name": "src/wallet/signer.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdsa-secp256k1",
+      "name": "ECDSA-secp256k1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "secg/secp256k1",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/wallet/signer.ts",
+            "line": 20,
+            "offset": 25,
+            "symbol": "secp256k1.sign",
+            "additionalContext": "@noble/curves.secp256k1.sign"
+          },
+          {
+            "location": "src/wallet/signer.ts",
+            "line": 27,
+            "offset": 3,
+            "symbol": "secp256k1.verify",
+            "additionalContext": "@noble/curves.secp256k1.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.secp256k1.sign"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.secp256k1.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/wallet/signer.ts",
+            "line": 12,
+            "offset": 53,
+            "symbol": "sha256",
+            "additionalContext": "@noble/hashes.sha256"
+          },
+          {
+            "location": "src/wallet/signer.ts",
+            "line": 12,
+            "offset": 60,
+            "symbol": "sha256",
+            "additionalContext": "@noble/hashes.sha256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/hashes.sha256"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/wallet/signer.ts"
+      ]
+    },
+    {
+      "ref": "file:src/wallet/signer.ts",
+      "dependsOn": [
+        "crypto:ecdsa-secp256k1",
+        "crypto:sha-256"
+      ]
+    }
+  ]
+}

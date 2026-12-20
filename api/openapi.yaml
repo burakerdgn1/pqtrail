@@ -1,0 +1,855 @@
+openapi: 3.1.0
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+info:
+  title: pqtrail
+  version: 0.1.0
+  description: >
+    Local resource server for the pqtrail migration chain. Access is granted
+    per operation to one role. Roles do not imply each other, and admin is not
+    an approver. Approval authority comes from the trust file, not from a role.
+servers:
+  - url: http://127.0.0.1:8080
+security:
+  - bearerAuth: []
+paths:
+  /v1/projects:
+    post:
+      operationId: postProject
+      description: >
+        Creates a project. Callable by the admin role. Roles do not imply each
+        other, and admin is not an approver.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectRequest"
+      responses:
+        "201":
+          description: The project was created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/IdempotencyConflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      operationId: listProjects
+      description: >
+        Lists projects the caller can view. Callable by the viewer role.
+        Roles do not imply each other, and admin is not an approver.
+      responses:
+        "200":
+          description: The projects bound to the caller as viewer.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectPage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/projects/{projectID}/scans:
+    post:
+      operationId: postProjectScan
+      description: >
+        Submits an evidence package for the project. The server does not accept
+        a package it has not verified. Callable by the scanner role. Roles do
+        not imply each other, and admin is not an approver.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateScanRequest"
+      responses:
+        "202":
+          description: The scan was accepted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/IdempotencyConflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+    get:
+      operationId: listProjectScans
+      description: >
+        Lists scans for the project, one cursor page at a time. Callable by the
+        viewer role. Roles do not imply each other, and admin is not an approver.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of scans.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanPage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/projects/{projectID}/assets:
+    get:
+      operationId: listProjectAssets
+      description: >
+        Lists assets for the project, one cursor page at a time. Callable by
+        the viewer role. Roles do not imply each other, and admin is not an
+        approver.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of assets.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssetPage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/projects/{projectID}/findings:
+    get:
+      operationId: listProjectFindings
+      description: >
+        Lists findings for the project, one cursor page at a time. Callable by
+        the viewer role. Roles do not imply each other, and admin is not an
+        approver.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of findings.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FindingPage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/projects/{projectID}/history:
+    get:
+      operationId: listProjectHistory
+      description: >
+        Lists history entries for the project, one cursor page at a time.
+        Callable by the viewer role. Roles do not imply each other, and admin
+        is not an approver.
+      parameters:
+        - $ref: "#/components/parameters/ProjectID"
+        - $ref: "#/components/parameters/Cursor"
+      responses:
+        "200":
+          description: A page of history entries.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HistoryPage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+  /v1/approval-requests:
+    post:
+      operationId: postApprovalRequest
+      description: >
+        Submits an approval request for a project. Callable by the requester
+        role. Roles do not imply each other, and admin is not an approver.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateApprovalRequest"
+      responses:
+        "202":
+          description: The approval request was accepted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/IdempotencyConflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/approval-requests/{requestID}/approvals:
+    post:
+      operationId: postApproval
+      description: >
+        Submits a signed approval envelope for an approval request. Callable by
+        the approver role. Roles do not imply each other, and admin is not an
+        approver.
+      parameters:
+        - $ref: "#/components/parameters/RequestID"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnvelopeBody"
+      responses:
+        "202":
+          description: The approval was accepted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/IdempotencyConflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/approvals/{approvalID}/consume:
+    post:
+      operationId: postConsume
+      description: >
+        Consumes an approval for the given parameters digest. Callable by the
+        executor role. Roles do not imply each other, and admin is not an
+        approver.
+      parameters:
+        - $ref: "#/components/parameters/ApprovalID"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsumeRequest"
+      responses:
+        "202":
+          description: The consumption was accepted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/IdempotencyConflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/approvals/{approvalID}/revocations:
+    post:
+      operationId: postRevocation
+      description: >
+        Submits a signed revocation envelope for an approval. Callable by the
+        approver role. Roles do not imply each other, and admin is not an
+        approver.
+      parameters:
+        - $ref: "#/components/parameters/ApprovalID"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnvelopeBody"
+      responses:
+        "202":
+          description: The revocation was accepted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Accepted"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/IdempotencyConflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/trust:
+    get:
+      operationId: getTrust
+      description: >
+        Returns the current trust document. Callable by the viewer role. Roles
+        do not imply each other, and admin is not an approver.
+      responses:
+        "200":
+          description: The current trust document.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrustDocument"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    post:
+      operationId: postTrust
+      description: >
+        Submits a signed trust envelope. Callable by the approver role. Roles
+        do not imply each other, and admin is not an approver.
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnvelopeBody"
+      responses:
+        "202":
+          description: The trust document was accepted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrustAccepted"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/IdempotencyConflict"
+        "413":
+          $ref: "#/components/responses/BodyTooLarge"
+        "429":
+          $ref: "#/components/responses/TooManyRequests"
+  /v1/scans/{scanID}/evidence-package:
+    get:
+      operationId: getEvidencePackage
+      description: >
+        Returns the evidence package for a scan. Callable by the viewer or auditor role.
+        Roles do not imply each other, and admin is not an approver.
+      parameters:
+        - $ref: "#/components/parameters/ScanID"
+      responses:
+        "200":
+          description: The evidence package.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EvidencePackage"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /v1/log/{path}:
+    get:
+      operationId: getLog
+      description: >
+        Returns one transparency-log object. Callable by the auditor role.
+        Roles do not imply each other, and admin is not an approver.
+      parameters:
+        - $ref: "#/components/parameters/LogPath"
+      responses:
+        "200":
+          description: The log object.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogObject"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /healthz:
+    get:
+      operationId: getHealthz
+      description: >
+        Reports that the process is up. No credential is required. Roles do not
+        imply each other, and admin is not an approver.
+      security: []
+      responses:
+        "200":
+          description: The process is up.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /readyz:
+    get:
+      operationId: getReadyz
+      description: >
+        Reports that the process is ready to serve. No credential is required.
+        Roles do not imply each other, and admin is not an approver.
+      security: []
+      responses:
+        "200":
+          description: The process is ready.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: >
+        Identifies a write so a retry of the same request can be recognized.
+        The server requires this key after authorization. Reusing the same key
+        with a different body is a conflict.
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 200
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque cursor for the next page. Omit it to read the first page.
+      schema:
+        type: string
+    ProjectID:
+      name: projectID
+      in: path
+      required: true
+      schema:
+        type: string
+    RequestID:
+      name: requestID
+      in: path
+      required: true
+      schema:
+        type: string
+    ApprovalID:
+      name: approvalID
+      in: path
+      required: true
+      schema:
+        type: string
+    ScanID:
+      name: scanID
+      in: path
+      required: true
+      schema:
+        type: string
+    LogPath:
+      name: path
+      in: path
+      required: true
+      description: Transparency-log object path.
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: The request is malformed.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Unauthorized:
+      description: The bearer token is missing or rejected.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Forbidden:
+      description: >
+        The caller does not hold the role this operation requires. Roles do not
+        imply each other, and admin is not an approver.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    NotFound:
+      description: The resource does not exist.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    IdempotencyConflict:
+      description: The same Idempotency-Key was reused with a different body.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    TooManyRequests:
+      description: The caller has too many live idempotency keys.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    BodyTooLarge:
+      description: The request body is too large.
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+  schemas:
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: [string, "null"]
+    CreateProjectRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+      properties:
+        name:
+          type: string
+    Project:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+    CreateScanRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - evidencePackage
+      properties:
+        evidencePackage:
+          type: string
+          description: Evidence package bytes carried as a string.
+    Accepted:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+      properties:
+        id:
+          type: string
+    ProjectPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Project"
+    ScanItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - commit
+        - cbomDigest
+        - scannedAt
+      properties:
+        id:
+          type: string
+        commit:
+          type: string
+        cbomDigest:
+          type: string
+        scannedAt:
+          type: string
+    ScanPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScanItem"
+        nextCursor:
+          type: [string, "null"]
+    Occurrence:
+      type: object
+      additionalProperties: false
+      required:
+        - location
+        - line
+        - snippetDigest
+      properties:
+        location:
+          type: string
+        line:
+          type: integer
+        snippetDigest:
+          type: string
+    AssetItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - stableId
+        - name
+        - primitive
+        - source
+        - resolution
+        - occurrences
+      properties:
+        id:
+          type: string
+        stableId:
+          type: string
+        name:
+          type: string
+        primitive:
+          type: string
+        source:
+          type: string
+        resolution:
+          type: string
+          enum:
+            - resolved
+            - unresolved
+        occurrences:
+          type: array
+          items:
+            $ref: "#/components/schemas/Occurrence"
+    AssetPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssetItem"
+        nextCursor:
+          type: [string, "null"]
+    FindingItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - fingerprint
+        - ruleId
+        - assetId
+        - severity
+        - deadline
+        - status
+      properties:
+        id:
+          type: string
+        fingerprint:
+          type: string
+        ruleId:
+          type: string
+        assetId:
+          type: string
+        severity:
+          type: string
+        deadline:
+          type: string
+        status:
+          type: string
+          enum:
+            - open
+            - accepted
+            - expired
+            - resolved
+            - unverified
+    FindingPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FindingItem"
+        nextCursor:
+          type: [string, "null"]
+    HistoryItem:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - fingerprint
+        - ruleId
+        - change
+      properties:
+        id:
+          type: string
+        fingerprint:
+          type: string
+        ruleId:
+          type: string
+        change:
+          type: string
+          enum:
+            - new
+            - resolved
+            - unverified
+    HistoryPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HistoryItem"
+        nextCursor:
+          type: [string, "null"]
+    CreateApprovalRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - projectID
+        - kind
+        - reason
+      properties:
+        projectID:
+          type: string
+        kind:
+          type: string
+          enum:
+            - risk-acceptance
+            - action
+        reason:
+          type: string
+        envelope:
+          type: string
+    EnvelopeBody:
+      type: object
+      additionalProperties: false
+      required:
+        - envelope
+      properties:
+        envelope:
+          type: string
+    ConsumeRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - parametersDigest
+      properties:
+        parametersDigest:
+          type: string
+    TrustDocument:
+      type: object
+      additionalProperties: false
+      required:
+        - version
+        - payload
+      properties:
+        version:
+          type: integer
+        payload:
+          type: string
+    TrustAccepted:
+      type: object
+      additionalProperties: false
+      required:
+        - version
+      properties:
+        version:
+          type: integer
+    EvidencePackage:
+      type: object
+      additionalProperties: false
+      required:
+        - package
+      properties:
+        package:
+          type: string
+    LogObject:
+      type: object
+      additionalProperties: false
+      required:
+        - body
+      properties:
+        body:
+          type: string
+    Health:
+      type: object
+      additionalProperties: false
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - ok

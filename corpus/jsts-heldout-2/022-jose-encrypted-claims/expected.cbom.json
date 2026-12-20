@@ -1,0 +1,126 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "022-jose-encrypted-claims"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/jwe.ts",
+      "name": "src/jwe.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-256-gcm",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/jwe.ts",
+            "line": 4,
+            "offset": 10,
+            "symbol": "new EncryptJWT().setProtectedHeader",
+            "additionalContext": "jose.EncryptJWT.setProtectedHeader"
+          },
+          {
+            "location": "src/jwe.ts",
+            "line": 8,
+            "offset": 10,
+            "symbol": "jwtDecrypt",
+            "additionalContext": "jose.jwtDecrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.EncryptJWT.setProtectedHeader"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.jwtDecrypt"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsa-oaep",
+      "name": "RSA-OAEP",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "algorithmFamily": "RSAES-OAEP",
+          "padding": "oaep",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/jwe.ts",
+            "line": 4,
+            "offset": 10,
+            "symbol": "new EncryptJWT().setProtectedHeader",
+            "additionalContext": "jose.EncryptJWT.setProtectedHeader"
+          },
+          {
+            "location": "src/jwe.ts",
+            "line": 8,
+            "offset": 10,
+            "symbol": "jwtDecrypt",
+            "additionalContext": "jose.jwtDecrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.EncryptJWT.setProtectedHeader"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.jwtDecrypt"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/jwe.ts"
+      ]
+    },
+    {
+      "ref": "file:src/jwe.ts",
+      "dependsOn": [
+        "crypto:aes-256-gcm",
+        "crypto:rsa-oaep"
+      ]
+    }
+  ]
+}

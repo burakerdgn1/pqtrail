@@ -1,0 +1,204 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-048"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/vault/aead.ts",
+      "name": "src/vault/aead.ts"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/vault/password.ts",
+      "name": "src/vault/password.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:5d43414285deb671",
+      "name": "Argon2id",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/vault/password.ts",
+            "line": 6,
+            "offset": 10,
+            "symbol": "sodium.crypto_pwhash_str",
+            "additionalContext": "libsodium-wrappers.crypto_pwhash_str"
+          },
+          {
+            "location": "src/vault/password.ts",
+            "line": 15,
+            "offset": 10,
+            "symbol": "sodium.crypto_pwhash_str_verify",
+            "additionalContext": "libsodium-wrappers.crypto_pwhash_str_verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.crypto_pwhash_str"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.crypto_pwhash_str_verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:473f39633de64458",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/vault/aead.ts",
+            "line": 4,
+            "offset": 17,
+            "symbol": "sodium.randombytes_buf",
+            "additionalContext": "libsodium-wrappers.randombytes_buf"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.randombytes_buf"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:8ea2a94fe22fef71",
+      "name": "XChaCha20-Poly1305",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "ChaCha20"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/vault/aead.ts",
+            "line": 5,
+            "offset": 22,
+            "symbol": "sodium.crypto_aead_xchacha20poly1305_ietf_encrypt",
+            "additionalContext": "libsodium-wrappers.crypto_aead_xchacha20poly1305_ietf_encrypt"
+          },
+          {
+            "location": "src/vault/aead.ts",
+            "line": 23,
+            "offset": 10,
+            "symbol": "sodium.crypto_aead_xchacha20poly1305_ietf_decrypt",
+            "additionalContext": "libsodium-wrappers.crypto_aead_xchacha20poly1305_ietf_decrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.crypto_aead_xchacha20poly1305_ietf_decrypt"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.crypto_aead_xchacha20poly1305_ietf_encrypt"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/vault/aead.ts",
+        "file:src/vault/password.ts"
+      ]
+    },
+    {
+      "ref": "file:src/vault/aead.ts",
+      "dependsOn": [
+        "crypto:473f39633de64458",
+        "crypto:8ea2a94fe22fef71"
+      ]
+    },
+    {
+      "ref": "file:src/vault/password.ts",
+      "dependsOn": [
+        "crypto:5d43414285deb671"
+      ]
+    }
+  ]
+}

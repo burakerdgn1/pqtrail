@@ -1,0 +1,55 @@
+{
+  "schema": "pqtrail-playbook/v0.1",
+  "id": "rsa-signature-to-mldsa-or-hybrid",
+  "version": "1",
+  "ruleIds": ["TR02102-1-CLASSIC-SIG"],
+  "match": {
+    "rsaSignature": true
+  },
+  "source": {
+    "document": "BSI TR-02102-1",
+    "version": "2026-01",
+    "section": "2.1, 5.3",
+    "page": "28, 52"
+  },
+  "target": {
+    "algorithms": ["ML-DSA-65", "ML-DSA-87", "hybrid ML-DSA with a classical signature"],
+    "source": {
+      "document": "BSI TR-02102-1",
+      "version": "2026-01",
+      "section": "5.3.4, 5.3.4.2 (Table 5.7)",
+      "page": "54, 55"
+    }
+  },
+  "fileTypes": [".c", ".cc", ".cpp", ".cs", ".go", ".h", ".java", ".js", ".jsx", ".json", ".kt", ".pem", ".php", ".py", ".rb", ".rs", ".ts", ".tsx", ".yml", ".yaml"],
+  "steps": [
+    {
+      "id": "locate",
+      "text": "Open each location named by the TR02102-1-CLASSIC-SIG finding and confirm the asset is an RSA signature (RSASSA-PKCS1, RSASSA-PSS, or an RSA signature name). If it is not an RSA signature, stop: this playbook does not apply."
+    },
+    {
+      "id": "choose-target",
+      "text": "Choose ML-DSA-65 or ML-DSA-87 in the hedged variant (BSI TR-02102-1 2026-01 Table 5.7), or a hybrid signature that concatenates that ML-DSA signature with a classical signature as described in Section 5.3.4. Do not choose ML-DSA-44."
+    },
+    {
+      "id": "keys",
+      "text": "Generate new key material for the chosen scheme. Hybrid key material is used only for the hybrid signature, not also for a non-hybrid signature (Section 5.3.4). Do not copy or print private key values."
+    },
+    {
+      "id": "replace",
+      "text": "Replace the RSA signature use with the chosen ML-DSA or hybrid scheme at the same call sites, token headers, or certificate issuance path. Keep verification able to recognise the new algorithm identifier."
+    },
+    {
+      "id": "dependents",
+      "text": "Update tests, fixtures, and public verification material that still expect the RSA signature. Leave unrelated ECDSA or EdDSA findings untouched."
+    },
+    {
+      "id": "rescan",
+      "text": "Run the project's tests, then rescan. The acceptance test below must pass before the change is proposed for approval."
+    }
+  ],
+  "acceptance": {
+    "description": "After the change, a rescan of the same RSA signature asset must not emit TR02102-1-CLASSIC-SIG. The replacement is ML-DSA-65, ML-DSA-87, or a hybrid of ML-DSA with a classical signature, as named in BSI TR-02102-1 2026-01 Sections 5.3.4 and 5.3.4.2. Project tests that cover signing and verification must pass.",
+    "absentRuleIds": ["TR02102-1-CLASSIC-SIG"]
+  }
+}

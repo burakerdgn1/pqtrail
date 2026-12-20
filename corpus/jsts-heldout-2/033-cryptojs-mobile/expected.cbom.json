@@ -1,0 +1,271 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "033-cryptojs-mobile"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/secure.js",
+      "name": "src/secure.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-cbc",
+      "name": "AES-CBC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "mode": "cbc"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/secure.js",
+            "line": 11,
+            "offset": 10,
+            "symbol": "CryptoJS.AES.encrypt",
+            "additionalContext": "crypto-js.AES.encrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.AES.encrypt"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-ecb",
+      "name": "AES-ECB",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "mode": "ecb"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/secure.js",
+            "line": 14,
+            "offset": 33,
+            "symbol": "CryptoJS.AES.encrypt",
+            "additionalContext": "crypto-js.AES.encrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.AES.encrypt"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:csprng",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/secure.js",
+            "line": 10,
+            "offset": 14,
+            "symbol": "CryptoJS.lib.WordArray.random",
+            "additionalContext": "crypto-js.lib.WordArray.random"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.lib.WordArray.random"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hmac-sha-256",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/secure.js",
+            "line": 7,
+            "offset": 46,
+            "symbol": "CryptoJS.HmacSHA256",
+            "additionalContext": "crypto-js.HmacSHA256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.HmacSHA256"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:md5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "MD5"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/secure.js",
+            "line": 5,
+            "offset": 29,
+            "symbol": "CryptoJS.MD5",
+            "additionalContext": "crypto-js.MD5"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.MD5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:pbkdf2",
+      "name": "PBKDF2",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "PBKDF2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/secure.js",
+            "line": 18,
+            "offset": 42,
+            "symbol": "CryptoJS.PBKDF2",
+            "additionalContext": "crypto-js.PBKDF2"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.PBKDF2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:pbkdf2-hmac-sha-256",
+      "name": "PBKDF2-HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "PBKDF2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/secure.js",
+            "line": 16,
+            "offset": 39,
+            "symbol": "CryptoJS.PBKDF2",
+            "additionalContext": "crypto-js.PBKDF2"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.PBKDF2"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/secure.js"
+      ]
+    },
+    {
+      "ref": "file:src/secure.js",
+      "dependsOn": [
+        "crypto:aes-cbc",
+        "crypto:aes-ecb",
+        "crypto:csprng",
+        "crypto:hmac-sha-256",
+        "crypto:md5",
+        "crypto:pbkdf2",
+        "crypto:pbkdf2-hmac-sha-256"
+      ]
+    }
+  ]
+}

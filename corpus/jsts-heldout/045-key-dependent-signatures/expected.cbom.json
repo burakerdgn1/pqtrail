@@ -1,0 +1,120 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "045-key-dependent-signatures"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/artifacts/verify.mjs",
+      "name": "src/artifacts/verify.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-signature",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/artifacts/verify.mjs",
+            "line": 11,
+            "offset": 10,
+            "symbol": "verify",
+            "additionalContext": "node:crypto.verify"
+          },
+          {
+            "location": "src/artifacts/verify.mjs",
+            "line": 15,
+            "offset": 20,
+            "symbol": "createVerify",
+            "additionalContext": "node:crypto.createVerify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createVerify"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-unknown",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/artifacts/verify.mjs",
+            "line": 21,
+            "offset": 10,
+            "symbol": "jwt.verify",
+            "additionalContext": "jsonwebtoken.verify"
+          },
+          {
+            "location": "src/artifacts/verify.mjs",
+            "line": 25,
+            "offset": 29,
+            "symbol": "jwtVerify",
+            "additionalContext": "jose.jwtVerify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.jwtVerify"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jsonwebtoken.verify"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/artifacts/verify.mjs"
+      ]
+    },
+    {
+      "ref": "file:src/artifacts/verify.mjs",
+      "dependsOn": [
+        "crypto:unresolved-signature",
+        "crypto:unresolved-unknown"
+      ]
+    }
+  ]
+}

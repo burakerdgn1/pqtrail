@@ -1,0 +1,26 @@
+{
+  "id": "040-fp-documentation",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "fp-traps",
+  "description": "Documentation with placeholders instead of keys.",
+  "files": [
+    {
+      "path": "README.md",
+      "parts": [
+        {
+          "text": "# TLS setup\n\nCreate a key with `openssl genrsa 2048` and store it as `server.key`:\n\n```\n-----BEGIN PRIVATE KEY-----\n<paste your key here>\n-----END PRIVATE KEY-----\n```\n\nThe certificate starts with `-----BEGIN CERTIFICATE-----`.\n"
+        }
+      ]
+    },
+    {
+      "path": "docs/example.env",
+      "parts": [
+        {
+          "text": "TLS_KEY=\"-----BEGIN RSA PRIVATE KEY-----\\n...\\n-----END RSA PRIVATE KEY-----\"\nJWT_ALG=RS256\n"
+        }
+      ]
+    }
+  ],
+  "expect": []
+}

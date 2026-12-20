@@ -1,0 +1,42 @@
+{
+  "id": "028-ml-dsa",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "pqc",
+  "description": "ML-DSA certificate and private key.",
+  "keys": {
+    "a": "ml-dsa-65"
+  },
+  "certs": {
+    "a": {
+      "subject": "pq.corpus.test",
+      "key": "a",
+      "sig": "ML-DSA-65"
+    }
+  },
+  "files": [
+    {
+      "path": "pq/cert.pem",
+      "parts": [
+        {
+          "cert": "a"
+        }
+      ]
+    },
+    {
+      "path": "pq/key.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs8"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "pq/cert.pem#1|certificate|X.509 ML-DSA-65||resolved",
+    "pq/cert.pem#1|algorithm|ML-DSA-65|signature|resolved",
+    "pq/key.pem#1|material|private-key||resolved",
+    "pq/key.pem#1|algorithm|ML-DSA-65|signature|resolved"
+  ]
+}

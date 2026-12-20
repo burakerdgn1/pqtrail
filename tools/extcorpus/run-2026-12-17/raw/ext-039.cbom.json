@@ -1,0 +1,191 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-039"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/legacy/forge-bridge.cjs",
+      "name": "src/legacy/forge-bridge.cjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:7d9b693572dc9fe8",
+      "name": "AES-CBC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "mode": "cbc"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy/forge-bridge.cjs",
+            "line": 12,
+            "offset": 18,
+            "symbol": "nf.cipher.createCipher",
+            "additionalContext": "node-forge.cipher.createCipher"
+          },
+          {
+            "location": "src/legacy/forge-bridge.cjs",
+            "line": 21,
+            "offset": 20,
+            "symbol": "nf.cipher.createDecipher",
+            "additionalContext": "node-forge.cipher.createDecipher"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.cipher.createCipher"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.cipher.createDecipher"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:473f39633de64458",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy/forge-bridge.cjs",
+            "line": 9,
+            "offset": 16,
+            "symbol": "nf.random.getBytesSync",
+            "additionalContext": "node-forge.random.getBytesSync"
+          },
+          {
+            "location": "src/legacy/forge-bridge.cjs",
+            "line": 10,
+            "offset": 14,
+            "symbol": "nf.random.getBytesSync",
+            "additionalContext": "node-forge.random.getBytesSync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.random.getBytesSync"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:632fe46b0b11c352",
+      "name": "PBKDF2-HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "PBKDF2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacy/forge-bridge.cjs",
+            "line": 5,
+            "offset": 10,
+            "symbol": "nf.pkcs5.pbkdf2",
+            "additionalContext": "node-forge.pkcs5.pbkdf2"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.pkcs5.pbkdf2"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/legacy/forge-bridge.cjs"
+      ]
+    },
+    {
+      "ref": "file:src/legacy/forge-bridge.cjs",
+      "dependsOn": [
+        "crypto:473f39633de64458",
+        "crypto:632fe46b0b11c352",
+        "crypto:7d9b693572dc9fe8"
+      ]
+    }
+  ]
+}

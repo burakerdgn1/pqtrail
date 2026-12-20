@@ -1,0 +1,66 @@
+{
+  "id": "012-deleted-certificate",
+  "source": "image",
+  "split": "heldout",
+  "category": "deleted",
+  "description": "A certificate and a public key are deleted: unlike private keys they are no longer reported.",
+  "keys": {
+    "a": "p-256",
+    "b": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "gone.corpus.test",
+      "key": "a",
+      "sig": "ECDSA-SHA-256"
+    }
+  },
+  "image": {
+    "name": "app.tar",
+    "format": "oci-tar",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "opt/a.crt",
+            "parts": [
+              {
+                "cert": "a"
+              }
+            ]
+          },
+          {
+            "path": "opt/b.pub.pem",
+            "parts": [
+              {
+                "key": "b",
+                "format": "spki"
+              }
+            ]
+          }
+        ],
+        "gzip": true
+      },
+      {
+        "entries": [
+          {
+            "path": "opt/.wh.a.crt"
+          },
+          {
+            "path": "opt/.wh.b.pub.pem"
+          },
+          {
+            "path": "etc/os-release",
+            "parts": [
+              {
+                "text": "ID=debian\nVERSION_ID=\"12\"\n"
+              }
+            ]
+          }
+        ],
+        "gzip": true
+      }
+    ]
+  },
+  "expect": []
+}

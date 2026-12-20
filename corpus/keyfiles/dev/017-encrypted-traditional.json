@@ -1,0 +1,31 @@
+{
+  "id": "017-encrypted-traditional",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "encrypted",
+  "description": "Traditional PEM encryption with a DEK-Info header.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "files": [
+    {
+      "path": "vault/old.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs1",
+          "enc": "dek-aes-128-cbc"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "vault/old.pem#1|material|private-key||unresolved",
+    "vault/old.pem#1|algorithm|AES-128-CBC|block-cipher|resolved"
+  ],
+  "unscored": [
+    "vault/old.pem|algorithm|UNRESOLVED|*|unresolved",
+    "vault/old.pem|algorithm|RSA|pke|resolved",
+    "vault/old.pem|algorithm|*|kdf|*"
+  ]
+}

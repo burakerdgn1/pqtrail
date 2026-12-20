@@ -1,0 +1,37 @@
+{
+  "id": "020-openssh-rsa-ecdsa",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "openssh",
+  "description": "OpenSSH format with RSA and ECDSA keys.",
+  "keys": {
+    "a": "rsa-3072",
+    "b": "p-256"
+  },
+  "files": [
+    {
+      "path": "ssh/host_rsa",
+      "parts": [
+        {
+          "key": "a",
+          "format": "openssh"
+        }
+      ]
+    },
+    {
+      "path": "ssh/host_ecdsa",
+      "parts": [
+        {
+          "key": "b",
+          "format": "openssh"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "ssh/host_rsa#1|material|private-key||resolved",
+    "ssh/host_rsa#1|algorithm|RSA-3072|pke|resolved",
+    "ssh/host_ecdsa#1|material|private-key||resolved",
+    "ssh/host_ecdsa#1|algorithm|ECDSA-P-256|signature|resolved"
+  ]
+}

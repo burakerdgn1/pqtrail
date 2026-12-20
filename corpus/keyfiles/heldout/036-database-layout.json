@@ -1,0 +1,111 @@
+{
+  "id": "036-database-layout",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "layout",
+  "description": "Database server with client authentication, a mail server and a copied certificate.",
+  "keys": {
+    "ca": "rsa-3072",
+    "db": "p-256",
+    "cl": "rsa-2048"
+  },
+  "certs": {
+    "ca": {
+      "subject": "DB CA",
+      "key": "ca",
+      "sig": "RSASSA-PKCS1-SHA-256",
+      "ca": true
+    },
+    "db": {
+      "subject": "db.corpus.test",
+      "key": "db",
+      "sig": "RSASSA-PKCS1-SHA-256",
+      "issuer": "ca"
+    },
+    "cl": {
+      "subject": "replicator",
+      "key": "cl",
+      "sig": "RSASSA-PKCS1-SHA-256",
+      "issuer": "ca"
+    }
+  },
+  "files": [
+    {
+      "path": "pgdata/postgresql.conf",
+      "parts": [
+        {
+          "text": "ssl = on\nssl_cert_file = 'server.crt'\n"
+        }
+      ]
+    },
+    {
+      "path": "pgdata/server.crt",
+      "parts": [
+        {
+          "cert": "db"
+        }
+      ]
+    },
+    {
+      "path": "pgdata/server.pem",
+      "parts": [
+        {
+          "key": "db",
+          "format": "sec1"
+        }
+      ]
+    },
+    {
+      "path": "pgdata/root.crt",
+      "parts": [
+        {
+          "cert": "ca"
+        }
+      ]
+    },
+    {
+      "path": "client/postgresql.crt",
+      "parts": [
+        {
+          "cert": "cl"
+        }
+      ]
+    },
+    {
+      "path": "client/postgresql.pk8",
+      "parts": [
+        {
+          "key": "cl",
+          "format": "pkcs8",
+          "der": true
+        }
+      ]
+    },
+    {
+      "path": "backup/server.crt",
+      "parts": [
+        {
+          "cert": "db"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "pgdata/server.crt#1|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "pgdata/server.crt#1|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "pgdata/server.crt#1|algorithm|ECDSA-P-256|signature|resolved",
+    "pgdata/server.pem#1|material|private-key||resolved",
+    "pgdata/server.pem#1|algorithm|ECDSA-P-256|signature|resolved",
+    "pgdata/root.crt#1|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "pgdata/root.crt#1|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "pgdata/root.crt#1|algorithm|RSA-3072|pke|resolved",
+    "client/postgresql.crt#1|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "client/postgresql.crt#1|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "client/postgresql.crt#1|algorithm|RSA-2048|pke|resolved",
+    "client/postgresql.pk8|material|private-key||resolved",
+    "client/postgresql.pk8|algorithm|RSA-2048|pke|resolved",
+    "backup/server.crt#1|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "backup/server.crt#1|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "backup/server.crt#1|algorithm|ECDSA-P-256|signature|resolved"
+  ]
+}

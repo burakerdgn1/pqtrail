@@ -1,0 +1,196 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-041"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/archive/kdf.mjs",
+      "name": "src/archive/kdf.mjs"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/archive/seal.mjs",
+      "name": "src/archive/seal.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:dd58b4b0c3a37af3",
+      "name": "AES-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/archive/seal.mjs",
+            "line": 7,
+            "offset": 18,
+            "symbol": "forge.cipher.createCipher",
+            "additionalContext": "node-forge.cipher.createCipher"
+          },
+          {
+            "location": "src/archive/seal.mjs",
+            "line": 16,
+            "offset": 20,
+            "symbol": "forge.cipher.createDecipher",
+            "additionalContext": "node-forge.cipher.createDecipher"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.cipher.createCipher"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.cipher.createDecipher"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:274c6fd4ba11a3e3",
+      "name": "SHA-512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "512"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/archive/kdf.mjs",
+            "line": 11,
+            "offset": 14,
+            "symbol": "forge.md.sha512.create",
+            "additionalContext": "node-forge.md.sha512.create"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.md.sha512.create"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:d77c6b39b6a9cfe5",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/archive/kdf.mjs",
+            "line": 7,
+            "offset": 10,
+            "symbol": "forge.pkcs5.pbkdf2",
+            "additionalContext": "node-forge.pkcs5.pbkdf2"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.pkcs5.pbkdf2"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/archive/kdf.mjs",
+        "file:src/archive/seal.mjs"
+      ]
+    },
+    {
+      "ref": "file:src/archive/kdf.mjs",
+      "dependsOn": [
+        "crypto:274c6fd4ba11a3e3",
+        "crypto:d77c6b39b6a9cfe5"
+      ]
+    },
+    {
+      "ref": "file:src/archive/seal.mjs",
+      "dependsOn": [
+        "crypto:dd58b4b0c3a37af3"
+      ]
+    }
+  ]
+}

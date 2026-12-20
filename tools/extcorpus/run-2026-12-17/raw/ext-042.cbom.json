@@ -1,0 +1,200 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-042"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/storage/cipher.ts",
+      "name": "src/storage/cipher.ts"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/storage/signer.ts",
+      "name": "src/storage/signer.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:473f39633de64458",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/storage/cipher.ts",
+            "line": 10,
+            "offset": 10,
+            "symbol": "lib.WordArray.random",
+            "additionalContext": "crypto-js.lib.WordArray.random"
+          },
+          {
+            "location": "src/storage/cipher.ts",
+            "line": 14,
+            "offset": 14,
+            "symbol": "lib.WordArray.random",
+            "additionalContext": "crypto-js.lib.WordArray.random"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.lib.WordArray.random"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:1e7e64b94231293d",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/storage/signer.ts",
+            "line": 6,
+            "offset": 10,
+            "symbol": "HmacSHA256",
+            "additionalContext": "crypto-js.HmacSHA256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.HmacSHA256"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ea151d5ecf832186",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/storage/cipher.ts",
+            "line": 15,
+            "offset": 21,
+            "symbol": "AES.encrypt",
+            "additionalContext": "crypto-js.AES.encrypt"
+          },
+          {
+            "location": "src/storage/cipher.ts",
+            "line": 21,
+            "offset": 21,
+            "symbol": "AES.decrypt",
+            "additionalContext": "crypto-js.AES.decrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.AES.decrypt"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.AES.encrypt"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/storage/cipher.ts",
+        "file:src/storage/signer.ts"
+      ]
+    },
+    {
+      "ref": "file:src/storage/cipher.ts",
+      "dependsOn": [
+        "crypto:473f39633de64458",
+        "crypto:ea151d5ecf832186"
+      ]
+    },
+    {
+      "ref": "file:src/storage/signer.ts",
+      "dependsOn": [
+        "crypto:1e7e64b94231293d"
+      ]
+    }
+  ]
+}

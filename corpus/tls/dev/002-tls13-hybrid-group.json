@@ -1,0 +1,50 @@
+{
+  "id": "002-tls13-hybrid-group",
+  "source": "tls",
+  "split": "dev",
+  "category": "pqc",
+  "description": "TLS 1.3 only with X25519MLKEM768.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "tls.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    }
+  },
+  "servers": [
+    {
+      "name": "a",
+      "min": "1.3",
+      "max": "1.3",
+      "chain": [
+        "a"
+      ],
+      "groups": [
+        "X25519MLKEM768"
+      ]
+    }
+  ],
+  "expect": [
+    "server:a|protocol|tls 1.3||resolved",
+    "server:a|cipher-suite|TLS_AES_128_GCM_SHA256|1.3|resolved",
+    "server:a|algorithm|X25519MLKEM768|*|resolved",
+    "server:a|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "server:a|algorithm|RSA-2048|pke|resolved",
+    "server:a|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved"
+  ],
+  "unscored": [
+    "server:a|algorithm|*|ae|resolved",
+    "server:a|algorithm|*|block-cipher|resolved",
+    "server:a|algorithm|*|stream-cipher|resolved",
+    "server:a|algorithm|*|hash|resolved",
+    "server:a|algorithm|*|mac|resolved",
+    "server:a|algorithm|*|kdf|resolved",
+    "server:a|algorithm|ECDH|key-agree|resolved",
+    "server:a|algorithm|ECDSA|signature|resolved",
+    "server:a|algorithm|RSASSA-PKCS1|signature|resolved",
+    "server:a|algorithm|RSA|pke|resolved"
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "031-bcrypt-accounts"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/accounts.js",
+      "name": "src/accounts.js"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/seed.js",
+      "name": "src/seed.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:bcrypt",
+      "name": "bcrypt",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "bcrypt"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/accounts.js",
+            "line": 7,
+            "offset": 10,
+            "symbol": "bcrypt.hash",
+            "additionalContext": "bcrypt.hash"
+          },
+          {
+            "location": "src/accounts.js",
+            "line": 11,
+            "offset": 10,
+            "symbol": "bcrypt.compare",
+            "additionalContext": "bcrypt.compare"
+          },
+          {
+            "location": "src/seed.js",
+            "line": 3,
+            "offset": 68,
+            "symbol": "hashSync",
+            "additionalContext": "bcrypt.hash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "bcrypt.compare"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "bcrypt.hash"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/accounts.js",
+        "file:src/seed.js"
+      ]
+    },
+    {
+      "ref": "file:src/accounts.js",
+      "dependsOn": [
+        "crypto:bcrypt"
+      ]
+    },
+    {
+      "ref": "file:src/seed.js",
+      "dependsOn": [
+        "crypto:bcrypt"
+      ]
+    }
+  ]
+}

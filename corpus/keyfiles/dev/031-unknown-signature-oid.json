@@ -1,0 +1,32 @@
+{
+  "id": "031-unknown-signature-oid",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "unknown-oid",
+  "description": "RSA certificate signed with an algorithm nobody has registered.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "odd.corpus.test",
+      "key": "a",
+      "sig": "unknown"
+    }
+  },
+  "files": [
+    {
+      "path": "odd/cert.pem",
+      "parts": [
+        {
+          "cert": "a"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "odd/cert.pem#1|certificate|X.509 UNRESOLVED||unresolved",
+    "odd/cert.pem#1|algorithm|UNRESOLVED|signature|unresolved",
+    "odd/cert.pem#1|algorithm|RSA-2048|pke|resolved"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "008-der-certificates",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "der",
+  "description": "Binary certificates under two usual extensions.",
+  "keys": {
+    "a": "rsa-3072",
+    "b": "p-521"
+  },
+  "certs": {
+    "a": {
+      "subject": "der-a.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    },
+    "b": {
+      "subject": "der-b.corpus.test",
+      "key": "b",
+      "sig": "ECDSA-SHA-512"
+    }
+  },
+  "files": [
+    {
+      "path": "ca/a.der",
+      "parts": [
+        {
+          "cert": "a",
+          "der": true
+        }
+      ]
+    },
+    {
+      "path": "ca/b.cer",
+      "parts": [
+        {
+          "cert": "b",
+          "der": true
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "ca/a.der|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "ca/a.der|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "ca/a.der|algorithm|RSA-3072|pke|resolved",
+    "ca/b.cer|certificate|X.509 ECDSA-SHA-512||resolved",
+    "ca/b.cer|algorithm|ECDSA-SHA-512|signature|resolved",
+    "ca/b.cer|algorithm|ECDSA-P-521|signature|resolved"
+  ]
+}

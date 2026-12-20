@@ -1,0 +1,30 @@
+{
+  "id": "016-encrypted-pkcs8",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "encrypted",
+  "description": "PBES2 with AES-256-CBC. Cipher and key derivation are readable, the key is not.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "files": [
+    {
+      "path": "vault/server.enc.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs8",
+          "enc": "pbes2-aes-256-cbc"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "vault/server.enc.pem#1|material|private-key||unresolved",
+    "vault/server.enc.pem#1|algorithm|AES-256-CBC|block-cipher|resolved",
+    "vault/server.enc.pem#1|algorithm|PBKDF2-HMAC-SHA-256|kdf|resolved"
+  ],
+  "unscored": [
+    "vault/server.enc.pem|algorithm|UNRESOLVED|*|unresolved"
+  ]
+}

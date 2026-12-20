@@ -1,0 +1,48 @@
+{
+  "id": "015-secp256k1",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "key",
+  "description": "Curve that the Go standard library does not know, in SEC1, PKCS#8 and SPKI.",
+  "keys": {
+    "a": "secp256k1",
+    "b": "secp256k1"
+  },
+  "files": [
+    {
+      "path": "wallet/a.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "sec1"
+        }
+      ]
+    },
+    {
+      "path": "wallet/b.pem",
+      "parts": [
+        {
+          "key": "b",
+          "format": "pkcs8"
+        }
+      ]
+    },
+    {
+      "path": "wallet/b.pub",
+      "parts": [
+        {
+          "key": "b",
+          "format": "spki"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "wallet/a.pem#1|material|private-key||resolved",
+    "wallet/a.pem#1|algorithm|ECDSA-secp256k1|signature|resolved",
+    "wallet/b.pem#1|material|private-key||resolved",
+    "wallet/b.pem#1|algorithm|ECDSA-secp256k1|signature|resolved",
+    "wallet/b.pub#1|material|public-key||resolved",
+    "wallet/b.pub#1|algorithm|ECDSA-secp256k1|signature|resolved"
+  ]
+}

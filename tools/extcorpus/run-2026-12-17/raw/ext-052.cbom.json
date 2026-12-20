@@ -1,0 +1,237 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-052"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/curves/ecdh.ts",
+      "name": "src/curves/ecdh.ts"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/curves/signers.ts",
+      "name": "src/curves/signers.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:6a6b805046e0f178",
+      "name": "ECDH-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "nist/P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/curves/ecdh.ts",
+            "line": 5,
+            "offset": 48,
+            "symbol": "p256.getSharedSecret",
+            "additionalContext": "@noble/curves.p256.getSharedSecret"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.p256.getSharedSecret"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:50b2faf50f6bbcf9",
+      "name": "ECDSA-secp256k1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "secg/secp256k1",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/curves/signers.ts",
+            "line": 13,
+            "offset": 10,
+            "symbol": "secp256k1.sign",
+            "additionalContext": "@noble/curves.secp256k1.sign"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.secp256k1.sign"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:d1ba68888bfc3064",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "ellipticCurve": "other/Ed25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/curves/signers.ts",
+            "line": 5,
+            "offset": 10,
+            "symbol": "ed25519.sign",
+            "additionalContext": "@noble/curves.ed25519.sign"
+          },
+          {
+            "location": "src/curves/signers.ts",
+            "line": 9,
+            "offset": 10,
+            "symbol": "ed25519.verify",
+            "additionalContext": "@noble/curves.ed25519.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.ed25519.sign"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.ed25519.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:b0776719de424df0",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "other/Curve25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/curves/ecdh.ts",
+            "line": 6,
+            "offset": 54,
+            "symbol": "x25519.getSharedSecret",
+            "additionalContext": "@noble/curves.x25519.getSharedSecret"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.x25519.getSharedSecret"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/curves/ecdh.ts",
+        "file:src/curves/signers.ts"
+      ]
+    },
+    {
+      "ref": "file:src/curves/ecdh.ts",
+      "dependsOn": [
+        "crypto:6a6b805046e0f178",
+        "crypto:b0776719de424df0"
+      ]
+    },
+    {
+      "ref": "file:src/curves/signers.ts",
+      "dependsOn": [
+        "crypto:50b2faf50f6bbcf9",
+        "crypto:d1ba68888bfc3064"
+      ]
+    }
+  ]
+}

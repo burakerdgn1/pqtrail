@@ -1,0 +1,112 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "065-context-lookalike-paths"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/latest/contest.js",
+      "name": "src/latest/contest.js"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/testing/attest.js",
+      "name": "src/testing/attest.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:md5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "MD5"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/testing/attest.js",
+            "line": 3,
+            "offset": 28,
+            "symbol": "crypto.createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-512",
+      "name": "SHA-512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "512"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/latest/contest.js",
+            "line": 3,
+            "offset": 28,
+            "symbol": "crypto.createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/latest/contest.js",
+        "file:src/testing/attest.js"
+      ]
+    },
+    {
+      "ref": "file:src/latest/contest.js",
+      "dependsOn": [
+        "crypto:sha-512"
+      ]
+    },
+    {
+      "ref": "file:src/testing/attest.js",
+      "dependsOn": [
+        "crypto:md5"
+      ]
+    }
+  ]
+}

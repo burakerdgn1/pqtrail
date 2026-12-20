@@ -1,0 +1,59 @@
+{
+  "id": "001-docker-single-layer",
+  "source": "image",
+  "split": "dev",
+  "category": "layout",
+  "description": "docker save archive with a certificate and its key in one layer.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "tls.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    }
+  },
+  "image": {
+    "name": "app.tar",
+    "format": "docker",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "etc/os-release",
+            "parts": [
+              {
+                "text": "ID=debian\nVERSION_ID=\"12\"\n"
+              }
+            ]
+          },
+          {
+            "path": "etc/ssl/app/server.pem",
+            "parts": [
+              {
+                "cert": "a"
+              }
+            ]
+          },
+          {
+            "path": "etc/ssl/app/private.pem",
+            "parts": [
+              {
+                "key": "a",
+                "format": "pkcs8"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "expect": [
+    "etc/ssl/app/server.pem#1|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "etc/ssl/app/server.pem#1|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "etc/ssl/app/server.pem#1|algorithm|RSA-2048|pke|resolved",
+    "etc/ssl/app/private.pem#1|material|private-key||resolved",
+    "etc/ssl/app/private.pem#1|algorithm|RSA-2048|pke|resolved"
+  ]
+}

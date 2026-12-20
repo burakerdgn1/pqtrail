@@ -1,0 +1,67 @@
+/* pqtrail design tokens. See docs/design/tokens.md. No external fonts. */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3efe6;
+  --surface: #fbf8f1;
+  --ink: #1a1814;
+  --muted: #5a544a;
+  --line: #d2cbbd;
+  --focus: #0c5c56;
+  --verified: #0c5c56;
+  --unverified: #6a4a12;
+  --critical: #8c1d1d;
+  --high: #8a3b12;
+  --medium: #7a4e00;
+  --low: #2c4a6e;
+  --info: #3d4a42;
+  --seal-bg: #e4f1ef;
+  --warn-bg: #f6edd8;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121410;
+  --surface: #1b1e19;
+  --ink: #ece6d8;
+  --muted: #b3aa9a;
+  --line: #34382f;
+  --focus: #7ed4c8;
+  --verified: #7ed4c8;
+  --unverified: #e0b15a;
+  --critical: #f0a3a3;
+  --high: #f0b48a;
+  --medium: #e6c36a;
+  --low: #9bb6d6;
+  --info: #b7c4bb;
+  --seal-bg: #1a2c28;
+  --warn-bg: #2c2618;
+}
+
+:root {
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", serif;
+  --font-ui: "Avenir Next", Avenir, "Gill Sans", "Trebuchet MS", sans-serif;
+  --font-mono: "SF Mono", Menlo, Consolas, monospace;
+  --step-0: 0.8125rem;
+  --step-1: 0.9375rem;
+  --step-2: 1.125rem;
+  --step-3: 1.5rem;
+  --step-4: 2rem;
+  --leading: 1.45;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  --radius: 3px;
+  --motion: 160ms;
+  --spine: 13.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0ms;
+  }
+}

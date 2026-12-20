@@ -1,0 +1,114 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "021-auth-service-rs256"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/auth/AuthService.ts",
+      "name": "src/auth/AuthService.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsa-pss-sha-256",
+      "name": "RSA-PSS-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PSS",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/auth/AuthService.ts",
+            "line": 18,
+            "offset": 12,
+            "symbol": "verify",
+            "additionalContext": "jsonwebtoken.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jsonwebtoken.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsassa-pkcs1-sha-256",
+      "name": "RSASSA-PKCS1-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/auth/AuthService.ts",
+            "line": 12,
+            "offset": 12,
+            "symbol": "sign",
+            "additionalContext": "jsonwebtoken.sign"
+          },
+          {
+            "location": "src/auth/AuthService.ts",
+            "line": 18,
+            "offset": 12,
+            "symbol": "verify",
+            "additionalContext": "jsonwebtoken.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jsonwebtoken.sign"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jsonwebtoken.verify"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/auth/AuthService.ts"
+      ]
+    },
+    {
+      "ref": "file:src/auth/AuthService.ts",
+      "dependsOn": [
+        "crypto:rsa-pss-sha-256",
+        "crypto:rsassa-pkcs1-sha-256"
+      ]
+    }
+  ]
+}

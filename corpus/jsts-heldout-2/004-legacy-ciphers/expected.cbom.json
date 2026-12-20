@@ -1,0 +1,173 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "004-legacy-ciphers"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/partners.mjs",
+      "name": "src/partners.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-128-ecb",
+      "name": "AES-128-ECB",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "128",
+          "mode": "ecb"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/partners.mjs",
+            "line": 11,
+            "offset": 13,
+            "symbol": "nc.createCipheriv",
+            "additionalContext": "node:crypto.createCipheriv"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createCipheriv"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-192-cbc",
+      "name": "AES-192-CBC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "192",
+          "mode": "cbc"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/partners.mjs",
+            "line": 8,
+            "offset": 41,
+            "symbol": "nc.createDecipheriv",
+            "additionalContext": "node:crypto.createDecipheriv"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createDecipheriv"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:des-ede3-cbc",
+      "name": "DES-EDE3-CBC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "3DES",
+          "mode": "cbc"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/partners.mjs",
+            "line": 4,
+            "offset": 37,
+            "symbol": "nc.createCipheriv",
+            "additionalContext": "node:crypto.createCipheriv"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createCipheriv"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rc4",
+      "name": "RC4",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "stream-cipher",
+          "algorithmFamily": "RC4"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/partners.mjs",
+            "line": 6,
+            "offset": 37,
+            "symbol": "nc.createCipheriv",
+            "additionalContext": "node:crypto.createCipheriv"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createCipheriv"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/partners.mjs"
+      ]
+    },
+    {
+      "ref": "file:src/partners.mjs",
+      "dependsOn": [
+        "crypto:aes-128-ecb",
+        "crypto:aes-192-cbc",
+        "crypto:des-ede3-cbc",
+        "crypto:rc4"
+      ]
+    }
+  ]
+}

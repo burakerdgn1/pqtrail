@@ -1,0 +1,36 @@
+{
+  "id": "045-fp-foreign-armour",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "fp-traps",
+  "description": "PEM-like blocks of other formats.",
+  "files": [
+    {
+      "path": "keys.asc",
+      "parts": [
+        {
+          "random": 600,
+          "label": "PGP PUBLIC KEY BLOCK"
+        }
+      ]
+    },
+    {
+      "path": "msg.txt",
+      "parts": [
+        {
+          "random": 300,
+          "label": "AGE ENCRYPTED FILE"
+        }
+      ]
+    },
+    {
+      "path": "notes/begin.txt",
+      "parts": [
+        {
+          "text": "-----BEGIN MESSAGE-----\nprivate key rotation is on Friday\n-----END MESSAGE-----\n"
+        }
+      ]
+    }
+  ],
+  "expect": []
+}

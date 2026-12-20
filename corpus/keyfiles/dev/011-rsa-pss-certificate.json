@@ -1,0 +1,32 @@
+{
+  "id": "011-rsa-pss-certificate",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "certificate",
+  "description": "RSA-PSS signature; the hash is in the algorithm parameters.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "pss.corpus.test",
+      "key": "a",
+      "sig": "RSA-PSS-SHA-256"
+    }
+  },
+  "files": [
+    {
+      "path": "pss/cert.pem",
+      "parts": [
+        {
+          "cert": "a"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "pss/cert.pem#1|certificate|X.509 RSA-PSS-SHA-256||resolved",
+    "pss/cert.pem#1|algorithm|RSA-PSS-SHA-256|signature|resolved",
+    "pss/cert.pem#1|algorithm|RSA-2048|pke|resolved"
+  ]
+}

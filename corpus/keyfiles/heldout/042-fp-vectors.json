@@ -1,0 +1,35 @@
+{
+  "id": "042-fp-vectors",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "fp-traps",
+  "description": "Cryptographic test data that contains no key: digests, a signature and a hash list.",
+  "files": [
+    {
+      "path": "testdata/sha256.rsp",
+      "parts": [
+        {
+          "text": "Len = 8\nMsg = d3\nMD = 28969cdfa74a12c82f3bad960b0b000aca2ac329deea5c2328ebc6f2ba9802c1\n"
+        }
+      ]
+    },
+    {
+      "path": "testdata/release.sig.b64",
+      "parts": [
+        {
+          "random": 256,
+          "base64": true
+        }
+      ]
+    },
+    {
+      "path": "SHA256SUMS",
+      "parts": [
+        {
+          "text": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  server.pem\n"
+        }
+      ]
+    }
+  ],
+  "expect": []
+}

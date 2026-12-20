@@ -1,0 +1,66 @@
+{
+  "id": "002-oci-gzip-layers",
+  "source": "image",
+  "split": "dev",
+  "category": "layout",
+  "description": "OCI archive with two compressed layers.",
+  "keys": {
+    "a": "p-256"
+  },
+  "certs": {
+    "a": {
+      "subject": "tls.corpus.test",
+      "key": "a",
+      "sig": "ECDSA-SHA-256"
+    }
+  },
+  "image": {
+    "name": "app.tar",
+    "format": "oci-tar",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "etc/os-release",
+            "parts": [
+              {
+                "text": "ID=debian\nVERSION_ID=\"12\"\n"
+              }
+            ]
+          }
+        ],
+        "gzip": true
+      },
+      {
+        "entries": [
+          {
+            "path": "app/tls/cert.pem",
+            "parts": [
+              {
+                "cert": "a"
+              }
+            ]
+          },
+          {
+            "path": "app/tls/cert.der",
+            "parts": [
+              {
+                "cert": "a",
+                "der": true
+              }
+            ]
+          }
+        ],
+        "gzip": true
+      }
+    ]
+  },
+  "expect": [
+    "app/tls/cert.pem#1|certificate|X.509 ECDSA-SHA-256||resolved",
+    "app/tls/cert.pem#1|algorithm|ECDSA-SHA-256|signature|resolved",
+    "app/tls/cert.pem#1|algorithm|ECDSA-P-256|signature|resolved",
+    "app/tls/cert.der|certificate|X.509 ECDSA-SHA-256||resolved",
+    "app/tls/cert.der|algorithm|ECDSA-SHA-256|signature|resolved",
+    "app/tls/cert.der|algorithm|ECDSA-P-256|signature|resolved"
+  ]
+}

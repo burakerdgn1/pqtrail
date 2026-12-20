@@ -1,0 +1,34 @@
+{
+  "id": "020-fp-removed-package",
+  "source": "image",
+  "split": "dev",
+  "category": "fp-traps",
+  "description": "A package that is only known by its left-over configuration, and documentation with a placeholder key.",
+  "image": {
+    "name": "app.tar",
+    "format": "docker",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "var/lib/dpkg/status",
+            "parts": [
+              {
+                "text": "Package: libgnutls30\nStatus: deinstall ok config-files\nPriority: optional\nSection: libs\nMaintainer: Corpus <corpus@example.invalid>\nArchitecture: amd64\nVersion: 3.7.9-2\nDescription: corpus entry\n\nPackage: coreutils\nStatus: install ok installed\nPriority: optional\nSection: libs\nMaintainer: Corpus <corpus@example.invalid>\nArchitecture: amd64\nVersion: 9.1-1\nDescription: corpus entry\n\n"
+              }
+            ]
+          },
+          {
+            "path": "usr/share/doc/app/README",
+            "parts": [
+              {
+                "text": "Put -----BEGIN PRIVATE KEY----- blocks into /etc/app.\n"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "expect": []
+}

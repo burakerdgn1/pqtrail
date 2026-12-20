@@ -1,0 +1,56 @@
+{
+  "id": "021-fp-nothing",
+  "source": "image",
+  "split": "heldout",
+  "category": "fp-traps",
+  "description": "Application image without cryptographic material.",
+  "image": {
+    "name": "app.tar",
+    "format": "oci-tar",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "etc/os-release",
+            "parts": [
+              {
+                "text": "ID=debian\nVERSION_ID=\"12\"\n"
+              }
+            ]
+          },
+          {
+            "path": "app/main.js",
+            "parts": [
+              {
+                "text": "console.log('private key')\n"
+              }
+            ]
+          }
+        ],
+        "gzip": true
+      },
+      {
+        "entries": [
+          {
+            "path": "app/data.bin",
+            "parts": [
+              {
+                "random": 2048
+              }
+            ]
+          },
+          {
+            "path": "lib/apk/db/installed",
+            "parts": [
+              {
+                "text": "C:Q1corpuscorpuscorpuscorpusc=\nP:busybox\nV:1.37.0-r8\nA:x86_64\nS:1000\nI:2000\nT:corpus entry\nL:Apache-2.0\no:busybox\n\nC:Q1corpuscorpuscorpuscorpusc=\nP:musl\nV:1.2.5-r8\nA:x86_64\nS:1000\nI:2000\nT:corpus entry\nL:Apache-2.0\no:musl\n\n"
+              }
+            ]
+          }
+        ],
+        "gzip": true
+      }
+    ]
+  },
+  "expect": []
+}

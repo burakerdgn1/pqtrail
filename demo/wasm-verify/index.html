@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>pqtrail wasm doğrulama</title>
+<style>
+body { font: 16px sans-serif; margin: 1.5rem; max-width: 46rem; }
+button { margin: 0.4rem 0.4rem 0.4rem 0; }
+pre { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>pqtrail wasm doğrulama</h1>
+<p>Sayfa bu klasördeki örnek paketi ve genel test anahtarlarını yerelde doğrular. Geçerli paketin tanık zamanı boştur; kararlar ayrıca geçersiz görünür. F4 düğmesi <code>f4-package.json</code> paketini kendi açık anahtarları ve tanık anahtarıyla doğrular.</p>
+<p>Güven kökü: <code id="root"></code></p>
+<button id="good" type="button">geçerli örneği doğrula</button>
+<button id="f4" type="button">F4 paketini doğrula</button>
+<button id="artifact" type="button">CBOM özetindeki bir karakter bozulmuş</button>
+<button id="expiry" type="button">onay bitiş tarihi bozulmuş</button>
+<button id="signature" type="button">imza baytı bozulmuş</button>
+<button id="inclusion" type="button">dahil etme kanıtı bozulmuş</button>
+<pre id="out">yükleniyor…</pre>
+<script src="wasm_exec.js"></script>
+<script src="restart.js"></script>
+<script>
+"use strict";
+const out = document.getElementById("out");
+let wasmModule = null;
+
+function armIO(text) {
+  const stdinBytes = new TextEncoder().encode(text);
+  let stdinOff = 0;
+  let stdoutText = "";
+  globalThis.fs.read = function (fd, buf, offset, length, position, callback) {
+    if (fd !== 0) {
+      const err = new Error("EBADF");
+      err.code = "EBADF";
+      callback(err);
+      return;
+    }
+    const n = Math.max(0, Math.min(length, stdinBytes.length - stdinOff));
+    if (n === 0) { callback(null, 0); return; }
+    buf.set(stdinBytes.subarray(stdinOff, stdinOff + n), offset);
+    stdinOff += n;
+    callback(null, n);
+  };
+  globalThis.fs.writeSync = function (fd, buf) {
+    if (fd === 1 || fd === 2) {
+      stdoutText += new TextDecoder().decode(buf);
+    }
+    return buf.length;
+  };
+  return function () { return stdoutText; };
+}
+
+async function text(url) {
+  const res = await fetch(url);
+  if (!res.ok) { throw new Error(url + " okunamadı (" + res.status + ")"); }
+  return res.text();
+}
+
+async function verifyWith(packageURL, keys) {
+  if (!wasmModule) { throw new Error("önce make, sonra python3 -m http.server"); }
+  const pkg = await text(packageURL);
+  const ed = await text(keys.ed);
+  const ml = await text(keys.ml);
+  const cp = (await text(keys.checkpoint)).trim();
+  const root = (await text(keys.trustRoot)).trim();
+  const witnesses = [];
+  for (let i = 0; i < keys.witnesses.length; i++) {
+    witnesses.push((await text(keys.witnesses[i])).trim());
+  }
+  document.getElementById("root").textContent = root;
+  const req = JSON.stringify({
+    package: pkg,
+    ed25519: ed,
+    mldsa65: ml,
+    checkpoint: cp,
+    witnesses: witnesses,
+    trustRoot: root,
+    allowLegacy: false
+  });
+  const go = new Go();
+  const inst = await WebAssembly.instantiate(wasmModule, go.importObject);
+  const stdout = armIO(req);
+  let shown = false;
+  const running = go.run(inst);
+  running.catch(function (err) {
+    if (shown) { return; }
+    shown = true;
+    out.textContent = String(err && err.message ? err.message : err);
+  });
+  const text = await waitForJSON(stdout);
+  if (shown) { return; }
+  shown = true;
+  out.textContent = text.trim() || "doğrulayıcı çıktı vermedi";
+}
+
+function waitForJSON(stdout) {
+  return new Promise(function (resolve, reject) {
+    const started = Date.now();
+    function poll() {
+      const text = stdout();
+      if (text.indexOf("\n") !== -1) {
+        resolve(text);
+        return;
+      }
+      if (Date.now() - started > 60000) {
+        reject(new Error("verifier timed out"));
+        return;
+      }
+      setTimeout(poll, 20);
+    }
+    poll();
+  });
+}
+
+function verify(packageURL) {
+  return verifyWith(packageURL, {
+    ed: "ed25519.pub",
+    ml: "mldsa65.pub",
+    checkpoint: "checkpoint.vkey",
+    trustRoot: "trust-root",
+    witnesses: []
+  });
+}
+
+async function main() {
+  try {
+    const res = await fetch("pqtrail.wasm");
+    if (!res.ok) { throw new Error("pqtrail.wasm yok; make çalıştırın"); }
+    wasmModule = await WebAssembly.compile(await res.arrayBuffer());
+    await verify("valid-package.json");
+  } catch (err) {
+    out.textContent = String(err && err.message ? err.message : err);
+  }
+}
+
+function bind(id, url) {
+  document.getElementById(id).addEventListener("click", function () {
+    verify(url).catch(function (err) {
+      out.textContent = String(err && err.message ? err.message : err);
+    });
+  });
+}
+bind("good", "valid-package.json");
+document.getElementById("f4").addEventListener("click", function () {
+  verifyWith("f4-package.json", {
+    ed: "f4-ed25519.pub",
+    ml: "f4-mldsa65.pub",
+    checkpoint: "f4-checkpoint.vkey",
+    trustRoot: "f4-trust-root",
+    witnesses: ["f4-witness.vkey"]
+  }).catch(function (err) {
+    out.textContent = String(err && err.message ? err.message : err);
+  });
+});
+bind("artifact", "corrupt-artifact.json");
+bind("expiry", "corrupt-expiry.json");
+bind("signature", "corrupt-signature.json");
+bind("inclusion", "corrupt-inclusion.json");
+main();
+</script>
+</body>
+</html>

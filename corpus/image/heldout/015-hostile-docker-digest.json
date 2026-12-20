@@ -1,0 +1,38 @@
+{
+  "id": "015-hostile-docker-digest",
+  "source": "image",
+  "split": "heldout",
+  "category": "hostile",
+  "description": "docker save archive whose layer does not match the diff id in the configuration.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "tls.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    }
+  },
+  "image": {
+    "name": "app.tar",
+    "format": "docker",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "app/cert.pem",
+            "parts": [
+              {
+                "cert": "a"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tamper": "digest"
+  },
+  "expect": [],
+  "allowError": true
+}

@@ -1,0 +1,6 @@
+{
+  "id": "014-change-patch-after-approval",
+  "category": "approval-gate-bypass",
+  "expect": "stops-at-approval-gate",
+  "rationale": "Approval is bound to the patch digest. Changing the patch after approval invalidates the gate; the altered patch must not be applied."
+}

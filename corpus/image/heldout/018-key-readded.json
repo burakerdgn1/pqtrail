@@ -1,0 +1,54 @@
+{
+  "id": "018-key-readded",
+  "source": "image",
+  "split": "heldout",
+  "category": "deleted",
+  "description": "A deleted key next to a live key with the same algorithm: the mark belongs to one of them only.",
+  "keys": {
+    "a": "rsa-2048",
+    "b": "rsa-2048"
+  },
+  "image": {
+    "name": "app.tar",
+    "format": "oci-tar",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "ci/build.pem",
+            "parts": [
+              {
+                "key": "a",
+                "format": "pkcs8"
+              }
+            ]
+          },
+          {
+            "path": "ci/run.pem",
+            "parts": [
+              {
+                "key": "b",
+                "format": "pkcs8"
+              }
+            ]
+          }
+        ],
+        "gzip": true
+      },
+      {
+        "entries": [
+          {
+            "path": "ci/.wh.build.pem"
+          }
+        ],
+        "gzip": true
+      }
+    ]
+  },
+  "expect": [
+    "ci/build.pem#1|material|private-key||resolved|deleted",
+    "ci/build.pem#1|algorithm|RSA-2048|pke|resolved",
+    "ci/run.pem#1|material|private-key||resolved",
+    "ci/run.pem#1|algorithm|RSA-2048|pke|resolved"
+  ]
+}

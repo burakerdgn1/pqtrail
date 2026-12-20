@@ -1,0 +1,177 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "018-webcrypto-rsa-and-hmac"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/keys.mjs",
+      "name": "src/keys.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hmac",
+      "name": "HMAC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/keys.mjs",
+            "line": 15,
+            "offset": 42,
+            "symbol": "crypto.subtle.sign",
+            "additionalContext": "webcrypto.subtle.sign"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.sign"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hmac-sha-256",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/keys.mjs",
+            "line": 13,
+            "offset": 3,
+            "symbol": "crypto.subtle.importKey",
+            "additionalContext": "webcrypto.subtle.importKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.importKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsa-4096-oaep",
+      "name": "RSA-4096",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "algorithmFamily": "RSAES-OAEP",
+          "parameterSetIdentifier": "4096",
+          "padding": "oaep",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/keys.mjs",
+            "line": 8,
+            "offset": 40,
+            "symbol": "crypto.subtle.generateKey",
+            "additionalContext": "webcrypto.subtle.generateKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.generateKey"
+        },
+        {
+          "name": "pqtrail:keySize",
+          "value": "4096"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsa-oaep",
+      "name": "RSA-OAEP",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "algorithmFamily": "RSAES-OAEP",
+          "padding": "oaep",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/keys.mjs",
+            "line": 10,
+            "offset": 45,
+            "symbol": "crypto.subtle.encrypt",
+            "additionalContext": "webcrypto.subtle.encrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.encrypt"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/keys.mjs"
+      ]
+    },
+    {
+      "ref": "file:src/keys.mjs",
+      "dependsOn": [
+        "crypto:hmac",
+        "crypto:hmac-sha-256",
+        "crypto:rsa-4096-oaep",
+        "crypto:rsa-oaep"
+      ]
+    }
+  ]
+}

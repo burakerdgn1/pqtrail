@@ -1,0 +1,51 @@
+{
+  "id": "006-crlf-bundle",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "certificate",
+  "description": "Two certificates with Windows line endings and a comment before each.",
+  "keys": {
+    "a": "p-384",
+    "b": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "win-a.corpus.test",
+      "key": "a",
+      "sig": "ECDSA-SHA-384"
+    },
+    "b": {
+      "subject": "win-b.corpus.test",
+      "key": "b",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    }
+  },
+  "files": [
+    {
+      "path": "share/trust.crt",
+      "parts": [
+        {
+          "text": "# partner A\n"
+        },
+        {
+          "cert": "a"
+        },
+        {
+          "text": "# partner B\n\n"
+        },
+        {
+          "cert": "b"
+        }
+      ],
+      "crlf": true
+    }
+  ],
+  "expect": [
+    "share/trust.crt#2|certificate|X.509 ECDSA-SHA-384||resolved",
+    "share/trust.crt#2|algorithm|ECDSA-SHA-384|signature|resolved",
+    "share/trust.crt#2|algorithm|ECDSA-P-384|signature|resolved",
+    "share/trust.crt#4|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "share/trust.crt#4|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "share/trust.crt#4|algorithm|RSA-2048|pke|resolved"
+  ]
+}

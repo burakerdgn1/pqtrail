@@ -1,0 +1,41 @@
+{
+  "id": "016-symlinked-key",
+  "source": "image",
+  "split": "dev",
+  "category": "layout",
+  "description": "Symbolic links, also to a path outside the image, are not followed.",
+  "keys": {
+    "a": "p-384"
+  },
+  "image": {
+    "name": "app.tar",
+    "format": "docker",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "data/real.pem",
+            "parts": [
+              {
+                "key": "a",
+                "format": "pkcs8"
+              }
+            ]
+          },
+          {
+            "path": "etc/key.pem",
+            "symlink": "../data/real.pem"
+          },
+          {
+            "path": "etc/host.pem",
+            "symlink": "../../../../etc/ssl/cert.pem"
+          }
+        ]
+      }
+    ]
+  },
+  "expect": [
+    "data/real.pem#1|material|private-key||resolved",
+    "data/real.pem#1|algorithm|ECDSA-P-384|signature|resolved"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "id": "027-pkcs12-odd-name",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "container",
+  "description": "Certificate-only PKCS#12 file whose name does not tell its type.",
+  "keys": {
+    "a": "p-256"
+  },
+  "certs": {
+    "a": {
+      "subject": "Partner CA",
+      "key": "a",
+      "sig": "ECDSA-SHA-256",
+      "ca": true
+    }
+  },
+  "files": [
+    {
+      "path": "data/truststore",
+      "parts": [
+        {
+          "store": {
+            "type": "pkcs12",
+            "certs": [
+              "a"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "data/truststore|material|*||unresolved",
+    "data/truststore|algorithm|AES-256-CBC|block-cipher|resolved",
+    "data/truststore|algorithm|PBKDF2-HMAC-SHA-256|kdf|resolved",
+    "data/truststore|algorithm|HMAC-SHA-256|mac|resolved"
+  ],
+  "unscored": [
+    "data/truststore|algorithm|UNRESOLVED|*|unresolved",
+    "data/truststore|material|*|*|resolved"
+  ]
+}

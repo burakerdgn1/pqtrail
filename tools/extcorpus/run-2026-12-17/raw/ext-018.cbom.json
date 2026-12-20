@@ -1,0 +1,212 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-018"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "1"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/webhooks.cjs",
+      "name": "src/webhooks.cjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:d1ba68888bfc3064",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "ellipticCurve": "other/Ed25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/webhooks.cjs",
+            "line": 31,
+            "offset": 5,
+            "symbol": "crypto.generateKeyPair",
+            "additionalContext": "node:crypto.generateKeyPair"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.generateKeyPair"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:57d777b80b08f4b2",
+      "name": "RSA-3072",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "3072",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/webhooks.cjs",
+            "line": 4,
+            "offset": 10,
+            "symbol": "crypto.generateKeyPairSync",
+            "additionalContext": "node:crypto.generateKeyPairSync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.generateKeyPairSync"
+        },
+        {
+          "name": "pqtrail:keySize",
+          "value": "3072"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:3a48a831e4c9cf30",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/webhooks.cjs",
+            "line": 8,
+            "offset": 18,
+            "symbol": "crypto.createSign",
+            "additionalContext": "node:crypto.createSign"
+          },
+          {
+            "location": "src/webhooks.cjs",
+            "line": 15,
+            "offset": 20,
+            "symbol": "crypto.createVerify",
+            "additionalContext": "node:crypto.createVerify"
+          },
+          {
+            "location": "src/webhooks.cjs",
+            "line": 24,
+            "offset": 21,
+            "symbol": "crypto.sign",
+            "additionalContext": "node:crypto.sign"
+          },
+          {
+            "location": "src/webhooks.cjs",
+            "line": 25,
+            "offset": 17,
+            "symbol": "crypto.verify",
+            "additionalContext": "node:crypto.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createSign"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createVerify"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.sign"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.verify"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/webhooks.cjs"
+      ]
+    },
+    {
+      "ref": "file:src/webhooks.cjs",
+      "dependsOn": [
+        "crypto:3a48a831e4c9cf30",
+        "crypto:57d777b80b08f4b2",
+        "crypto:d1ba68888bfc3064"
+      ]
+    }
+  ]
+}

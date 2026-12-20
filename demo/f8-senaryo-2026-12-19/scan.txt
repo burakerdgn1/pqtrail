@@ -1,0 +1,6 @@
+scanned migrate-app (commit none)
+  crypto assets: 6
+  findings: critical=1 high=4 medium=12 low=4 info=1
+  cbom sha256:0167e6dbb01e7430393868fcd7fb20c9505511ffc2ded2f8c1f2fdf93d25e701
+  result sha256:e49092d8013e78a09922861ae2ba57a9c9efb4f9e3940c0eb08a50a7061a9118
+  wrote /private/tmp/pqtrail-demo-out/{cbom.json,evaluation.json,report.md,roadmap.json,roadmap.md,bundle.json}

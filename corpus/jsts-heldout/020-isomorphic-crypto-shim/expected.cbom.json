@@ -1,0 +1,136 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "020-isomorphic-crypto-shim"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/platform.cjs",
+      "name": "src/platform.cjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-128-ctr",
+      "name": "AES-128-CTR",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "128",
+          "mode": "ctr"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/platform.cjs",
+            "line": 15,
+            "offset": 10,
+            "symbol": "webcrypto.subtle.generateKey",
+            "additionalContext": "webcrypto.subtle.generateKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.generateKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:csprng",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/platform.cjs",
+            "line": 11,
+            "offset": 10,
+            "symbol": "webcrypto.getRandomValues",
+            "additionalContext": "webcrypto.getRandomValues"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.getRandomValues"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/platform.cjs",
+            "line": 6,
+            "offset": 24,
+            "symbol": "webcrypto.subtle.digest",
+            "additionalContext": "webcrypto.subtle.digest"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.digest"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/platform.cjs"
+      ]
+    },
+    {
+      "ref": "file:src/platform.cjs",
+      "dependsOn": [
+        "crypto:aes-128-ctr",
+        "crypto:csprng",
+        "crypto:sha-256"
+      ]
+    }
+  ]
+}

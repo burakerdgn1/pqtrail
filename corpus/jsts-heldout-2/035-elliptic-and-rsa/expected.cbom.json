@@ -1,0 +1,107 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "035-elliptic-and-rsa"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/legacySign.js",
+      "name": "src/legacySign.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdsa-secp256k1",
+      "name": "ECDSA-secp256k1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "secg/secp256k1",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacySign.js",
+            "line": 4,
+            "offset": 15,
+            "symbol": "new EC",
+            "additionalContext": "elliptic.ec"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "elliptic.ec"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsa-1024",
+      "name": "RSA-1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "1024",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/legacySign.js",
+            "line": 8,
+            "offset": 28,
+            "symbol": "new NodeRSA",
+            "additionalContext": "node-rsa"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-rsa"
+        },
+        {
+          "name": "pqtrail:keySize",
+          "value": "1024"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/legacySign.js"
+      ]
+    },
+    {
+      "ref": "file:src/legacySign.js",
+      "dependsOn": [
+        "crypto:ecdsa-secp256k1",
+        "crypto:rsa-1024"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "021-openssh-encrypted",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "encrypted",
+  "description": "Encrypted OpenSSH key. The public part is not encrypted, so the algorithm is known although the key is unresolved.",
+  "keys": {
+    "a": "ed25519"
+  },
+  "files": [
+    {
+      "path": "home/ops/.ssh/id_work",
+      "parts": [
+        {
+          "key": "a",
+          "format": "openssh",
+          "enc": "aes256-ctr"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "home/ops/.ssh/id_work#1|material|private-key||unresolved",
+    "home/ops/.ssh/id_work#1|algorithm|Ed25519|signature|resolved",
+    "home/ops/.ssh/id_work#1|algorithm|AES-256-CTR|block-cipher|resolved",
+    "home/ops/.ssh/id_work#1|algorithm|bcrypt|kdf|resolved"
+  ]
+}

@@ -1,0 +1,83 @@
+$ pqtrail verify demo/npm-2026-12-17/out/bundle.json --log demo/npm-2026-12-17/log --keys demo/npm-2026-12-17/trusted-keys --policy-root policy 
+OK signatures: Ed25519 (ed25519:dac4843b93da52c380a87402d593363c) and ML-DSA-65 (mldsa65:f449d994a43a268ce15b6e5f5efbae17) on all 3 envelopes
+OK log: inclusion proofs, checkpoint signature (pqtrail.local/log) and consistency with the log in demo/npm-2026-12-17/log; no independent witness has confirmed this log
+   cbom sha256:4501b8d7b93c00e1efdea9189807d86bae4a53767509acc00d53fc8fa36ab069
+   result sha256:358e008a23f62688b928b2c176e99824877d77285dde65ba192ea85747034823
+   report sha256:aa91b07ad5b85687150aa59389613c6d780db01f7113a16b9a989469b0cc34e7
+signed context:
+   target "npm-packages", commit none, scanner pqtrail 0.3.0-f3 / pqtrail-scanner-jsts 0.1.0, pqtrail-scanner-keyfiles 0.1.0
+   engine opa 1.23.2, evaluation date 2026-12-17 (set by the operator, not the day of the scan)
+   context sha256:56ab0fff7f2308ad1c2bb7aebe3ad226bde0abb649ff8bcbbe9b210c1aacc4e2
+   context applied: threat year 2030, default criticality normal, 2 rules (0 set criticality none)
+   policy bafin-am-11-2026@2026-12-07 (sha256:7849995247478140cf99b3f880d49c4a516fd48a608540f4c229b2c8a09616e0), findings critical=0 high=11 medium=3 low=0 info=2
+   policy nis-cg-roadmap@2025-06 (sha256:1b7e5b76658a91fe160c3219bc2aa526a73b6b1830048362951ad908ea6f509b), findings critical=0 high=10 medium=4 low=0 info=0
+   policy tr-02102-1@2026-01 (sha256:3330642f62af73ea4163ff211183bb1838371c76489dc98f423640941f94990b), findings critical=0 high=2 medium=10 low=17 info=5
+   scan coverage: pqtrail-scanner-jsts: filesScanned: 95
+   scan coverage: pqtrail-scanner-jsts: skipped.byteCap: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.excludedDirs: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.fileCap: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.symlink: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.tooLarge: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.unreadable: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.files: 138
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.dirTooLarge: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.fileCap: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.gitDirs: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.limit: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.malformed: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.marker: 1
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.outputCap: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.partial: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.special: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.symlink: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.tooDeep: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.tooLarge: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.unreadable: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.unrecognized: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.unsupported: 0
+   scan coverage: pqtrail-scanner-keyfiles: skipped (first 1): jose/dist/webapi/key/import.js
+   note: only the bundle is verified; files next to it (e.g. out/report.md) are not. Use --extract to obtain the verified artifacts.
+   note: the evaluation was not repeated and the report text was not reproduced; use --reevaluate
+exit=0
+$ pqtrail verify demo/npm-2026-12-17/out/bundle.json --log demo/npm-2026-12-17/log --keys demo/npm-2026-12-17/trusted-keys --policy-root policy --reevaluate
+OK signatures: Ed25519 (ed25519:dac4843b93da52c380a87402d593363c) and ML-DSA-65 (mldsa65:f449d994a43a268ce15b6e5f5efbae17) on all 3 envelopes
+OK log: inclusion proofs, checkpoint signature (pqtrail.local/log) and consistency with the log in demo/npm-2026-12-17/log; no independent witness has confirmed this log
+   cbom sha256:4501b8d7b93c00e1efdea9189807d86bae4a53767509acc00d53fc8fa36ab069
+   result sha256:358e008a23f62688b928b2c176e99824877d77285dde65ba192ea85747034823
+   report sha256:aa91b07ad5b85687150aa59389613c6d780db01f7113a16b9a989469b0cc34e7
+signed context:
+   target "npm-packages", commit none, scanner pqtrail 0.3.0-f3 / pqtrail-scanner-jsts 0.1.0, pqtrail-scanner-keyfiles 0.1.0
+   engine opa 1.23.2, evaluation date 2026-12-17 (set by the operator, not the day of the scan)
+   context sha256:56ab0fff7f2308ad1c2bb7aebe3ad226bde0abb649ff8bcbbe9b210c1aacc4e2
+   context applied: threat year 2030, default criticality normal, 2 rules (0 set criticality none)
+   policy bafin-am-11-2026@2026-12-07 (sha256:7849995247478140cf99b3f880d49c4a516fd48a608540f4c229b2c8a09616e0), findings critical=0 high=11 medium=3 low=0 info=2
+   policy nis-cg-roadmap@2025-06 (sha256:1b7e5b76658a91fe160c3219bc2aa526a73b6b1830048362951ad908ea6f509b), findings critical=0 high=10 medium=4 low=0 info=0
+   policy tr-02102-1@2026-01 (sha256:3330642f62af73ea4163ff211183bb1838371c76489dc98f423640941f94990b), findings critical=0 high=2 medium=10 low=17 info=5
+   scan coverage: pqtrail-scanner-jsts: filesScanned: 95
+   scan coverage: pqtrail-scanner-jsts: skipped.byteCap: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.excludedDirs: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.fileCap: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.symlink: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.tooLarge: 0
+   scan coverage: pqtrail-scanner-jsts: skipped.unreadable: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.files: 138
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.dirTooLarge: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.fileCap: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.gitDirs: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.limit: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.malformed: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.marker: 1
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.outputCap: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.partial: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.special: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.symlink: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.tooDeep: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.tooLarge: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.unreadable: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.unrecognized: 0
+   scan coverage: pqtrail-scanner-keyfiles: keyfile.skipped.unsupported: 0
+   scan coverage: pqtrail-scanner-keyfiles: skipped (first 1): jose/dist/webapi/key/import.js
+   note: only the bundle is verified; files next to it (e.g. out/report.md) are not. Use --extract to obtain the verified artifacts.
+OK reevaluate: [bafin-am-11-2026@2026-12-07 nis-cg-roadmap@2025-06 tr-02102-1@2026-01] (engine opa 1.23.2, date 2026-12-17, context sha256:56ab0fff7f2308ad1c2bb7aebe3ad226bde0abb649ff8bcbbe9b210c1aacc4e2) reproduces result sha256:358e008a23f62688b928b2c176e99824877d77285dde65ba192ea85747034823
+OK report: rendering the report again gives the signed text
+exit=0

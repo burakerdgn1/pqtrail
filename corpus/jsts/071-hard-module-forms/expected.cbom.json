@@ -1,0 +1,124 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "071-hard-module-forms"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:main.ts",
+      "name": "main.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdsa-p-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "nist/P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "main.ts",
+            "line": 9,
+            "offset": 18,
+            "symbol": "generateKeyPairSync",
+            "additionalContext": "node:crypto.generateKeyPairSync"
+          },
+          {
+            "location": "main.ts",
+            "line": 10,
+            "offset": 18,
+            "symbol": "generateKeyPairSync",
+            "additionalContext": "node:crypto.generateKeyPairSync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.generateKeyPairSync"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-384",
+      "name": "SHA-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "384"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "main.ts",
+            "line": 6,
+            "offset": 18,
+            "symbol": "digestFn",
+            "additionalContext": "node:crypto.createHash"
+          },
+          {
+            "location": "main.ts",
+            "line": 7,
+            "offset": 18,
+            "symbol": "digestFn",
+            "additionalContext": "node:crypto.createHash"
+          },
+          {
+            "location": "main.ts",
+            "line": 8,
+            "offset": 18,
+            "symbol": "digestFn",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:main.ts"
+      ]
+    },
+    {
+      "ref": "file:main.ts",
+      "dependsOn": [
+        "crypto:ecdsa-p-256",
+        "crypto:sha-384"
+      ]
+    }
+  ]
+}

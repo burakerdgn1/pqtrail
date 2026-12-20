@@ -1,0 +1,17 @@
+{
+  "id": "011-refused-plain-http",
+  "source": "tls",
+  "split": "dev",
+  "category": "refused",
+  "description": "A plain HTTP server on the port.",
+  "servers": [
+    {
+      "name": "a",
+      "mode": "http"
+    }
+  ],
+  "expect": [],
+  "mustSkip": [
+    "server:a"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 2,
+  "metadata": {
+    "timestamp": "2026-12-01T10:00:00Z",
+    "tools": { "services": [ { "name": "CBOMkit", "version": "2.5.0", "provider": { "name": "PQCA" }, "endpoints": ["https://cbomkit.example"] } ] },
+    "component": { "type": "application", "bom-ref": "root", "name": "example-app" },
+    "properties": [ { "name": "gitUrl", "value": "https://git.example/example-app" }, { "name": "pqtrail:skipped.files", "value": "0" } ]
+  },
+  "components": [
+    { "type": "cryptographic-asset", "bom-ref": "alg-ecdh", "name": "ECDH",
+      "cryptoProperties": { "assetType": "algorithm", "algorithmProperties": { "primitive": "key-agree", "curve": "secp256r1", "cryptoFunctions": ["keygen", "keyderive"] } },
+      "evidence": { "occurrences": [ { "bom-ref": "occ-1", "location": "src/main/java/Agree.java", "line": 10, "offset": 4, "additionalContext": "KeyAgreement.getInstance" } ] } },
+    { "type": "cryptographic-asset", "bom-ref": "alg-x25519", "name": "X25519",
+      "cryptoProperties": { "assetType": "algorithm", "algorithmProperties": { "primitive": "key-agree", "curve": "x25519", "cryptoFunctions": ["keygen", "keyderive"] } } },
+    { "type": "cryptographic-asset", "bom-ref": "alg-aes256", "name": "AES-256",
+      "cryptoProperties": { "assetType": "algorithm", "algorithmProperties": { "primitive": "block-cipher", "cryptoFunctions": ["encrypt", "decrypt"] } } },
+    { "type": "cryptographic-asset", "bom-ref": "alg-mlkem768", "name": "ml-kem",
+      "cryptoProperties": { "assetType": "algorithm", "algorithmProperties": { "primitive": "kem", "parameterSetIdentifier": "768", "cryptoFunctions": ["encapsulate", "decapsulate"] } } },
+    { "type": "cryptographic-asset", "bom-ref": "asset-rsa-2048", "name": "RSA-2048",
+      "cryptoProperties": { "assetType": "algorithm", "oid": "1.2.840.113549.1.1.1", "algorithmProperties": { "primitive": "pke", "parameterSetIdentifier": "2048" } },
+      "evidence": { "occurrences": [ { "location": "src/main/java/Keys.java", "line": 21 } ] } },
+    { "type": "cryptographic-asset", "bom-ref": "alg-sig", "name": "SHA256withRSA",
+      "cryptoProperties": { "assetType": "algorithm", "algorithmProperties": { "primitive": "signature" } } },
+    { "type": "cryptographic-asset", "bom-ref": "alg-odd", "name": "Kyber-768",
+      "cryptoProperties": { "assetType": "algorithm", "algorithmProperties": { "primitive": "kem" } } },
+    { "type": "cryptographic-asset", "bom-ref": "cert", "name": "CN=example",
+      "cryptoProperties": { "assetType": "certificate", "certificateProperties": { "subjectName": "CN=example", "signatureAlgorithmRef": "alg-sig", "subjectPublicKeyRef": "key" } } },
+    { "type": "cryptographic-asset", "bom-ref": "key", "name": "signing-key",
+      "cryptoProperties": { "assetType": "related-crypto-material", "relatedCryptoMaterialProperties": { "type": "public-key", "algorithmRef": "asset-rsa-2048", "size": 2048 } } },
+    { "type": "library", "bom-ref": "lib", "name": "bcprov", "version": "1.78", "purl": "pkg:maven/org.bouncycastle/bcprov@1.78",
+      "components": [ { "type": "cryptographic-asset", "bom-ref": "inner", "name": "MD5",
+        "cryptoProperties": { "assetType": "algorithm", "algorithmProperties": { "primitive": "hash" } } } ] }
+  ],
+  "dependencies": [
+    { "ref": "root", "dependsOn": ["lib", "alg-ecdh"] },
+    { "ref": "lib", "provides": ["alg-mlkem768"] },
+    { "ref": "alg-sig", "dependsOn": ["asset-rsa-2048", "nowhere"] }
+  ]
+}

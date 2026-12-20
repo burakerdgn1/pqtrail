@@ -1,0 +1,51 @@
+{
+  "id": "038-damaged-block-in-bundle",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "damaged",
+  "description": "A damaged certificate between two good ones: the good ones count, the damage is named as skipped.",
+  "keys": {
+    "a": "rsa-2048",
+    "b": "p-256"
+  },
+  "certs": {
+    "a": {
+      "subject": "good-1.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    },
+    "b": {
+      "subject": "good-2.corpus.test",
+      "key": "b",
+      "sig": "ECDSA-SHA-256"
+    }
+  },
+  "files": [
+    {
+      "path": "tls/bundle.pem",
+      "parts": [
+        {
+          "cert": "a"
+        },
+        {
+          "cert": "a",
+          "cut": "body"
+        },
+        {
+          "cert": "b"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "tls/bundle.pem#1|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "tls/bundle.pem#1|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "tls/bundle.pem#1|algorithm|RSA-2048|pke|resolved",
+    "tls/bundle.pem#3|certificate|X.509 ECDSA-SHA-256||resolved",
+    "tls/bundle.pem#3|algorithm|ECDSA-SHA-256|signature|resolved",
+    "tls/bundle.pem#3|algorithm|ECDSA-P-256|signature|resolved"
+  ],
+  "mustSkip": [
+    "tls/bundle.pem"
+  ]
+}

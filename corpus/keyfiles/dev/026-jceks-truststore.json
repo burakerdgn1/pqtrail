@@ -1,0 +1,41 @@
+{
+  "id": "026-jceks-truststore",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "container",
+  "description": "JCEKS store; only the magic number differs from JKS.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "JCEKS CA",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256",
+      "ca": true
+    }
+  },
+  "files": [
+    {
+      "path": "app/store.jceks",
+      "parts": [
+        {
+          "store": {
+            "type": "jceks",
+            "certs": [
+              "a"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "app/store.jceks|material|*||unresolved"
+  ],
+  "unscored": [
+    "app/store.jceks|algorithm|*|*|*",
+    "app/store.jceks|certificate|*|*|*",
+    "app/store.jceks|material|*|*|resolved"
+  ]
+}

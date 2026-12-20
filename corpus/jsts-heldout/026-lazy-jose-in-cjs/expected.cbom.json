@@ -1,0 +1,77 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "026-lazy-jose-in-cjs"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/serviceToken.cjs",
+      "name": "src/serviceToken.cjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hmac-sha-256",
+      "name": "HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/serviceToken.cjs",
+            "line": 14,
+            "offset": 3,
+            "symbol": "builder.setProtectedHeader",
+            "additionalContext": "jose.SignJWT.setProtectedHeader"
+          },
+          {
+            "location": "src/serviceToken.cjs",
+            "line": 20,
+            "offset": 10,
+            "symbol": "jose.jwtVerify",
+            "additionalContext": "jose.jwtVerify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.SignJWT.setProtectedHeader"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.jwtVerify"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/serviceToken.cjs"
+      ]
+    },
+    {
+      "ref": "file:src/serviceToken.cjs",
+      "dependsOn": [
+        "crypto:hmac-sha-256"
+      ]
+    }
+  ]
+}

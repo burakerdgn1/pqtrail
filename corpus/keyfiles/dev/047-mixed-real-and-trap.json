@@ -1,0 +1,36 @@
+{
+  "id": "047-mixed-real-and-trap",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "fp-traps",
+  "description": "A runbook with a placeholder next to a real public key; only the real key counts.",
+  "keys": {
+    "a": "ed25519"
+  },
+  "files": [
+    {
+      "path": "runbook.md",
+      "parts": [
+        {
+          "text": "Deploy key:\n\n-----BEGIN OPENSSH PRIVATE KEY-----\nREDACTED\n-----END OPENSSH PRIVATE KEY-----\n\nRelease key:\n\n"
+        },
+        {
+          "key": "a",
+          "format": "spki"
+        }
+      ]
+    },
+    {
+      "path": "noise.der",
+      "parts": [
+        {
+          "random": 400
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "runbook.md#2|material|public-key||resolved",
+    "runbook.md#2|algorithm|Ed25519|signature|resolved"
+  ]
+}

@@ -1,0 +1,8 @@
+check ed25519 unchecked key= code=
+check ml-dsa-65 unchecked key= code=
+check merkle-inclusion unchecked key= code=
+check checkpoint unchecked key= code=
+check witness-time unchecked key= code=
+check trust-chain unchecked key= code=
+check decision-validity unchecked key= code=
+pqtrail verify: FAILED: evidence: malformed bundle: version "pqtrail-cundle/v0.2", want "pqtrail-bundle/v0.2"

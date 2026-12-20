@@ -1,0 +1,66 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "007-generic-cache-etag"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/cache/EtagCache.ts",
+      "name": "src/cache/EtagCache.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/cache/EtagCache.ts",
+            "line": 29,
+            "offset": 24,
+            "symbol": "createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/cache/EtagCache.ts"
+      ]
+    },
+    {
+      "ref": "file:src/cache/EtagCache.ts",
+      "dependsOn": [
+        "crypto:sha-1"
+      ]
+    }
+  ]
+}

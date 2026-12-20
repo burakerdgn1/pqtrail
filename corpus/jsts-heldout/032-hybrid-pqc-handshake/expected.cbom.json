@@ -1,0 +1,214 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "032-hybrid-pqc-handshake"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/pqc/hybridKem.ts",
+      "name": "src/pqc/hybridKem.ts"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/pqc/releaseSigning.ts",
+      "name": "src/pqc/releaseSigning.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hkdf-sha-256",
+      "name": "HKDF-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "HKDF"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/pqc/hybridKem.ts",
+            "line": 12,
+            "offset": 3,
+            "symbol": "hkdf",
+            "additionalContext": "@noble/hashes.hkdf"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/hashes.hkdf"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ml-dsa-65",
+      "name": "ML-DSA-65",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ML-DSA",
+          "parameterSetIdentifier": "65",
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/pqc/releaseSigning.ts",
+            "line": 3,
+            "offset": 50,
+            "symbol": "ml_dsa65.keygen",
+            "additionalContext": "@noble/post-quantum.ml_dsa65.keygen"
+          },
+          {
+            "location": "src/pqc/releaseSigning.ts",
+            "line": 5,
+            "offset": 77,
+            "symbol": "ml_dsa65.sign",
+            "additionalContext": "@noble/post-quantum.ml_dsa65.sign"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/post-quantum.ml_dsa65.keygen"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/post-quantum.ml_dsa65.sign"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ml-kem-768",
+      "name": "ML-KEM-768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "768",
+          "nistQuantumSecurityLevel": 3
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/pqc/hybridKem.ts",
+            "line": 16,
+            "offset": 40,
+            "symbol": "ml_kem768.encapsulate",
+            "additionalContext": "@noble/post-quantum.ml_kem768.encapsulate"
+          },
+          {
+            "location": "src/pqc/hybridKem.ts",
+            "line": 21,
+            "offset": 14,
+            "symbol": "ml_kem768.decapsulate",
+            "additionalContext": "@noble/post-quantum.ml_kem768.decapsulate"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/post-quantum.ml_kem768.decapsulate"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/post-quantum.ml_kem768.encapsulate"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:x25519",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "other/Curve25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/pqc/hybridKem.ts",
+            "line": 15,
+            "offset": 21,
+            "symbol": "x25519.getSharedSecret",
+            "additionalContext": "@noble/curves.x25519.getSharedSecret"
+          },
+          {
+            "location": "src/pqc/hybridKem.ts",
+            "line": 22,
+            "offset": 18,
+            "symbol": "x25519.getSharedSecret",
+            "additionalContext": "@noble/curves.x25519.getSharedSecret"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.x25519.getSharedSecret"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/pqc/hybridKem.ts",
+        "file:src/pqc/releaseSigning.ts"
+      ]
+    },
+    {
+      "ref": "file:src/pqc/hybridKem.ts",
+      "dependsOn": [
+        "crypto:hkdf-sha-256",
+        "crypto:ml-kem-768",
+        "crypto:x25519"
+      ]
+    },
+    {
+      "ref": "file:src/pqc/releaseSigning.ts",
+      "dependsOn": [
+        "crypto:ml-dsa-65"
+      ]
+    }
+  ]
+}

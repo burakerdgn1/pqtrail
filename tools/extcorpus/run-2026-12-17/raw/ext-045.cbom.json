@@ -1,0 +1,218 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-045"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/messaging/box.ts",
+      "name": "src/messaging/box.ts"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/messaging/identity.ts",
+      "name": "src/messaging/identity.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:473f39633de64458",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/messaging/box.ts",
+            "line": 7,
+            "offset": 19,
+            "symbol": "tweetnacl.randomBytes",
+            "additionalContext": "tweetnacl.randomBytes"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "tweetnacl.randomBytes"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:d1ba68888bfc3064",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "ellipticCurve": "other/Ed25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/messaging/identity.ts",
+            "line": 6,
+            "offset": 10,
+            "symbol": "tweetnacl.sign.keyPair",
+            "additionalContext": "tweetnacl.sign.keyPair"
+          },
+          {
+            "location": "src/messaging/identity.ts",
+            "line": 10,
+            "offset": 10,
+            "symbol": "tweetnacl.sign.detached",
+            "additionalContext": "tweetnacl.sign.detached"
+          },
+          {
+            "location": "src/messaging/identity.ts",
+            "line": 18,
+            "offset": 10,
+            "symbol": "tweetnacl.sign.detached.verify",
+            "additionalContext": "tweetnacl.sign.detached.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "tweetnacl.sign.detached"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "tweetnacl.sign.detached.verify"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "tweetnacl.sign.keyPair"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:8a975cd975c849d2",
+      "name": "XSalsa20-Poly1305",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "Salsa20"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/messaging/box.ts",
+            "line": 8,
+            "offset": 19,
+            "symbol": "tweetnacl.secretbox",
+            "additionalContext": "tweetnacl.secretbox"
+          },
+          {
+            "location": "src/messaging/box.ts",
+            "line": 13,
+            "offset": 12,
+            "symbol": "tweetnacl.secretbox.open",
+            "additionalContext": "tweetnacl.secretbox.open"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "tweetnacl.secretbox"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "tweetnacl.secretbox.open"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/messaging/box.ts",
+        "file:src/messaging/identity.ts"
+      ]
+    },
+    {
+      "ref": "file:src/messaging/box.ts",
+      "dependsOn": [
+        "crypto:473f39633de64458",
+        "crypto:8a975cd975c849d2"
+      ]
+    },
+    {
+      "ref": "file:src/messaging/identity.ts",
+      "dependsOn": [
+        "crypto:d1ba68888bfc3064"
+      ]
+    }
+  ]
+}

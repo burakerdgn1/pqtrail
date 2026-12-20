@@ -1,0 +1,25 @@
+# anahtarlar (pqtrail keygen) — asla commit edilmez
+keys/
+*.key
+*.priv
+pqtrail-keys/
+# korpus kaynak kodunda "keys" adlı klasör olabilir (anahtar dosyası değil)
+!corpus/jsts/**/keys/
+!corpus/jsts-heldout/**/keys/
+!corpus/jsts-heldout-2/**/keys/
+# çalışma çıktıları
+/out/
+/pqtrail-log/
+/bin/
+/dist-snapshot/
+/dist/
+# node
+node_modules/
+scanners/jsts/dist/
+# go
+*.test
+coverage.out
+.DS_Store
+# wasm demo binary (make -C demo/wasm-verify)
+demo/wasm-verify/pqtrail.wasm
+demo/wasm-verify/wasm_exec.js

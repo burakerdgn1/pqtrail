@@ -1,0 +1,174 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-034"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/edge/envelope.mjs",
+      "name": "src/edge/envelope.mjs"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/edge/hkdf.mjs",
+      "name": "src/edge/hkdf.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:fdffa4a567c77255",
+      "name": "HKDF-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "HKDF"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/edge/hkdf.mjs",
+            "line": 11,
+            "offset": 10,
+            "symbol": "crypto.subtle.deriveBits",
+            "additionalContext": "webcrypto.subtle.deriveBits"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.deriveBits"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:30bac614bdd481a3",
+      "name": "RSA-OAEP",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "algorithmFamily": "RSAES-OAEP",
+          "padding": "oaep",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/edge/envelope.mjs",
+            "line": 7,
+            "offset": 10,
+            "symbol": "crypto.subtle.importKey",
+            "additionalContext": "webcrypto.subtle.importKey"
+          },
+          {
+            "location": "src/edge/envelope.mjs",
+            "line": 17,
+            "offset": 10,
+            "symbol": "crypto.subtle.encrypt",
+            "additionalContext": "webcrypto.subtle.encrypt"
+          },
+          {
+            "location": "src/edge/envelope.mjs",
+            "line": 21,
+            "offset": 10,
+            "symbol": "crypto.subtle.decrypt",
+            "additionalContext": "webcrypto.subtle.decrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.decrypt"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.encrypt"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.importKey"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/edge/envelope.mjs",
+        "file:src/edge/hkdf.mjs"
+      ]
+    },
+    {
+      "ref": "file:src/edge/envelope.mjs",
+      "dependsOn": [
+        "crypto:30bac614bdd481a3"
+      ]
+    },
+    {
+      "ref": "file:src/edge/hkdf.mjs",
+      "dependsOn": [
+        "crypto:fdffa4a567c77255"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-050"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/store/crypto-ops.cjs",
+      "name": "src/store/crypto-ops.cjs"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/store/crypto-ops.spec.js",
+      "name": "src/store/crypto-ops.spec.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:0a1d7f6f2de1a2fa",
+      "name": "BLAKE2b",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "BLAKE2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/store/crypto-ops.cjs",
+            "line": 20,
+            "offset": 14,
+            "symbol": "crypto_kdf_derive_from_key",
+            "additionalContext": "libsodium-wrappers.crypto_kdf_derive_from_key"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.crypto_kdf_derive_from_key"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:473f39633de64458",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/store/crypto-ops.cjs",
+            "line": 16,
+            "offset": 21,
+            "symbol": "randombytes_buf",
+            "additionalContext": "libsodium-wrappers.randombytes_buf"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.randombytes_buf"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:f70535612727fd6b",
+      "name": "HMAC-SHA-512-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/store/crypto-ops.spec.js",
+            "line": 9,
+            "offset": 15,
+            "symbol": "sodium.crypto_auth",
+            "additionalContext": "libsodium-wrappers.crypto_auth pqtrail:context=test"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.crypto_auth"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:b0776719de424df0",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "other/Curve25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/store/crypto-ops.cjs",
+            "line": 23,
+            "offset": 14,
+            "symbol": "crypto_scalarmult",
+            "additionalContext": "libsodium-wrappers.crypto_scalarmult"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.crypto_scalarmult"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:8a975cd975c849d2",
+      "name": "XSalsa20-Poly1305",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "Salsa20"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/store/crypto-ops.cjs",
+            "line": 17,
+            "offset": 28,
+            "symbol": "crypto_secretbox_easy",
+            "additionalContext": "libsodium-wrappers.crypto_secretbox_easy"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.crypto_secretbox_easy"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/store/crypto-ops.cjs",
+        "file:src/store/crypto-ops.spec.js"
+      ]
+    },
+    {
+      "ref": "file:src/store/crypto-ops.cjs",
+      "dependsOn": [
+        "crypto:0a1d7f6f2de1a2fa",
+        "crypto:473f39633de64458",
+        "crypto:8a975cd975c849d2",
+        "crypto:b0776719de424df0"
+      ]
+    },
+    {
+      "ref": "file:src/store/crypto-ops.spec.js",
+      "dependsOn": [
+        "crypto:f70535612727fd6b"
+      ]
+    }
+  ]
+}

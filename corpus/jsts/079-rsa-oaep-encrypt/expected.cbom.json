@@ -1,0 +1,86 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "079-rsa-oaep-encrypt"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:index.ts",
+      "name": "index.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsa-oaep",
+      "name": "RSA-OAEP",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "algorithmFamily": "RSAES-OAEP",
+          "padding": "oaep",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.ts",
+            "line": 6,
+            "offset": 10,
+            "symbol": "publicEncrypt",
+            "additionalContext": "node:crypto.publicEncrypt"
+          },
+          {
+            "location": "index.ts",
+            "line": 10,
+            "offset": 10,
+            "symbol": "publicEncrypt",
+            "additionalContext": "node:crypto.publicEncrypt"
+          },
+          {
+            "location": "index.ts",
+            "line": 14,
+            "offset": 10,
+            "symbol": "privateDecrypt",
+            "additionalContext": "node:crypto.privateDecrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.privateDecrypt"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.publicEncrypt"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:index.ts"
+      ]
+    },
+    {
+      "ref": "file:index.ts",
+      "dependsOn": [
+        "crypto:rsa-oaep"
+      ]
+    }
+  ]
+}

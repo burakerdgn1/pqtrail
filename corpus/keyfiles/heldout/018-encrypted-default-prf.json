@@ -1,0 +1,47 @@
+{
+  "id": "018-encrypted-default-prf",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "encrypted",
+  "description": "Binary encrypted PKCS#8 whose PRF is the omitted ASN.1 default HMAC-SHA-1, beside a traditional 3DES key.",
+  "keys": {
+    "a": "p-256",
+    "b": "rsa-2048"
+  },
+  "files": [
+    {
+      "path": "vault/ec.p8e",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs8",
+          "enc": "pbes2-aes-128-cbc-sha1",
+          "der": true
+        }
+      ]
+    },
+    {
+      "path": "vault/rsa3des.pem",
+      "parts": [
+        {
+          "key": "b",
+          "format": "pkcs1",
+          "enc": "dek-des-ede3-cbc"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "vault/ec.p8e|material|private-key||unresolved",
+    "vault/ec.p8e|algorithm|AES-128-CBC|block-cipher|resolved",
+    "vault/ec.p8e|algorithm|PBKDF2-HMAC-SHA-1|kdf|resolved",
+    "vault/rsa3des.pem#1|material|private-key||unresolved",
+    "vault/rsa3des.pem#1|algorithm|DES-EDE3-CBC|block-cipher|resolved"
+  ],
+  "unscored": [
+    "vault/ec.p8e|algorithm|UNRESOLVED|*|unresolved",
+    "vault/rsa3des.pem|algorithm|UNRESOLVED|*|unresolved",
+    "vault/rsa3des.pem|algorithm|RSA|pke|resolved",
+    "vault/rsa3des.pem|algorithm|*|kdf|*"
+  ]
+}

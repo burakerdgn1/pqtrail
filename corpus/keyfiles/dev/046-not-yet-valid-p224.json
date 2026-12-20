@@ -1,0 +1,45 @@
+{
+  "id": "046-not-yet-valid-p224",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "certificate",
+  "description": "Certificate that becomes valid in the future, on a small curve.",
+  "keys": {
+    "a": "p-224"
+  },
+  "certs": {
+    "a": {
+      "subject": "future.corpus.test",
+      "key": "a",
+      "sig": "ECDSA-SHA-256",
+      "notBefore": "2040-01-01",
+      "notAfter": "2060-01-01"
+    }
+  },
+  "files": [
+    {
+      "path": "next/cert.pem",
+      "parts": [
+        {
+          "cert": "a"
+        }
+      ]
+    },
+    {
+      "path": "next/key.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs8"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "next/cert.pem#1|certificate|X.509 ECDSA-SHA-256||resolved",
+    "next/cert.pem#1|algorithm|ECDSA-SHA-256|signature|resolved",
+    "next/cert.pem#1|algorithm|ECDSA-P-224|signature|resolved",
+    "next/key.pem#1|material|private-key||resolved",
+    "next/key.pem#1|algorithm|ECDSA-P-224|signature|resolved"
+  ]
+}

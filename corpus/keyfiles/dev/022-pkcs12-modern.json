@@ -1,0 +1,43 @@
+{
+  "id": "022-pkcs12-modern",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "container",
+  "description": "PKCS#12 as OpenSSL 3 writes it: PBES2 and an HMAC-SHA-256 integrity check.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "p12.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    }
+  },
+  "files": [
+    {
+      "path": "conf/server.p12",
+      "parts": [
+        {
+          "store": {
+            "type": "pkcs12",
+            "key": "a",
+            "certs": [
+              "a"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "conf/server.p12|material|*||unresolved",
+    "conf/server.p12|algorithm|AES-256-CBC|block-cipher|resolved",
+    "conf/server.p12|algorithm|PBKDF2-HMAC-SHA-256|kdf|resolved",
+    "conf/server.p12|algorithm|HMAC-SHA-256|mac|resolved"
+  ],
+  "unscored": [
+    "conf/server.p12|algorithm|UNRESOLVED|*|unresolved",
+    "conf/server.p12|material|*|*|resolved"
+  ]
+}

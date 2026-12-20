@@ -1,0 +1,111 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "010-rsa-envelope"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/envelope.ts",
+      "name": "src/envelope.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsa-oaep",
+      "name": "RSA-OAEP",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "algorithmFamily": "RSAES-OAEP",
+          "padding": "oaep",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/envelope.ts",
+            "line": 4,
+            "offset": 10,
+            "symbol": "crypto.publicEncrypt",
+            "additionalContext": "node:crypto.publicEncrypt"
+          },
+          {
+            "location": "src/envelope.ts",
+            "line": 12,
+            "offset": 10,
+            "symbol": "crypto.publicEncrypt",
+            "additionalContext": "node:crypto.publicEncrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.publicEncrypt"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsaes-pkcs1",
+      "name": "RSAES-PKCS1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "algorithmFamily": "RSAES-PKCS1",
+          "padding": "pkcs1v15",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/envelope.ts",
+            "line": 8,
+            "offset": 10,
+            "symbol": "crypto.privateDecrypt",
+            "additionalContext": "node:crypto.privateDecrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.privateDecrypt"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/envelope.ts"
+      ]
+    },
+    {
+      "ref": "file:src/envelope.ts",
+      "dependsOn": [
+        "crypto:rsa-oaep",
+        "crypto:rsaes-pkcs1"
+      ]
+    }
+  ]
+}

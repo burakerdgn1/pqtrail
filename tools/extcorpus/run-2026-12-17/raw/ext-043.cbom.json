@@ -1,0 +1,185 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-043"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/compat/digest.cjs",
+      "name": "src/compat/digest.cjs"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/compat/kdf.cjs",
+      "name": "src/compat/kdf.cjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:632fe46b0b11c352",
+      "name": "PBKDF2-HMAC-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "PBKDF2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/compat/kdf.cjs",
+            "line": 10,
+            "offset": 10,
+            "symbol": "CryptoJS.PBKDF2",
+            "additionalContext": "crypto-js.PBKDF2"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.PBKDF2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:de02e6c855ed2579",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/compat/digest.cjs",
+            "line": 8,
+            "offset": 20,
+            "symbol": "sha1",
+            "additionalContext": "crypto-js.SHA1"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.SHA1"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:7a81e31e221839ad",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/compat/digest.cjs",
+            "line": 7,
+            "offset": 21,
+            "symbol": "sha256",
+            "additionalContext": "crypto-js.SHA256"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.SHA256"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/compat/digest.cjs",
+        "file:src/compat/kdf.cjs"
+      ]
+    },
+    {
+      "ref": "file:src/compat/digest.cjs",
+      "dependsOn": [
+        "crypto:7a81e31e221839ad",
+        "crypto:de02e6c855ed2579"
+      ]
+    },
+    {
+      "ref": "file:src/compat/kdf.cjs",
+      "dependsOn": [
+        "crypto:632fe46b0b11c352"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-058"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "4"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/apps/api-gateway/auth.mjs",
+      "name": "src/apps/api-gateway/auth.mjs"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/apps/worker/encrypt.mjs",
+      "name": "src/apps/worker/encrypt.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:221eb50197b67068",
+      "name": "AES-256-GCM",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "256",
+          "mode": "gcm"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/apps/worker/encrypt.mjs",
+            "line": 6,
+            "offset": 18,
+            "symbol": "createCipheriv",
+            "additionalContext": "node:crypto.createCipheriv"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createCipheriv"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:417cb67e7dca9e99",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "nist/P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/apps/api-gateway/auth.mjs",
+            "line": 18,
+            "offset": 10,
+            "symbol": "new SignJWT().setProtectedHeader",
+            "additionalContext": "jose.SignJWT.setProtectedHeader"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.SignJWT.setProtectedHeader"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:fdffa4a567c77255",
+      "name": "HKDF-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "HKDF"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/apps/worker/encrypt.mjs",
+            "line": 5,
+            "offset": 27,
+            "symbol": "hkdfSync",
+            "additionalContext": "node:crypto.hkdfSync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.hkdfSync"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:9515f11dc42cd86a",
+      "name": "RSASSA-PKCS1-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/apps/api-gateway/auth.mjs",
+            "line": 6,
+            "offset": 18,
+            "symbol": "createSign",
+            "additionalContext": "node:crypto.createSign"
+          },
+          {
+            "location": "src/apps/api-gateway/auth.mjs",
+            "line": 12,
+            "offset": 20,
+            "symbol": "createVerify",
+            "additionalContext": "node:crypto.createVerify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createSign"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createVerify"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/apps/api-gateway/auth.mjs",
+        "file:src/apps/worker/encrypt.mjs"
+      ]
+    },
+    {
+      "ref": "file:src/apps/api-gateway/auth.mjs",
+      "dependsOn": [
+        "crypto:417cb67e7dca9e99",
+        "crypto:9515f11dc42cd86a"
+      ]
+    },
+    {
+      "ref": "file:src/apps/worker/encrypt.mjs",
+      "dependsOn": [
+        "crypto:221eb50197b67068",
+        "crypto:fdffa4a567c77255"
+      ]
+    }
+  ]
+}

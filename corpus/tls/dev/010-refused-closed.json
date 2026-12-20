@@ -1,0 +1,17 @@
+{
+  "id": "010-refused-closed",
+  "source": "tls",
+  "split": "dev",
+  "category": "refused",
+  "description": "The peer closes the connection at once. No asset, but the target is named as skipped.",
+  "servers": [
+    {
+      "name": "a",
+      "mode": "close"
+    }
+  ],
+  "expect": [],
+  "mustSkip": [
+    "server:a"
+  ]
+}

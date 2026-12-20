@@ -1,0 +1,72 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "012-dh-well-known-group"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/modp.js",
+      "name": "src/modp.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:dh-2048",
+      "name": "DH-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "FFDH",
+          "parameterSetIdentifier": "2048",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/modp.js",
+            "line": 4,
+            "offset": 14,
+            "symbol": "getDiffieHellman",
+            "additionalContext": "node:crypto.getDiffieHellman"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.getDiffieHellman"
+        },
+        {
+          "name": "pqtrail:keySize",
+          "value": "2048"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/modp.js"
+      ]
+    },
+    {
+      "ref": "file:src/modp.js",
+      "dependsOn": [
+        "crypto:dh-2048"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,238 @@
+Aufsichtsmitteilung 11/2026 (BA): IKT-Risiken in Finanzunternehmen beim Übergang zur Post-Quanten-Kryptografie
+
+        - 
+
+                        StartseiteUeberschrift
+
+        - 
+
+                        Unternehmen & Märkte
+
+        - 
+
+                        Recht & Regelungen
+
+        - 
+
+                        Verwaltungspraxis
+
+        - 
+
+                        Aufsichtsmitteilungen
+
+                     - 
+
+                     - 
+
+                Unternehmen & Märkte
+
+                     - 
+
+                Recht & Regelungen
+
+                     - 
+
+                Verwaltungspraxis
+
+  Aufsichtsmitteilung 11/2026 (BA): IKT-Risiken in Finanzunternehmen beim Übergang zur Post-Quanten-Kryptografie
+
+      Diese Aufsichtsmitteilung gilt bis zum 31. Dezember 2028
+
+            07.12.2026
+
+    Inhaltsverzeichnis
+
+        Inhaltsverzeichnis
+
+        - 
+
+            1 Einführung
+
+        - 
+
+            2 Zeitrahmen und Orientierungshorizonte
+
+        - 
+
+            3 Aufsichtliche Erwartungen
+
+        - 
+
+            4 Fazit und Ausblick
+
+    1 Einführung
+
+1.1 Ziel der Aufsichtsmitteilung
+
+Diese Aufsichtsmitteilung umreißt die Erwartungen der Bafin an beaufsichtigte Unternehmen beim Übergang zur Post-Quanten-Kryptografie (PQC).
+
+Der praktische Einsatz von Quantencomputing (QC) in der Finanzindustrie rückt immer näher. Von Quantencomputern wird erwartet, dass sie Rechenprobleme lösen können, die derzeit für herkömmliche Computer innerhalb einer angemessenen Zeit als unlösbar gelten. Der relevante Zeithorizont hat sich zuletzt deutlich nach vorn geschoben; aktuell erscheint eine Nutzung um ca. 2030 bereits möglich.
+
+Durch QC entstehen erhebliche Risiken für Finanzunternehmen. Quantencomputer werden herkömmliche Verschlüsselungsmethoden brechen und dadurch sensible Daten offenlegen; dies bringt organisatorische und systemische Risiken für alle Finanzunternehmen und das Finanzsystem als Ganzes mit sich. Es ist davon auszugehen, dass nach dem Prinzip „harvest now, decrypt later“ Kriminelle bereits heute Daten mitschneiden, um sie zu einem späteren Zeitpunkt mit Hilfe dann verfügbarer Technologien zu entschlüsseln. Der genaue Zeitpunkt („Q-Day“) ist ungewiss, wird aber in den nächsten Jahren erwartet. Wichtige Ziele in der Beschäftigung mit QC sind die Vertraulichkeit, Integrität und Authentizität von Daten sowie die Aufrechterhaltung kritischer Funktionen. Unternehmen müssen daher bereits jetzt mit der Umstellung auf PQC beginnen.
+
+Die aufsichtlichen Erhebungen 2026 haben über alle zentralen Bereiche der PQC-Vorbereitung hinweg erheblichen Handlungsbedarf aufgezeigt. Da relevante Quantenrisiken bereits heute zu berücksichtigen sind und ein ungewisser Eintrittszeitpunkt kein Abwarten rechtfertigt, hält die Bafin die Kommunikation konkretisierender aufsichtlicher Erwartungen für erforderlich.
+
+Die Bafin erwartet von den beaufsichtigten Unternehmen, dass sie sich mit den Risiken, die aus QC entstehen, schon jetzt auseinandersetzen und auf den Übergang zur PQC vorbereiten. Der Digital Operational Resilience Act (DORA)[1] bietet für die hier nötigen Aktivitäten einen passenden Rahmen (vgl. Anwendungsbereich Ziff. 1.2).
+
+1.2 Anwendungsbereich
+
+Diese Aufsichtsmitteilung richtet sich an diejenigen von der Bafin beaufsichtigten Unternehmen, die in den Anwendungsbereich der DORA fallen und die Anforderungen an das IKT-Risikomanagement gemäß Art. 5 bis 15 DORA einzuhalten haben[2]. Unternehmen, die den vereinfachten IKT-Risikomanagementrahmen nach Art. 16 DORA umsetzen müssen, berücksichtigen die Erwartungen dieser Aufsichtsmitteilung, soweit diese mit dessen Anforderungen vereinbar sind.
+
+Die Erwartungen dieser Aufsichtsmitteilung sind nach dem Grundsatz der Proportionalität (Art. 4 DORA) anzuwenden, richten sich also nach Größe und Gesamtrisikoprofil sowie nach Art, Umfang und Komplexität ihrer Dienstleistungen, Tätigkeiten und Geschäfte.
+
+Für wesentliche IKT-Leistungen, die von Drittdienstleistern bezogen werden, kann der Schwerpunkt auf der Steuerung der IKT-Dienstleister liegen, etwa hinsichtlich ihrer kryptografischen Verfahren und Migrationspläne. Die Verantwortung verbleibt beim Unternehmen.
+
+Die Migration auf Post-Quanten-Kryptografie ist eine Kernaufgabe zur Sicherstellung der digitalen operationalen Resilienz nach DORA. DORA verlangt, dass Unternehmen sich angemessen gegen Risiken schützen; DORA ist technologieneutral und gilt auch für Risiken aus QC. Die Vorbereitung auf PQC ist daher im bestehenden IKT-Risikomanagementrahmen nach DORA zu berücksichtigen. Anforderungen an Governance, Risikomanagement, Projektsteuerung, Resilienztests und Drittparteiensteuerung nach DORA bilden den Rahmen für die PQC-Migration.
+
+Von besonderer Relevanz sind: Art. 5, 6, 8 und 9 DORA (Governance, IKT-Risikomanagementrahmen, Asset-Identifizierung, Schutzmaßnahmen), Art. 11 und 12 DORA (Geschäftsfortführung und Wiederherstellung), Art. 24 bis 27 DORA (Resilienztests, einschließlich Threat-Led Penetration Testing (TLPT) nach Art. 26), Art. 28 bis 30 DORA (IKT-Drittparteienrisiko), Art. 3 bis 7, 15 bis 17 und 27 der Delegierten Verordnung zum IKT-Risikomanagement[3] (RTS RMF) (Risikobewertung, Asset-Management, Verschlüsselung und Schlüsselmanagement, Projekt- und Änderungsmanagement, Beschaffung, Überprüfungsbericht).
+
+1.3 Geltungsbeginn
+
+Diese Aufsichtsmitteilung gilt ab ihrer Veröffentlichung bis zum 31. Dezember 2028, sofern sie nicht vorher abgelöst wird.
+
+Die Entwicklung der Quantentechnologie und der kryptografischen Standards ist dynamisch. Die Bafin wird diese Aufsichtsmitteilung daher bei relevanten technologischen und regulatorischen Entwicklungen aktualisieren und weiter konkretisieren.
+
+2 Zeitrahmen und Orientierungshorizonte
+
+Die G7 Cyber Expert Group (CEG) hat unter Mitwirkung der Bafin im Januar 2026 einen Fahrplan zur Förderung des Übergangs zur PQC im Finanzsektor[4]   veröffentlicht.
+
+Die CEG nennt 2030 bis 2032 als mögliche Orientierung für besonders kritische Systeme und 2035 als indikativen Horizont der Gesamtmigration. Die EU-Roadmap der NIS-Kooperationsgruppe empfiehlt die Umstellung von Hochrisiko-Anwendungsfällen bis Ende 2030 und von Anwendungsfällen mit mittlerem Risiko bis Ende 2035 sowie die weitestmögliche Migration anderer Systeme. Beide Fahrpläne sind risikoorientierte Planungshilfen; sie setzen keine unmittelbar für jedes Finanzunternehmen geltenden gesetzlichen Fristen.
+
+Die Bafin orientiert sich bei der Auslegung der unter Ziff. 1.2 genannten Vorgaben der DORA an beiden Fahrplänen und leitet daraus in Abschnitt 3 aufsichtliche Erwartungen ab. Die genannten Erwartungen und Fristen stehen unter dem Vorbehalt der technologischen Entwicklung, werden entsprechend angepasst und können sich gegebenenfalls weiter nach vorne verschieben.
+
+Die in der G7-Roadmap beschriebenen Aktivitäten bilden keine starre lineare Abfolge; viele können bzw. müssen parallel oder iterativ erfolgen, abhängig von den Gegebenheiten des einzelnen Unternehmens.
+
+3 Aufsichtliche Erwartungen
+
+3.1 Strategische Governance
+
+Die Vorbereitung auf PQC ist keine rein technische Herausforderung, sondern vor allem auch eine Aufgabe der Governance. Die weitreichende Nutzung von Kryptografie in Finanzunternehmen macht eine PQC-Migration zu einem mehrjährigen Vorhaben, das einen strategischen Ansatz mit starkem Engagement des Senior-Managements, klare Zuständigkeiten über Geschäftsbereiche hinweg und eine unternehmensweite Steuerung erfordert.
+
+Die Bafin erwartet, dass bis zum 30. Juni 2027 eine erste, vom Leitungsorgan genehmigte Roadmap mit Prioritäten, Verantwortlichkeiten und überprüfbaren Meilensteinen vorliegt. Eine vollständige Inventur oder eine abschließende Kostenkalkulation ist dafür nicht Voraussetzung. Bis Ende 2027 erwartet die Bafin zudem, dass
+
+- das Leitungsorgan sich regelmäßig und nachweislich mit Quantenrisiken befasst, klare Zuständigkeiten festlegt und angemessene Ressourcen bereitstellt,
+- die PQC-Migrationsstrategie Bestandteil der DOR-Strategie oder ähnlicher Strategien ist und in den IKT-Risikomanagementrahmen integriert wird,
+- Informationssicherheit, IKT-Risikomanagement, Fachbereiche, Architektur und Einkauf entsprechend ihrer Rolle einbezogen werden,
+- die fachliche Koordination einer geeigneten Funktion zugewiesen wird, mit wirksamen Entscheidungs- und Eskalationswegen sowie erforderlicher Funktionstrennung.
+
+3.2 IKT-Risikomanagement
+
+Die dynamische Entwicklung im Bereich Verschlüsselung erfordert eine dokumentierte, unternehmensbezogene Bewertung der relevanten Quantenrisiken als festen Bestandteil des IKT-Risikomanagementrahmens. Dabei ist zwischen unterschiedlichen Risikoarten zu differenzieren und die Exposition anhand der tatsächlich eingesetzten Verfahren einzuschätzen.
+
+Die Bafin erwartet von den Unternehmen, dass bis Ende 2029 eine vollständige Bewertung der relevanten Quantenrisiken erarbeitet und dokumentiert ist. Dabei erwartet die Bafin insbesondere
+
+- eine Unterscheidung zwischen Risiken wie z.B. „Harvest now, decrypt later“ (Abfangen und Speichern verschlüsselter Daten zur späteren Entschlüsselung) und Risiken z.B. aus der Fälschung von Signaturen bei langlebigen Vertrauensankern, Zertifikatsinfrastrukturen und signierter Software,
+- die Berücksichtigung, dass gesetzliche Aufbewahrungsfristen den tatsächlichen Schutzbedarf nicht vollständig abbilden,
+- eine gemeinsame Bewertung von Schutzdauer, Migrationsvorlauf und plausiblen Bedrohungsszenarien,
+- die Integration identifizierter Schwachstellen bei nicht PQC-fähigen Verfahren in den Risikomanagementrahmen, mit dokumentierten und regelmäßig überprüften Maßnahmen.
+
+3.3 Kryptografische Inventur
+
+Eine umfassende kryptografische Inventur ist die Grundlage, um den tatsächlichen Umfang der erforderlichen Migration zu verstehen: Sie zeigt, wo Kryptografie verwendet wird, welche Assets davon abhängen und wie sich diese Abhängigkeiten über die Zeit entwickeln.
+
+Die Bafin erwartet, dass bis Ende 2028 eine vollständige kryptografische Inventur vorliegt. Dabei erwartet die Bafin insbesondere
+
+- das Führen eines gepflegten Inventars, das kryptografische Verfahren und Abhängigkeiten den betroffenen Geschäftsprozessen, Daten und IKT-Systemen zuordnet,
+- die Erfassung von Algorithmen, Parametern, Protokoll-/Bibliotheksversionen, Zertifikaten, Schlüsselverwaltung und Verantwortlichen, einschließlich über Drittanbieter bezogener Leistungen,
+- die Kennzeichnung quantenanfälliger Verfahren und ungeklärter Sachverhalte,
+- ein risikobasiertes, iteratives Vorgehen: zunächst die Erfassung der Bereiche mit hoher Exposition oder langen Migrationsvorläufen, darauf aufbauend die Abschätzung von Abdeckungslücken und einen Zeitplan zu deren Schließung
+- die Zusammenführung von Herstellerangaben, technischen Erhebungen und Dienstleisterauskünften als sich ergänzende Informationsquellen für das Inventar.
+
+3.4 Priorisierung
+
+Da nicht alle Assets und Systeme gleichzeitig migriert werden können und sich ihre Risikoexposition unterscheidet, ist die Migration risikoorientiert zu priorisieren. Besonderes Augenmerk gilt langfristig schützenswerten Daten, kritischen oder wichtigen Funktionen sowie Systemen mit langen Migrationsvorlaufzeiten. Legacy-Systeme können aufgrund technischer Einschränkungen besondere Herausforderungen darstellen.
+
+Die Bafin erwartet, dass besonders kritische Systeme und Funktionen sowie langfristig schützenswerte Daten vorrangig bis Ende 2030 migriert werden und die Migration aller übrigen betroffenen Systeme bis spätestens Ende 2035 abgeschlossen ist. Dabei erwartet die Bafin insbesondere
+
+- eine Priorisierung anhand der Risikoexposition, des Schutzbedarfs und der Kritikalität der betroffenen Geschäftsprozesse, Daten und IKT-Systeme,
+- die Festlegung gestaffelter Zieltermine für prioritäre Bereiche und übrige Systeme,
+- die Berücksichtigung technischer und organisatorischer Abhängigkeiten, verfügbarer Ressourcen, Kosten und erforderlicher Migrationsvorlaufzeiten.
+
+3.4 Migrationsplanung und Kontinuität
+
+Aufgrund ihrer Komplexität sollte die PQC-Migration als IKT-Projekt oder als koordinierte Folge von IKT-Änderungen gesteuert werden. Die Umsetzung erfolgt auf Grundlage der kryptografischen Inventur, der Risikobewertung und der festgelegten Prioritäten unter Einhaltung kontrollierter Änderungsprozesse.
+
+Die Bafin erwartet, dass die Unternehmen aufbauend auf der Risikobewertung bis Ende 2029 eine detaillierte, risikoorientiert priorisierte Migrationsplanung für alle relevanten Systeme und Daten erarbeitet und dokumentiert haben. Dabei erwartet die Bafin insbesondere
+
+- die Sicherstellung der Geschäftsfortführung und Wiederherstellbarkeit während der Umstellung,
+- bei Systemen ohne tragfähigen Migrationspfad: die Bewertung von Ersatz, Außerbetriebnahme oder Zwischenmaßnahmen sowie Vorlage verbleibender Risiken und Ausnahmen an die zuständigen Entscheidungsträger zur Genehmigung und regelmäßigen Überprüfung,
+- bei Infrastrukturen, Netzwerken und Protokollen außerhalb der eigenen Steuerung: frühzeitige Abstimmung mit IKT-Drittdienstleistern, Betreibern kritischer Infrastrukturen und sonstigen externen Partnern sowie Dokumentation ihrer Migrationszeitpläne,
+- die Berücksichtigung von Produktverfügbarkeit, einschlägigen Standards und Erneuerungszyklen.
+
+3.6 Krypto-Agilität
+
+Krypto-Agilität bezeichnet die Fähigkeit, Algorithmen, Schlüssel und Protokolle mit möglichst begrenzter Neugestaltung und kontrollierbaren Betriebsunterbrechungen zu ersetzen, zu aktualisieren oder zu ergänzen. In der Praxis bedeutet dies, Systeme so zu gestalten, dass ihre kryptografischen Komponenten nicht starr in Anwendungen, Geräten oder Infrastruktur verankert sind, sondern angepasst werden können, sobald sich Sicherheitsanforderungen oder verfügbare Technologien ändern. Dies gilt als grundlegende Fähigkeit der IKT-Resilienz, besonders relevant angesichts sich weiterentwickelnder PQC-Standards.
+
+Die Bafin erwartet, dass Krypto-Agilität als kontinuierliche, begleitende Fähigkeit während des gesamten Migrationsprozesses etabliert und fortlaufend weiterentwickelt wird. Dabei erwartet die Bafin insbesondere
+
+- den Verzicht auf fest einprogrammierte Algorithmen und den Einsatz zentraler Abstraktionsschichten, die einen Austausch im laufenden Betrieb ermöglichen,
+- ein robustes Schlüsselmanagement,
+- eine Richtlinie, die regelt, wie auf Entwicklungen in der Kryptoanalyse (einschließlich KI-gestützter Kryptoanalyse) reagiert wird,
+- die Vermeidung von Abhängigkeiten von einzelnen Algorithmen sowie die Entwicklung von Notfallplänen für kryptografisches Versagen,
+- die Prüfung hybrider Ansätze, die klassische und quantenresistente Kryptografie kombinieren, um gegen aktuelle und künftige Bedrohungen zu schützen.
+
+3.7 Abhängigkeiten zu Drittanbietern
+
+Da viele Dienste von Drittanbietern kryptografische Verfahren nutzen, sind Finanzunternehmen auf deren PQC-Migrationspläne und Unterstützung angewiesen. Uneinheitliche Standards können zu Kompatibilitätsproblemen führen. Dies kann zu Verzögerungen führen und die Komplexität der Migration erhöhen. Relevant sind dabei sowohl die Fähigkeit der Anbieter zur Krypto-Agilität und PQC-Migrationsunterstützung als auch strategische Aspekte wie Konzentrationsrisiko und technologische Abhängigkeiten.
+
+Die Bafin erwartet, dass die Unternehmen bis Ende 2028 von ihren IKT-Drittdienstleistern, die kritische oder wichtige Funktionen unterstützen, belastbare Angaben zu deren PQC-Migrationsplänen eingeholt und die rechtzeitige Umstellung vertraglich abgesichert haben. Dabei erwartet die Bafin insbesondere
+
+- eine besondere Aufmerksamkeit für Leistungen, die langfristig schützenswerte Daten betreffen,
+- die Sicherstellung vertraglicher Mindestinhalte zu Verfügbarkeit, Integrität, Vertraulichkeit und Dienstleistungsgüte,
+- bei fehlenden belastbaren Angaben die Bewertung von Restrisiken, Alternativen und Zwischenmaßnahmen. Die Verantwortung für die Beurteilung verbleibt beim Unternehmen.
+
+3.8 Testen, überwachen und fortschreiben
+
+Kryptografische Änderungen sind risikoorientiert in die bestehenden Test- und Freigabeprozesse einzubeziehen, bevor eine produktive Umstellung erfolgt. Dies betrifft sowohl die technische Prüfung einzelner Komponenten als auch die laufende Beobachtung der Entwicklung nach der Umstellung.
+
+Die Bafin erwartet, dass die Unternehmen ihre Migration von Beginn an strukturiert testen, überwachen und fortschreiben, auch über den Abschluss der Migration im Jahr 2035 hinaus. Dabei erwartet die Bafin insbesondere
+
+- die Prüfung von Sicherheit, Funktionsfähigkeit, Interoperabilität, Leistung und Wiederherstellbarkeit vor dem produktiven Einsatz, einschließlich hybrider Verfahren, Zertifikatsketten, Schlüsselwechsel und Drittanbieter-Schnittstellen; dazu gehören Interoperabilitäts- und Leistungstests (Rechenleistung, Speicherbedarf, Übertragungszeiten, Systemdurchsatz),
+- eine regelmäßige, erforderlichenfalls anlassbezogene Information des Leitungsorgans über Einleitung, Fortschritt und Risiken (z.B. Inventarabdeckung, offene Anbieterabhängigkeiten, Migrationsstand, Testergebnisse),
+- die Integration des PQC-Übergangs in das Programm für das Testen der digitalen operationalen Resilienz und bei TLPT-pflichtigen Unternehmen die Berücksichtigung eines Szenarios zum Ausfall oder zur Kompromittierung klassischer Kryptografie,
+- die laufende Fortschreibung von Risikobewertung, Roadmap und Maßnahmen anhand neuer Erkenntnisse zu Bedrohungen, Standards, Produktverfügbarkeiten und Testergebnissen.
+
+4 Fazit und Ausblick
+
+Die Bafin wird den Umgang mit Quantenrisiken im Rahmen der laufenden Aufsicht, insbesondere im aufsichtlichen Dialog und bei risikoorientierten Prüfungen, berücksichtigen. Maßgeblich ist dabei, wie stark das Unternehmen Quantenrisiken ausgesetzt ist, etwa durch langfristig schützenswerte Daten oder kritische oder wichtige Funktionen, und wie wirksam die ergriffenen Maßnahmen sind. Erkenntnisse aus der nationalen und supranationalen Zusammenarbeit fließen in die weitere aufsichtliche Befassung ein.
+
+Die Zusammenarbeit der Finanzunternehmen untereinander sowie mit Technologieanbietern, IKT-Drittdienstleistern und Behörden und weiteren Branchen ist für eine geordnete und konsistente PQC-Migration essenziell. Der Informationsaustausch hilft dabei, das Vorgehen von Unternehmen und Technologieanbietern bei der Migration nachzuvollziehen, gemeinsame Herausforderungen und bewährte Verfahren zu identifizieren und neu entstehende kritische Abhängigkeiten frühzeitig zu erkennen.
+
+Neben Quantencomputern können auch leistungsfähige KI-Modelle die Risikolage verändern, indem sie beispielsweise Schwachstellen in eingesetzten Verschlüsselungsverfahren aufdecken oder die Kryptoanalyse, auch in neuen, quantenresistenten Verfahren, beschleunigen. Die Bafin beobachtet diese Entwicklung und wird ihre aufsichtlichen Erwartungen bei Bedarf anpassen.
+
+Fußnoten:
+
+-   ↑ Verordnung (EU) 2022/2554 über die digitale operationale Resilienz im Finanzsektor.
+-   ↑ U.a. registrierungspflichtige AIF-Kapitalverwaltungsgesellschaften im Sinne von Art. 3 Abs. 2 der Richtlinie 2011/61/EU (vgl. § 44 KAGB) fallen nach Art. 2 Abs. 3 Buchst. a DORA nicht in den Anwendungsbereich von DORA und werden daher von dieser Aufsichtsmitteilung nicht erfasst.
+-  ↑ Delegierte Verordnung (EU) 2024/1774.
+-  ↑ Veröffentlichung am 12. Januar 2026 auf der Webseite der CEG (G7 Cyber Expert Group | U.S. Department of the Treasury).
+
+      Weitere Informationen
+
+                    Aufsichtsmitteilung im PDF-Format
+
+                  - 
+
+    Aufsichtsmitteilung 11/2026 (BA): IKT-Risiken in Finanzunternehmen beim Übergang zur Post-Quanten-Kryptografie
+
+                                Möchten Sie uns Feedback geben?
+
+                                        Fanden Sie den Artikel hilfreich?
+
+                                        Feedback
+
+                                            Es hilft uns, die Webseite kontinuierlich zu verbessern und aktuell zu halten. Bei Fragen, für deren Beantwortung wir Sie kontaktieren sollen, nutzen Sie bitte unser Kontaktformular.
+
+        Bewertung
+
+hilfreich
+
+weniger hilfreich
+
+    Haben sie noch weiteres Feedback?
+
+        Kommentar (max. 1000 Zeichen):
+
+* Pflichtangabe
+
+        Bewertung absenden

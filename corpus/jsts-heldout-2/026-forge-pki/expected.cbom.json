@@ -1,0 +1,140 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "026-forge-pki"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/pki.js",
+      "name": "src/pki.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsa-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "2048",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/pki.js",
+            "line": 6,
+            "offset": 10,
+            "symbol": "forge.pki.rsa.generateKeyPair",
+            "additionalContext": "node-forge.pki.rsa.generateKeyPair"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.pki.rsa.generateKeyPair"
+        },
+        {
+          "name": "pqtrail:keySize",
+          "value": "2048"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-1"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/pki.js",
+            "line": 10,
+            "offset": 14,
+            "symbol": "forge.md.sha1.create",
+            "additionalContext": "node-forge.md.sha1.create"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.md.sha1.create"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/pki.js",
+            "line": 16,
+            "offset": 30,
+            "symbol": "forge.md.sha256.create",
+            "additionalContext": "node-forge.md.sha256.create"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node-forge.md.sha256.create"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/pki.js"
+      ]
+    },
+    {
+      "ref": "file:src/pki.js",
+      "dependsOn": [
+        "crypto:rsa-2048",
+        "crypto:sha-1",
+        "crypto:sha-256"
+      ]
+    }
+  ]
+}

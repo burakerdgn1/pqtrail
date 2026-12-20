@@ -1,0 +1,143 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "024-jsonwebtoken-caller-options"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/tokens.ts",
+      "name": "src/tokens.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdsa-p-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "nist/P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/tokens.ts",
+            "line": 9,
+            "offset": 10,
+            "symbol": "verify",
+            "additionalContext": "jsonwebtoken.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jsonwebtoken.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:rsa-pss-sha-256",
+      "name": "RSA-PSS-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PSS",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/tokens.ts",
+            "line": 9,
+            "offset": 10,
+            "symbol": "verify",
+            "additionalContext": "jsonwebtoken.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jsonwebtoken.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-unknown",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/tokens.ts",
+            "line": 5,
+            "offset": 10,
+            "symbol": "sign",
+            "additionalContext": "jsonwebtoken.sign"
+          },
+          {
+            "location": "src/tokens.ts",
+            "line": 13,
+            "offset": 10,
+            "symbol": "sign",
+            "additionalContext": "jsonwebtoken.sign"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jsonwebtoken.sign"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/tokens.ts"
+      ]
+    },
+    {
+      "ref": "file:src/tokens.ts",
+      "dependsOn": [
+        "crypto:ecdsa-p-256",
+        "crypto:rsa-pss-sha-256",
+        "crypto:unresolved-unknown"
+      ]
+    }
+  ]
+}

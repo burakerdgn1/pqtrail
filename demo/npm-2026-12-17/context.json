@@ -1,0 +1,10 @@
+{
+  "version": "pqtrail-context/v0.1",
+  "quantumThreatYear": 2030,
+  "testCode": "none",
+  "defaults": { "criticality": "normal", "dataShelfLifeYears": 5, "migrationYears": 3 },
+  "rules": [
+    { "glob": "certs/**", "criticality": "critical", "dataShelfLifeYears": 15 },
+    { "glob": "jose/**", "criticality": "high", "dataShelfLifeYears": 10 }
+  ]
+}

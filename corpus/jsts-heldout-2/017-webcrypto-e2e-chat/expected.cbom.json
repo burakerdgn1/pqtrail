@@ -1,0 +1,241 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "017-webcrypto-e2e-chat"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/chat/agree.js",
+      "name": "src/chat/agree.js"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/chat/identity.js",
+      "name": "src/chat/identity.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdh",
+      "name": "ECDH",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/chat/agree.js",
+            "line": 8,
+            "offset": 10,
+            "symbol": "crypto.subtle.deriveBits",
+            "additionalContext": "webcrypto.subtle.deriveBits"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.deriveBits"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdh-p-384",
+      "name": "ECDH-P-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "nist/P-384",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/chat/agree.js",
+            "line": 4,
+            "offset": 10,
+            "symbol": "crypto.subtle.generateKey",
+            "additionalContext": "webcrypto.subtle.generateKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.generateKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdsa",
+      "name": "ECDSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/chat/identity.js",
+            "line": 5,
+            "offset": 44,
+            "symbol": "crypto.subtle.sign",
+            "additionalContext": "webcrypto.subtle.sign"
+          },
+          {
+            "location": "src/chat/identity.js",
+            "line": 7,
+            "offset": 51,
+            "symbol": "crypto.subtle.verify",
+            "additionalContext": "webcrypto.subtle.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.sign"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdsa-p-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "nist/P-256",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/chat/identity.js",
+            "line": 2,
+            "offset": 10,
+            "symbol": "crypto.subtle.generateKey",
+            "additionalContext": "webcrypto.subtle.generateKey"
+          },
+          {
+            "location": "src/chat/identity.js",
+            "line": 9,
+            "offset": 36,
+            "symbol": "crypto.subtle.importKey",
+            "additionalContext": "webcrypto.subtle.importKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.generateKey"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.importKey"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hkdf-sha-384",
+      "name": "HKDF-SHA-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "HKDF"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/chat/agree.js",
+            "line": 12,
+            "offset": 10,
+            "symbol": "crypto.subtle.deriveBits",
+            "additionalContext": "webcrypto.subtle.deriveBits"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.deriveBits"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/chat/agree.js",
+        "file:src/chat/identity.js"
+      ]
+    },
+    {
+      "ref": "file:src/chat/agree.js",
+      "dependsOn": [
+        "crypto:ecdh",
+        "crypto:ecdh-p-384",
+        "crypto:hkdf-sha-384"
+      ]
+    },
+    {
+      "ref": "file:src/chat/identity.js",
+      "dependsOn": [
+        "crypto:ecdsa",
+        "crypto:ecdsa-p-256"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "032-argon2-migration"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/passwords.ts",
+      "name": "src/passwords.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:argon2",
+      "name": "Argon2",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/passwords.ts",
+            "line": 10,
+            "offset": 10,
+            "symbol": "argon2.verify",
+            "additionalContext": "argon2.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "argon2.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:argon2id",
+      "name": "Argon2id",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/passwords.ts",
+            "line": 4,
+            "offset": 45,
+            "symbol": "argon2.hash",
+            "additionalContext": "argon2.hash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "argon2.hash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:bcrypt",
+      "name": "bcrypt",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "bcrypt"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/passwords.ts",
+            "line": 8,
+            "offset": 12,
+            "symbol": "compareSync",
+            "additionalContext": "bcrypt.compare"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "bcrypt.compare"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/passwords.ts"
+      ]
+    },
+    {
+      "ref": "file:src/passwords.ts",
+      "dependsOn": [
+        "crypto:argon2",
+        "crypto:argon2id",
+        "crypto:bcrypt"
+      ]
+    }
+  ]
+}

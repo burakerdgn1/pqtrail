@@ -1,0 +1,37 @@
+{
+  "id": "014-public-only",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "key",
+  "description": "Token verification keys: public keys only. A private key must not be reported.",
+  "keys": {
+    "a": "rsa-4096",
+    "b": "p-256"
+  },
+  "files": [
+    {
+      "path": "jwt/issuer-a.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "spki"
+        }
+      ]
+    },
+    {
+      "path": "jwt/issuer-b.pem",
+      "parts": [
+        {
+          "key": "b",
+          "format": "spki"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "jwt/issuer-a.pem#1|material|public-key||resolved",
+    "jwt/issuer-a.pem#1|algorithm|RSA-4096|pke|resolved",
+    "jwt/issuer-b.pem#1|material|public-key||resolved",
+    "jwt/issuer-b.pem#1|algorithm|ECDSA-P-256|signature|resolved"
+  ]
+}

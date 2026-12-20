@@ -1,0 +1,54 @@
+{
+  "id": "044-fp-truncated",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "damaged",
+  "description": "Interrupted copies: a key without END line and half a certificate. Nothing can be read, and that must be said.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "cut.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    }
+  },
+  "files": [
+    {
+      "path": "tmp/key.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs8",
+          "cut": "end"
+        }
+      ]
+    },
+    {
+      "path": "tmp/cert.pem",
+      "parts": [
+        {
+          "cert": "a",
+          "cut": "half"
+        }
+      ]
+    },
+    {
+      "path": "tmp/body.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs8",
+          "cut": "body"
+        }
+      ]
+    }
+  ],
+  "expect": [],
+  "mustSkip": [
+    "tmp/key.pem",
+    "tmp/cert.pem",
+    "tmp/body.pem"
+  ]
+}

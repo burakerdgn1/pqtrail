@@ -1,0 +1,67 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "019-webcrypto-key-wrap"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/wrap.ts",
+      "name": "src/wrap.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:aes-kw",
+      "name": "AES-KW",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-wrap",
+          "algorithmFamily": "AES",
+          "mode": "other"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/wrap.ts",
+            "line": 2,
+            "offset": 10,
+            "symbol": "crypto.subtle.wrapKey",
+            "additionalContext": "webcrypto.subtle.wrapKey"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.wrapKey"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/wrap.ts"
+      ]
+    },
+    {
+      "ref": "file:src/wrap.ts",
+      "dependsOn": [
+        "crypto:aes-kw"
+      ]
+    }
+  ]
+}

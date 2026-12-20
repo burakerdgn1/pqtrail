@@ -1,0 +1,200 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "metadata": {
+    "timestamp": "2026-12-15T00:00:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "demo"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/b.ts",
+      "name": "src/b.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:tmp1",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/b.ts",
+            "line": 9,
+            "offset": 2
+          },
+          {
+            "location": "src/a.ts",
+            "line": 3,
+            "offset": 14,
+            "symbol": "createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:tmp2",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/b.ts",
+            "line": 4,
+            "offset": 7,
+            "symbol": "createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/a.ts",
+      "name": "src/a.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:key1",
+      "name": "hmac-secret",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "secret-key",
+          "value": "c2VjcmV0LWtleS1tYXRlcmlhbA==",
+          "size": 256
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/a.ts",
+            "line": 12,
+            "offset": 1
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:tmp9",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/a.ts",
+            "line": 1,
+            "offset": 5
+          },
+          {
+            "location": "src/a.ts",
+            "line": 3,
+            "offset": 14,
+            "symbol": "createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "description": "schema-known member not modelled by pqtrail"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "file:src/b.ts",
+      "dependsOn": [
+        "crypto:tmp2",
+        "crypto:tmp1"
+      ]
+    },
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/b.ts",
+        "file:src/a.ts"
+      ]
+    },
+    {
+      "ref": "file:src/a.ts",
+      "dependsOn": [
+        "crypto:tmp9",
+        "crypto:key1"
+      ]
+    },
+    {
+      "ref": "crypto:tmp1"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "032-unknown-key-oid",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "unknown-oid",
+  "description": "Keys with an unregistered algorithm identifier.",
+  "keys": {
+    "a": "unknown"
+  },
+  "files": [
+    {
+      "path": "odd/key.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs8"
+        }
+      ]
+    },
+    {
+      "path": "odd/pub.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "spki"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "odd/key.pem#1|material|private-key||unresolved",
+    "odd/key.pem#1|algorithm|UNRESOLVED|unknown|unresolved",
+    "odd/pub.pem#1|material|public-key||unresolved",
+    "odd/pub.pem#1|algorithm|UNRESOLVED|unknown|unresolved"
+  ]
+}

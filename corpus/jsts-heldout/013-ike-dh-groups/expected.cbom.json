@@ -1,0 +1,145 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "013-ike-dh-groups"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/ike/groups.ts",
+      "name": "src/ike/groups.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:dh-2048",
+      "name": "DH-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "FFDH",
+          "parameterSetIdentifier": "2048",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/ike/groups.ts",
+            "line": 14,
+            "offset": 45,
+            "symbol": "getDiffieHellman",
+            "additionalContext": "node:crypto.getDiffieHellman"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.getDiffieHellman"
+        },
+        {
+          "name": "pqtrail:keySize",
+          "value": "2048"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:dh-4096",
+      "name": "DH-4096",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "FFDH",
+          "parameterSetIdentifier": "4096",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/ike/groups.ts",
+            "line": 17,
+            "offset": 45,
+            "symbol": "getDiffieHellman",
+            "additionalContext": "node:crypto.getDiffieHellman"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.getDiffieHellman"
+        },
+        {
+          "name": "pqtrail:keySize",
+          "value": "4096"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-key-agree",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/ike/groups.ts",
+            "line": 21,
+            "offset": 15,
+            "symbol": "createDiffieHellman",
+            "additionalContext": "node:crypto.createDiffieHellman"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createDiffieHellman"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/ike/groups.ts"
+      ]
+    },
+    {
+      "ref": "file:src/ike/groups.ts",
+      "dependsOn": [
+        "crypto:dh-2048",
+        "crypto:dh-4096",
+        "crypto:unresolved-key-agree"
+      ]
+    }
+  ]
+}

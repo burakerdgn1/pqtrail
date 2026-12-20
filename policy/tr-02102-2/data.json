@@ -1,0 +1,25 @@
+{
+  "pqtrail": {
+    "policy": {
+      "name": "tr-02102-2",
+      "version": "2026-01",
+      "query": "data.pqtrail.tr02102_2.findings",
+      "sources": [
+        {
+          "document": "BSI TR-02102-2",
+          "version": "2026-01",
+          "published": "2026-01-27",
+          "file": "docs/sources/BSI-TR-02102-2-en.pdf",
+          "sha256": "a7f55c3403d45719287415d2698bf51e629aafe841e2e9867e8afe8749d238e5"
+        },
+        {
+          "document": "pqtrail policy tr-02102-2",
+          "version": "2026-01",
+          "published": "",
+          "file": "policy/tr-02102-2/README.md",
+          "sha256": ""
+        }
+      ]
+    }
+  }
+}

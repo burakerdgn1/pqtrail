@@ -1,0 +1,38 @@
+{
+  "id": "008-apk-libraries",
+  "source": "image",
+  "split": "dev",
+  "category": "libraries",
+  "description": "Alpine package database.",
+  "image": {
+    "name": "app.tar",
+    "format": "oci-tar",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "etc/alpine-release",
+            "parts": [
+              {
+                "text": "3.21.0\n"
+              }
+            ]
+          },
+          {
+            "path": "lib/apk/db/installed",
+            "parts": [
+              {
+                "text": "C:Q1corpuscorpuscorpuscorpusc=\nP:musl\nV:1.2.5-r8\nA:x86_64\nS:1000\nI:2000\nT:corpus entry\nL:Apache-2.0\no:musl\n\nC:Q1corpuscorpuscorpuscorpusc=\nP:libcrypto3\nV:3.3.2-r4\nA:x86_64\nS:1000\nI:2000\nT:corpus entry\nL:Apache-2.0\no:openssl\n\nC:Q1corpuscorpuscorpuscorpusc=\nP:libssl3\nV:3.3.2-r4\nA:x86_64\nS:1000\nI:2000\nT:corpus entry\nL:Apache-2.0\no:openssl\n\nC:Q1corpuscorpuscorpuscorpusc=\nP:zlib\nV:1.3.1-r2\nA:x86_64\nS:1000\nI:2000\nT:corpus entry\nL:Apache-2.0\no:zlib\n\n"
+              }
+            ]
+          }
+        ],
+        "gzip": true
+      }
+    ]
+  },
+  "expect": [
+    "|library|libcrypto3|3.3.2-r4|",
+    "|library|libssl3|3.3.2-r4|"
+  ]
+}

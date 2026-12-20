@@ -1,0 +1,52 @@
+{
+  "id": "009-der-keys",
+  "source": "keyfile",
+  "split": "heldout",
+  "category": "der",
+  "description": "Binary PKCS#8, SEC1 and SubjectPublicKeyInfo.",
+  "keys": {
+    "a": "rsa-2048",
+    "b": "p-256",
+    "p": "ed25519"
+  },
+  "files": [
+    {
+      "path": "k/a.p8",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs8",
+          "der": true
+        }
+      ]
+    },
+    {
+      "path": "k/b-sec1.der",
+      "parts": [
+        {
+          "key": "b",
+          "format": "sec1",
+          "der": true
+        }
+      ]
+    },
+    {
+      "path": "k/pub.der",
+      "parts": [
+        {
+          "key": "p",
+          "format": "spki",
+          "der": true
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "k/a.p8|material|private-key||resolved",
+    "k/a.p8|algorithm|RSA-2048|pke|resolved",
+    "k/b-sec1.der|material|private-key||resolved",
+    "k/b-sec1.der|algorithm|ECDSA-P-256|signature|resolved",
+    "k/pub.der|material|public-key||resolved",
+    "k/pub.der|algorithm|Ed25519|signature|resolved"
+  ]
+}

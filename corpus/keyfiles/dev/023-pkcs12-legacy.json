@@ -1,0 +1,43 @@
+{
+  "id": "023-pkcs12-legacy",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "container",
+  "description": "PKCS#12 with 3DES and HMAC-SHA-1.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "pfx.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    }
+  },
+  "files": [
+    {
+      "path": "iis/export.pfx",
+      "parts": [
+        {
+          "store": {
+            "type": "pkcs12-3des",
+            "key": "a",
+            "certs": [
+              "a"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "iis/export.pfx|material|*||unresolved",
+    "iis/export.pfx|algorithm|DES-EDE3-CBC|block-cipher|resolved",
+    "iis/export.pfx|algorithm|HMAC-SHA-1|mac|resolved"
+  ],
+  "unscored": [
+    "iis/export.pfx|algorithm|UNRESOLVED|*|unresolved",
+    "iis/export.pfx|material|*|*|resolved",
+    "iis/export.pfx|algorithm|*|kdf|*"
+  ]
+}

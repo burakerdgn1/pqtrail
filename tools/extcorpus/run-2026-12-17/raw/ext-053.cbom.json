@@ -1,0 +1,226 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-053"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/wallet/keystore.test.ts",
+      "name": "src/wallet/keystore.test.ts"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/wallet/keystore.ts",
+      "name": "src/wallet/keystore.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:3ce397067bfda822",
+      "name": "BLAKE2b-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "BLAKE2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/wallet/keystore.test.ts",
+            "line": 7,
+            "offset": 20,
+            "symbol": "blake2b",
+            "additionalContext": "@noble/hashes.blake2b pqtrail:context=test"
+          },
+          {
+            "location": "src/wallet/keystore.ts",
+            "line": 16,
+            "offset": 10,
+            "symbol": "blake2b",
+            "additionalContext": "@noble/hashes.blake2b"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/hashes.blake2b"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:473f39633de64458",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/wallet/keystore.ts",
+            "line": 9,
+            "offset": 16,
+            "symbol": "randomBytes",
+            "additionalContext": "node:crypto.randomBytes"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.randomBytes"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:49000f117ed6a84a",
+      "name": "ECDH-secp256k1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "secg/secp256k1",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/wallet/keystore.ts",
+            "line": 15,
+            "offset": 18,
+            "symbol": "secp256k1.getSharedSecret",
+            "additionalContext": "@noble/curves.secp256k1.getSharedSecret"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/curves.secp256k1.getSharedSecret"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:9bc14c7901cf6d51",
+      "name": "scrypt",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/wallet/keystore.ts",
+            "line": 10,
+            "offset": 21,
+            "symbol": "scryptAsync",
+            "additionalContext": "@noble/hashes.scryptAsync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/hashes.scryptAsync"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/wallet/keystore.test.ts",
+        "file:src/wallet/keystore.ts"
+      ]
+    },
+    {
+      "ref": "file:src/wallet/keystore.test.ts",
+      "dependsOn": [
+        "crypto:3ce397067bfda822"
+      ]
+    },
+    {
+      "ref": "file:src/wallet/keystore.ts",
+      "dependsOn": [
+        "crypto:3ce397067bfda822",
+        "crypto:473f39633de64458",
+        "crypto:49000f117ed6a84a",
+        "crypto:9bc14c7901cf6d51"
+      ]
+    }
+  ]
+}

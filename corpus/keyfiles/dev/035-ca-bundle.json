@@ -1,0 +1,101 @@
+{
+  "id": "035-ca-bundle",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "layout",
+  "description": "Root store with comments: five roots, old and new.",
+  "keys": {
+    "a": "rsa-1024",
+    "b": "rsa-2048",
+    "c": "rsa-4096",
+    "d": "p-384",
+    "e": "ed25519"
+  },
+  "certs": {
+    "a": {
+      "subject": "Root A 1998",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-MD5",
+      "ca": true,
+      "notBefore": "1998-01-01",
+      "notAfter": "2018-01-01"
+    },
+    "b": {
+      "subject": "Root B",
+      "key": "b",
+      "sig": "RSASSA-PKCS1-SHA-1",
+      "ca": true
+    },
+    "c": {
+      "subject": "Root C",
+      "key": "c",
+      "sig": "RSASSA-PKCS1-SHA-384",
+      "ca": true
+    },
+    "d": {
+      "subject": "Root D",
+      "key": "d",
+      "sig": "ECDSA-SHA-384",
+      "ca": true
+    },
+    "e": {
+      "subject": "Root E",
+      "key": "e",
+      "sig": "Ed25519",
+      "ca": true
+    }
+  },
+  "files": [
+    {
+      "path": "etc/ssl/ca-bundle.crt",
+      "parts": [
+        {
+          "text": "##\n## Bundle of CA Root Certificates\n##\n\nRoot A 1998\n===========\n"
+        },
+        {
+          "cert": "a"
+        },
+        {
+          "text": "\nRoot B\n======\n"
+        },
+        {
+          "cert": "b"
+        },
+        {
+          "text": "\nRoot C\n======\n"
+        },
+        {
+          "cert": "c"
+        },
+        {
+          "text": "\nRoot D\n======\n"
+        },
+        {
+          "cert": "d"
+        },
+        {
+          "text": "\nRoot E\n======\n"
+        },
+        {
+          "cert": "e"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "etc/ssl/ca-bundle.crt#2|certificate|X.509 RSASSA-PKCS1-MD5||resolved",
+    "etc/ssl/ca-bundle.crt#2|algorithm|RSASSA-PKCS1-MD5|signature|resolved",
+    "etc/ssl/ca-bundle.crt#2|algorithm|RSA-1024|pke|resolved",
+    "etc/ssl/ca-bundle.crt#4|certificate|X.509 RSASSA-PKCS1-SHA-1||resolved",
+    "etc/ssl/ca-bundle.crt#4|algorithm|RSASSA-PKCS1-SHA-1|signature|resolved",
+    "etc/ssl/ca-bundle.crt#4|algorithm|RSA-2048|pke|resolved",
+    "etc/ssl/ca-bundle.crt#6|certificate|X.509 RSASSA-PKCS1-SHA-384||resolved",
+    "etc/ssl/ca-bundle.crt#6|algorithm|RSASSA-PKCS1-SHA-384|signature|resolved",
+    "etc/ssl/ca-bundle.crt#6|algorithm|RSA-4096|pke|resolved",
+    "etc/ssl/ca-bundle.crt#8|certificate|X.509 ECDSA-SHA-384||resolved",
+    "etc/ssl/ca-bundle.crt#8|algorithm|ECDSA-SHA-384|signature|resolved",
+    "etc/ssl/ca-bundle.crt#8|algorithm|ECDSA-P-384|signature|resolved",
+    "etc/ssl/ca-bundle.crt#10|certificate|X.509 Ed25519||resolved",
+    "etc/ssl/ca-bundle.crt#10|algorithm|Ed25519|signature|resolved"
+  ]
+}

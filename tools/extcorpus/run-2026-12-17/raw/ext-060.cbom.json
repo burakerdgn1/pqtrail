@@ -1,0 +1,303 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-060"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "4"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/apps/edge-proxy/src/verify.spec.ts",
+      "name": "src/apps/edge-proxy/src/verify.spec.ts"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/packages/kdf/src/derive.mjs",
+      "name": "src/packages/kdf/src/derive.mjs"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/packages/tokens/src/jwt.ts",
+      "name": "src/packages/tokens/src/jwt.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:d3f5534440acf0a7",
+      "name": "AES-192-CBC",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "192",
+          "mode": "cbc"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/packages/kdf/src/derive.mjs",
+            "line": 7,
+            "offset": 20,
+            "symbol": "createDecipheriv",
+            "additionalContext": "node:crypto.createDecipheriv"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createDecipheriv"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:d1ba68888bfc3064",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "ellipticCurve": "other/Ed25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/packages/tokens/src/jwt.ts",
+            "line": 10,
+            "offset": 10,
+            "symbol": "jwtVerify",
+            "additionalContext": "jose.jwtVerify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jose.jwtVerify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:664ca761bc8bc78a",
+      "name": "PBKDF2-HMAC-SHA-512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "PBKDF2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/packages/kdf/src/derive.mjs",
+            "line": 5,
+            "offset": 20,
+            "symbol": "pbkdf2Sync",
+            "additionalContext": "node:crypto.pbkdf2Sync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.pbkdf2Sync"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:9515f11dc42cd86a",
+      "name": "RSASSA-PKCS1-SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "RSASSA-PKCS1",
+          "padding": "pkcs1v15",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/packages/tokens/src/jwt.ts",
+            "line": 6,
+            "offset": 10,
+            "symbol": "jwt.verify",
+            "additionalContext": "jsonwebtoken.verify"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "jsonwebtoken.verify"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:1c1302e04e3391b4",
+      "name": "SHA-384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "384"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/apps/edge-proxy/src/verify.spec.ts",
+            "line": 7,
+            "offset": 26,
+            "symbol": "globalThis.crypto.subtle.digest",
+            "additionalContext": "webcrypto.subtle.digest pqtrail:context=test"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "webcrypto.subtle.digest"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:9bc14c7901cf6d51",
+      "name": "scrypt",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/packages/kdf/src/derive.mjs",
+            "line": 6,
+            "offset": 18,
+            "symbol": "scryptSync",
+            "additionalContext": "node:crypto.scryptSync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.scryptSync"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/apps/edge-proxy/src/verify.spec.ts",
+        "file:src/packages/kdf/src/derive.mjs",
+        "file:src/packages/tokens/src/jwt.ts"
+      ]
+    },
+    {
+      "ref": "file:src/apps/edge-proxy/src/verify.spec.ts",
+      "dependsOn": [
+        "crypto:1c1302e04e3391b4"
+      ]
+    },
+    {
+      "ref": "file:src/packages/kdf/src/derive.mjs",
+      "dependsOn": [
+        "crypto:664ca761bc8bc78a",
+        "crypto:9bc14c7901cf6d51",
+        "crypto:d3f5534440acf0a7"
+      ]
+    },
+    {
+      "ref": "file:src/packages/tokens/src/jwt.ts",
+      "dependsOn": [
+        "crypto:9515f11dc42cd86a",
+        "crypto:d1ba68888bfc3064"
+      ]
+    }
+  ]
+}

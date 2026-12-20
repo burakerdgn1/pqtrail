@@ -1,0 +1,25 @@
+{
+  "id": "019-openssh-ed25519",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "openssh",
+  "description": "Unencrypted OpenSSH key as ssh-keygen writes it.",
+  "keys": {
+    "a": "ed25519"
+  },
+  "files": [
+    {
+      "path": "home/deploy/.ssh/id_ed25519",
+      "parts": [
+        {
+          "key": "a",
+          "format": "openssh"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "home/deploy/.ssh/id_ed25519#1|material|private-key||resolved",
+    "home/deploy/.ssh/id_ed25519#1|algorithm|Ed25519|signature|resolved"
+  ]
+}

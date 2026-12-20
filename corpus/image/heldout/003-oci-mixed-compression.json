@@ -1,0 +1,46 @@
+{
+  "id": "003-oci-mixed-compression",
+  "source": "image",
+  "split": "heldout",
+  "category": "layout",
+  "description": "OCI archive whose layers are partly compressed, with an OpenSSH key.",
+  "keys": {
+    "a": "ed25519"
+  },
+  "image": {
+    "name": "app.tar",
+    "format": "oci-tar",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "etc/os-release",
+            "parts": [
+              {
+                "text": "ID=debian\nVERSION_ID=\"12\"\n"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "path": "root/.ssh/id_ed25519",
+            "parts": [
+              {
+                "key": "a",
+                "format": "openssh"
+              }
+            ]
+          }
+        ],
+        "gzip": true
+      }
+    ]
+  },
+  "expect": [
+    "root/.ssh/id_ed25519#1|material|private-key||resolved",
+    "root/.ssh/id_ed25519#1|algorithm|Ed25519|signature|resolved"
+  ]
+}

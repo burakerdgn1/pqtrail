@@ -1,0 +1,40 @@
+{
+  "id": "009-dpkg-upgraded",
+  "source": "image",
+  "split": "heldout",
+  "category": "libraries",
+  "description": "The package database is replaced by an upper layer: only the upgraded version is in the image.",
+  "image": {
+    "name": "app.tar",
+    "format": "docker",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "var/lib/dpkg/status",
+            "parts": [
+              {
+                "text": "Package: libssl3\nStatus: install ok installed\nPriority: optional\nSection: libs\nMaintainer: Corpus <corpus@example.invalid>\nArchitecture: amd64\nVersion: 3.0.11-1~deb12u2\nDescription: corpus entry\n\nPackage: bash\nStatus: install ok installed\nPriority: optional\nSection: libs\nMaintainer: Corpus <corpus@example.invalid>\nArchitecture: amd64\nVersion: 5.2.15-2+b2\nDescription: corpus entry\n\n"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "path": "var/lib/dpkg/status",
+            "parts": [
+              {
+                "text": "Package: libssl3\nStatus: install ok installed\nPriority: optional\nSection: libs\nMaintainer: Corpus <corpus@example.invalid>\nArchitecture: amd64\nVersion: 3.0.15-1~deb12u1\nDescription: corpus entry\n\nPackage: bash\nStatus: install ok installed\nPriority: optional\nSection: libs\nMaintainer: Corpus <corpus@example.invalid>\nArchitecture: amd64\nVersion: 5.2.15-2+b2\nDescription: corpus entry\n\n"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "expect": [
+    "|library|libssl3|3.0.15-1~deb12u1|"
+  ]
+}

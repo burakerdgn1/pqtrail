@@ -1,0 +1,258 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "pqtrail-scanner-jsts",
+          "version": "0.1.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "ext-044"
+    },
+    "properties": [
+      {
+        "name": "pqtrail:filesScanned",
+        "value": "2"
+      },
+      {
+        "name": "pqtrail:skipped.byteCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.excludedDirs",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.fileCap",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.symlink",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.tooLarge",
+        "value": "0"
+      },
+      {
+        "name": "pqtrail:skipped.unreadable",
+        "value": "0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/sync/envelope.test.ts",
+      "name": "src/sync/envelope.test.ts"
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:src/sync/envelope.ts",
+      "name": "src/sync/envelope.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:f48e67fc667a10af",
+      "name": "AES-CTR",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "algorithmFamily": "AES",
+          "mode": "ctr"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/sync/envelope.ts",
+            "line": 8,
+            "offset": 18,
+            "symbol": "CryptoJS.AES.encrypt",
+            "additionalContext": "crypto-js.AES.encrypt"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.AES.encrypt"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:473f39633de64458",
+      "name": "CSPRNG",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/sync/envelope.ts",
+            "line": 6,
+            "offset": 15,
+            "symbol": "CryptoJS.lib.WordArray.random",
+            "additionalContext": "crypto-js.lib.WordArray.random"
+          },
+          {
+            "location": "src/sync/envelope.ts",
+            "line": 7,
+            "offset": 14,
+            "symbol": "CryptoJS.lib.WordArray.random",
+            "additionalContext": "crypto-js.lib.WordArray.random"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.lib.WordArray.random"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:34959ae85f3595fe",
+      "name": "HMAC-SHA-512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/sync/envelope.test.ts",
+            "line": 7,
+            "offset": 17,
+            "symbol": "CryptoJS.HmacSHA512",
+            "additionalContext": "crypto-js.HmacSHA512 pqtrail:context=test"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.HmacSHA512"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:4aa5e170819a6cfb",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "MD5"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/sync/envelope.test.ts",
+            "line": 8,
+            "offset": 17,
+            "symbol": "CryptoJS.MD5",
+            "additionalContext": "crypto-js.MD5 pqtrail:context=test"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "crypto-js.MD5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:e1041bb5e7029217",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/sync/envelope.ts",
+            "line": 18,
+            "offset": 10,
+            "symbol": "createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/sync/envelope.test.ts",
+        "file:src/sync/envelope.ts"
+      ]
+    },
+    {
+      "ref": "file:src/sync/envelope.test.ts",
+      "dependsOn": [
+        "crypto:34959ae85f3595fe",
+        "crypto:4aa5e170819a6cfb"
+      ]
+    },
+    {
+      "ref": "file:src/sync/envelope.ts",
+      "dependsOn": [
+        "crypto:473f39633de64458",
+        "crypto:e1041bb5e7029217",
+        "crypto:f48e67fc667a10af"
+      ]
+    }
+  ]
+}

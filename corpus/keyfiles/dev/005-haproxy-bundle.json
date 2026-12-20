@@ -1,0 +1,61 @@
+{
+  "id": "005-haproxy-bundle",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "layout",
+  "description": "One bundle with bag attributes before each block: certificate, issuer and key.",
+  "keys": {
+    "leaf": "rsa-2048",
+    "ca": "rsa-3072"
+  },
+  "certs": {
+    "leaf": {
+      "subject": "lb.corpus.test",
+      "key": "leaf",
+      "sig": "RSASSA-PKCS1-SHA-256",
+      "issuer": "ca"
+    },
+    "ca": {
+      "subject": "Bundle CA",
+      "key": "ca",
+      "sig": "RSASSA-PKCS1-SHA-384",
+      "ca": true
+    }
+  },
+  "files": [
+    {
+      "path": "haproxy/site.pem",
+      "parts": [
+        {
+          "text": "Bag Attributes\n    localKeyID: 01 02 03 04\nsubject=CN=lb.corpus.test\nissuer=CN=Bundle CA\n"
+        },
+        {
+          "cert": "leaf"
+        },
+        {
+          "text": "\nsubject=CN=Bundle CA\n"
+        },
+        {
+          "cert": "ca"
+        },
+        {
+          "text": "Bag Attributes\n    localKeyID: 01 02 03 04\nKey Attributes: <No Attributes>\n"
+        },
+        {
+          "key": "leaf",
+          "format": "pkcs8"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "haproxy/site.pem#2|certificate|X.509 RSASSA-PKCS1-SHA-256||resolved",
+    "haproxy/site.pem#2|algorithm|RSASSA-PKCS1-SHA-256|signature|resolved",
+    "haproxy/site.pem#2|algorithm|RSA-2048|pke|resolved",
+    "haproxy/site.pem#4|certificate|X.509 RSASSA-PKCS1-SHA-384||resolved",
+    "haproxy/site.pem#4|algorithm|RSASSA-PKCS1-SHA-384|signature|resolved",
+    "haproxy/site.pem#4|algorithm|RSA-3072|pke|resolved",
+    "haproxy/site.pem#6|material|private-key||resolved",
+    "haproxy/site.pem#6|algorithm|RSA-2048|pke|resolved"
+  ]
+}

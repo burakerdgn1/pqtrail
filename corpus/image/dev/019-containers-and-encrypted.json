@@ -1,0 +1,66 @@
+{
+  "id": "019-containers-and-encrypted",
+  "source": "image",
+  "split": "dev",
+  "category": "encrypted",
+  "description": "Key store and encrypted key inside a layer.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "certs": {
+    "a": {
+      "subject": "tls.corpus.test",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256"
+    }
+  },
+  "image": {
+    "name": "app.tar",
+    "format": "oci-tar",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "opt/app/keystore.p12",
+            "parts": [
+              {
+                "store": {
+                  "type": "pkcs12",
+                  "key": "a",
+                  "certs": [
+                    "a"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "path": "opt/app/key.enc",
+            "parts": [
+              {
+                "key": "a",
+                "format": "pkcs8",
+                "enc": "pbes2-aes-256-cbc"
+              }
+            ]
+          }
+        ],
+        "gzip": true
+      }
+    ]
+  },
+  "expect": [
+    "opt/app/keystore.p12|material|*||unresolved",
+    "opt/app/keystore.p12|algorithm|AES-256-CBC|block-cipher|resolved",
+    "opt/app/keystore.p12|algorithm|PBKDF2-HMAC-SHA-256|kdf|resolved",
+    "opt/app/keystore.p12|algorithm|HMAC-SHA-256|mac|resolved",
+    "opt/app/key.enc#1|material|private-key||unresolved",
+    "opt/app/key.enc#1|algorithm|AES-256-CBC|block-cipher|resolved",
+    "opt/app/key.enc#1|algorithm|PBKDF2-HMAC-SHA-256|kdf|resolved"
+  ],
+  "unscored": [
+    "opt/app/keystore.p12|algorithm|UNRESOLVED|*|unresolved",
+    "opt/app/keystore.p12|material|*|*|resolved",
+    "opt/app/key.enc|algorithm|UNRESOLVED|*|unresolved"
+  ]
+}

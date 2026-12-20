@@ -1,0 +1,88 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "035-mongoose-user-model"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:models/User.js",
+      "name": "models/User.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:bcrypt",
+      "name": "bcrypt",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "bcrypt"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "models/User.js",
+            "line": 16,
+            "offset": 27,
+            "symbol": "bcrypt.hash",
+            "additionalContext": "bcrypt.hash"
+          },
+          {
+            "location": "models/User.js",
+            "line": 24,
+            "offset": 3,
+            "symbol": "bcrypt.compare",
+            "additionalContext": "bcrypt.compare"
+          },
+          {
+            "location": "models/User.js",
+            "line": 29,
+            "offset": 18,
+            "symbol": "bcrypt.compareSync",
+            "additionalContext": "bcrypt.compareSync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "bcrypt.compare"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "bcrypt.compareSync"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "bcrypt.hash"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:models/User.js"
+      ]
+    },
+    {
+      "ref": "file:models/User.js",
+      "dependsOn": [
+        "crypto:bcrypt"
+      ]
+    }
+  ]
+}

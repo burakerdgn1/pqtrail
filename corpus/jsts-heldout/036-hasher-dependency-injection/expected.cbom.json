@@ -1,0 +1,77 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "036-hasher-dependency-injection"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/security/BcryptHasher.ts",
+      "name": "src/security/BcryptHasher.ts"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:bcrypt",
+      "name": "bcrypt",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "algorithmFamily": "bcrypt"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/security/BcryptHasher.ts",
+            "line": 8,
+            "offset": 12,
+            "symbol": "bcryptHash",
+            "additionalContext": "bcrypt.hash"
+          },
+          {
+            "location": "src/security/BcryptHasher.ts",
+            "line": 12,
+            "offset": 12,
+            "symbol": "bcryptCompare",
+            "additionalContext": "bcrypt.compare"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "bcrypt.compare"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "bcrypt.hash"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/security/BcryptHasher.ts"
+      ]
+    },
+    {
+      "ref": "file:src/security/BcryptHasher.ts",
+      "dependsOn": [
+        "crypto:bcrypt"
+      ]
+    }
+  ]
+}

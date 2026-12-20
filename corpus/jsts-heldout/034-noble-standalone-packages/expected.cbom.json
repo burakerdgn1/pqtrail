@@ -1,0 +1,115 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "034-noble-standalone-packages"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:src/relay/events.mjs",
+      "name": "src/relay/events.mjs"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ecdsa-secp256k1",
+      "name": "ECDSA-secp256k1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA",
+          "ellipticCurve": "secg/secp256k1",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/relay/events.mjs",
+            "line": 9,
+            "offset": 17,
+            "symbol": "secp.signAsync",
+            "additionalContext": "@noble/secp256k1.signAsync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/secp256k1.signAsync"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:ed25519",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "EdDSA",
+          "ellipticCurve": "other/Ed25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/relay/events.mjs",
+            "line": 7,
+            "offset": 12,
+            "symbol": "ed.signAsync",
+            "additionalContext": "@noble/ed25519.signAsync"
+          },
+          {
+            "location": "src/relay/events.mjs",
+            "line": 12,
+            "offset": 63,
+            "symbol": "ed.verifyAsync",
+            "additionalContext": "@noble/ed25519.verifyAsync"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/ed25519.signAsync"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "@noble/ed25519.verifyAsync"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:src/relay/events.mjs"
+      ]
+    },
+    {
+      "ref": "file:src/relay/events.mjs",
+      "dependsOn": [
+        "crypto:ecdsa-secp256k1",
+        "crypto:ed25519"
+      ]
+    }
+  ]
+}

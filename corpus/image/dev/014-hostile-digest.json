@@ -1,0 +1,39 @@
+{
+  "id": "014-hostile-digest",
+  "source": "image",
+  "split": "dev",
+  "category": "hostile",
+  "description": "The layer does not match its digest, so its content must not be reported.",
+  "keys": {
+    "a": "p-256"
+  },
+  "certs": {
+    "a": {
+      "subject": "tls.corpus.test",
+      "key": "a",
+      "sig": "ECDSA-SHA-256"
+    }
+  },
+  "image": {
+    "name": "app.tar",
+    "format": "oci-tar",
+    "layers": [
+      {
+        "entries": [
+          {
+            "path": "app/cert.pem",
+            "parts": [
+              {
+                "cert": "a"
+              }
+            ]
+          }
+        ],
+        "gzip": true
+      }
+    ],
+    "tamper": "digest"
+  },
+  "expect": [],
+  "allowError": true
+}

@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+# Local snapshot and archive config. Publishing stays with Burak (R1).
+version: 2
+
+project_name: pqtrail
+
+builds:
+  - id: pqtrail
+    main: ./cmd/pqtrail
+    binary: pqtrail
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+
+archives:
+  - id: pqtrail
+    formats: [tar.gz]
+    name_template: "pqtrail_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE
+      - SECURITY.md
+      - policy/**/*
+      - scanners/jsts/dist/*.js
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+snapshot:
+  version_template: "{{ .Version }}-snapshot"
+
+release:
+  disable: true
+
+changelog:
+  disable: true

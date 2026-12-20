@@ -1,0 +1,49 @@
+{
+  "id": "025-jks-truststore",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "container",
+  "description": "Java trust store without private keys.",
+  "keys": {
+    "a": "rsa-2048",
+    "b": "p-256"
+  },
+  "certs": {
+    "a": {
+      "subject": "Trust A",
+      "key": "a",
+      "sig": "RSASSA-PKCS1-SHA-256",
+      "ca": true
+    },
+    "b": {
+      "subject": "Trust B",
+      "key": "b",
+      "sig": "ECDSA-SHA-256",
+      "ca": true
+    }
+  },
+  "files": [
+    {
+      "path": "lib/security/cacerts.jks",
+      "parts": [
+        {
+          "store": {
+            "type": "jks",
+            "certs": [
+              "a",
+              "b"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "lib/security/cacerts.jks|material|*||unresolved"
+  ],
+  "unscored": [
+    "lib/security/cacerts.jks|algorithm|*|*|*",
+    "lib/security/cacerts.jks|certificate|*|*|*",
+    "lib/security/cacerts.jks|material|*|*|resolved"
+  ]
+}

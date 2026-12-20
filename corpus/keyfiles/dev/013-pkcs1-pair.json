@@ -1,0 +1,36 @@
+{
+  "id": "013-pkcs1-pair",
+  "source": "keyfile",
+  "split": "dev",
+  "category": "key",
+  "description": "Traditional RSA private key and the PKCS#1 form of its public key.",
+  "keys": {
+    "a": "rsa-2048"
+  },
+  "files": [
+    {
+      "path": "app/id.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs1"
+        }
+      ]
+    },
+    {
+      "path": "app/id.pub.pem",
+      "parts": [
+        {
+          "key": "a",
+          "format": "pkcs1-public"
+        }
+      ]
+    }
+  ],
+  "expect": [
+    "app/id.pem#1|material|private-key||resolved",
+    "app/id.pem#1|algorithm|RSA-2048|pke|resolved",
+    "app/id.pub.pem#1|material|public-key||resolved",
+    "app/id.pub.pem#1|algorithm|RSA-2048|pke|resolved"
+  ]
+}

@@ -1,0 +1,37 @@
+check ed25519 passed key=ed25519:ddfcec30246069e993ba54e7a000a920 code=
+check ml-dsa-65 passed key=mldsa65:d1099560b9afcebf474b24f7a81bcd2a code=
+check merkle-inclusion passed key=pqtrail.local/log code=
+check checkpoint passed key=pqtrail.local/log code=
+check witness-time unchecked key= code=
+check trust-chain unchecked key= code=
+check decision-validity unchecked key= code=
+path cbom leafIndex=0 treeSize=3 leafHash=791d77e3f844512c30118e2a38815e4c046ca4ebbfdcdc9984707e5750c5359b computedRoot=6f33e94cd01a613bda64967221c956dc91a739da09249467c4c419092decb4fd checkpointRoot=6f33e94cd01a613bda64967221c956dc91a739da09249467c4c419092decb4fd
+path evaluation leafIndex=1 treeSize=3 leafHash=80582d3ae8d7f7ef35a21041de1ddf84863e5561ebe4391c128e03bb51c7e97e computedRoot=6f33e94cd01a613bda64967221c956dc91a739da09249467c4c419092decb4fd checkpointRoot=6f33e94cd01a613bda64967221c956dc91a739da09249467c4c419092decb4fd
+path report leafIndex=2 treeSize=3 leafHash=46d0ad36e46870374582b8b4cbadc936d76b8dda7f6c8d4f040b8439784c85d9 computedRoot=6f33e94cd01a613bda64967221c956dc91a739da09249467c4c419092decb4fd checkpointRoot=6f33e94cd01a613bda64967221c956dc91a739da09249467c4c419092decb4fd
+OK signatures: Ed25519 (ed25519:ddfcec30246069e993ba54e7a000a920) and ML-DSA-65 (mldsa65:d1099560b9afcebf474b24f7a81bcd2a) on all 3 envelopes
+OK log: inclusion proofs, Ed25519 and ML-DSA-65 checkpoint signatures (pqtrail.local/log) and consistency with the log in /tmp/pqtrail-demo-log
+   no trusted time: no witness was given; no independent witness has confirmed this log
+   cbom sha256:0167e6dbb01e7430393868fcd7fb20c9505511ffc2ded2f8c1f2fdf93d25e701
+   result sha256:e49092d8013e78a09922861ae2ba57a9c9efb4f9e3940c0eb08a50a7061a9118
+   report sha256:755cd732899c31d7bd9d366dbc9ea2cfa412c0eb3888f8aa8de1d6f37c8d47b2
+signed context:
+   target "migrate-app", commit none, scanner pqtrail 0.8.0-dev / pqtrail-scanner-jsts 0.1.0
+   engine opa 1.23.2, evaluation date 2026-12-19
+   context sha256:308030f2d16d4e585ede4c76a5e9d86f95063d431c05d089c7d020ea42d36251
+   context applied: threat year 2030, default criticality normal, 0 rules (0 set criticality none)
+   profile de-finance@2026-12 (sha256:ec3c8c618e6a93c263ac715334d6e532c038e51d924260c8625730d52443ab6a)
+   policy bafin-am-11-2026@2026-12-07 (sha256:7849995247478140cf99b3f880d49c4a516fd48a608540f4c229b2c8a09616e0), findings critical=0 high=3 medium=2 low=0 info=0
+   policy ietf-tls-baseline@2022-11 (sha256:b37a1dc0c4408565d110532828a7131330fcbaefc42d7d0c9408639f38a2b892), findings critical=0 high=0 medium=0 low=0 info=0
+   policy nis-cg-roadmap@2025-06 (sha256:1b7e5b76658a91fe160c3219bc2aa526a73b6b1830048362951ad908ea6f509b), findings critical=0 high=0 medium=5 low=0 info=0
+   policy tr-02102-1@2026-01 (sha256:b359804f7d726f438306f0d13b182043f6aa03b3b30747528d1771fe1c6257e4), findings critical=1 high=1 medium=5 low=2 info=1
+   policy tr-02102-2@2026-01 (sha256:4ee7eedac18625f27f2bb0b07b2b40ca6e4cb85a0c6d85c65eda5503d3c613df), findings critical=0 high=0 medium=0 low=2 info=0
+   scan coverage: filesScanned: 5
+   scan coverage: skipped.byteCap: 0
+   scan coverage: skipped.excludedDirs: 0
+   scan coverage: skipped.fileCap: 0
+   scan coverage: skipped.symlink: 0
+   scan coverage: skipped.tooLarge: 0
+   scan coverage: skipped.unreadable: 0
+   note: only the bundle is verified; files next to it (e.g. out/report.md) are not. Use --extract to obtain the verified artifacts.
+OK reevaluate: [bafin-am-11-2026@2026-12-07 ietf-tls-baseline@2022-11 nis-cg-roadmap@2025-06 tr-02102-1@2026-01 tr-02102-2@2026-01] (engine opa 1.23.2, date 2026-12-19, context sha256:308030f2d16d4e585ede4c76a5e9d86f95063d431c05d089c7d020ea42d36251) reproduces result sha256:e49092d8013e78a09922861ae2ba57a9c9efb4f9e3940c0eb08a50a7061a9118
+OK report: rendering the report again gives the signed text
