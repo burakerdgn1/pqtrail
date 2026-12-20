@@ -9,7 +9,7 @@ GOVULNCHECK := $(or $(shell command -v govulncheck),$(GOBIN_DIR)/govulncheck)
 JSTS := scanners/jsts
 CBOM_SCHEMA := internal/cbom/schema/bom-1.7.schema.json
 
-.PHONY: check go-test lint vuln ts-test opa-test cbom-schema corpus tools build build-scanner api-check web-app e2e export-public check-public snapshot-local release-snapshot sign-local verify-release own-cbom
+.PHONY: check go-test lint vuln ts-test opa-test cbom-schema corpus tools build build-scanner api-check web-app e2e export-public check-public snapshot-local release-snapshot sign-local verify-release own-cbom demo
 
 check: tools build api-check go-test lint vuln ts-test web-app opa-test cbom-schema corpus
 	@echo "make check: OK"
@@ -111,3 +111,6 @@ verify-release:
 
 own-cbom: build
 	bash scripts/own-cbom.sh
+
+demo: build
+	bash scripts/demo.sh

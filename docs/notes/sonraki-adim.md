@@ -6,8 +6,9 @@ Tarih: 20.12.2026. Bu not, public yayın sonrası önerilen sırayı tutar. F7 b
 
 1. Public vitrinin insan işleri: `SECURITY.md` iletişim adresi ve age açık anahtarı 20.12.2026'da yayımlandı. Özel anahtar repo dışındadır. GitHub depo açıklaması aynı gün yazıldı.
 2. F8 görünür kalanı: demo videosu ve kısa blog. Taslaklar: `docs/demo-video.md`, `docs/blog-draft.md`. Yükleme ve yayın yeri Burak'tadır. Ayrı dokümantasyon sitesi şart değil.
-3. Ürün boşluğu: JS/TS tarayıcı. Dondurulmuş dış ölçüm precision 0,933, recall 0,833 kalır. `corpus/jsts-heldout-3` tarayıcı değişmeden yazıldı. NaCl/`crypto_generichash` düzeltmesi yapıldı. Kalan dış uyumsuzluğun çoğu TLS ad/şekil sözleşmesidir. Eski sayılar değişmez.
-4. F7 arka planda kalır. CBOMkit PR https://github.com/cbomkit/cbomkit/pull/467 ve sonar-cryptography #521 yanıtları kayda geçer. Benchmark yazısı tartışma olmadan F7 kabulü sayılmaz.
+3. Ürün boşluğu: JS/TS tarayıcı. Dondurulmuş dış ölçüm precision 0,933, recall 0,833 kalır. Sözleşmeye göre kalan gerçek tarayıcı hatası bu turda görülmedi. Eski sayılar değişmez.
+4. Public deneme yolu: `make demo` geçici dizinde tarama, verify ve bozulmuş paket kontrolü yapar.
+5. F7 arka planda kalır. CBOMkit PR https://github.com/cbomkit/cbomkit/pull/467 ve sonar-cryptography #521 yanıtları kayda geçer. Benchmark yazısı tartışma olmadan F7 kabulü sayılmaz.
 
 ## Şimdi başlanmayacaklar
 

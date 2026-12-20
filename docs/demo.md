@@ -1,6 +1,6 @@
 # Demo scenario
 
-One narrative. Commands run from the repository root after `make build`.
+One narrative. Commands run from the repository root after `make build`. `make demo` runs sections 1 and 3 in a fresh temporary directory and checks that a tampered bundle fails verify.
 
 ## 1. Scan
 

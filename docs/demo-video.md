@@ -8,7 +8,7 @@ Early development; not for production. Frozen external JS/TS measurement: precis
 
 1. Title card: pqtrail, public source `github.com/burakerdgn1/pqtrail`, v0.8.0 signed release.
 2. `bin/pqtrail version`
-3. Scan `corpus/migrate-app` with profile `de-finance@2026-12`, as in `docs/demo.md`.
+3. Run `make demo`, or scan `corpus/migrate-app` with profile `de-finance@2026-12` as in `docs/demo.md`.
 4. Show `cbom.json` and the Markdown report. Point at one MD5 or RSA finding and its source citation.
 5. `pqtrail verify --reevaluate` succeeds.
 6. Flip one byte in the bundle. `verify` fails.

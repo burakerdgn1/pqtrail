@@ -33,6 +33,8 @@ bin/pqtrail verify ./out/bundle.json --log ./pqtrail-log --keys ./pqtrail-keys -
 bin/pqtrail export cbomkit --policy tr-02102-1@2026-01 --out ./cbomkit-policy
 ```
 
+`make demo` runs the same scan and verify path in a fresh temporary directory. A tampered bundle must fail verify. Demo keys stay outside the repository.
+
 Server, UI, and migration: `pqtrail server …`, `web/app`, `pqtrail migrate`, `pqtrail rescan`, `pqtrail hybrid`. The witness must be operated by someone other than the log operator.
 
 Policy packs live under `policy/`. Unverified points are in each pack's `UNVERIFIED.md`. Threat model: `docs/threat-model.md`. ADR list: `docs/adr/`.
