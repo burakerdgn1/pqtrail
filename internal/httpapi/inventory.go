@@ -1,11 +1,10 @@
 package httpapi
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
+	json "encoding/json/v2"
 	"errors"
 	"io"
 	"net/http"
@@ -286,16 +285,12 @@ func (s *Server) listRecords[T any](
 	writeJSON(w, http.StatusOK, page(items, nextp))
 }
 
+// decodeStrict is the only decoder for request bodies. encoding/json v1 matches
+// names without case and lets the last duplicate win, so two readers of one body
+// could see different values. v2 matches names exactly and refuses a repeated
+// name (also when one is spelled with escapes), invalid UTF-8, and trailing data.
 func decodeStrict(body []byte, dst any) error {
-	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(dst); err != nil {
-		return err
-	}
-	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
-		return errors.New("httpapi: trailing json")
-	}
-	return nil
+	return json.Unmarshal(body, dst, json.RejectUnknownMembers(true))
 }
 
 func validName(name string) bool {

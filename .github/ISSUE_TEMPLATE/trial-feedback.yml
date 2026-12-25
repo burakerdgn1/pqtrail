@@ -1,0 +1,91 @@
+name: Trial feedback
+description: Answers to the ten questions of docs/trial-feedback.md after trying pqtrail with TRIAL.md.
+title: 'Trial feedback'
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for trying pqtrail. Short answers are fine, and every field may be left empty.
+
+        Please do not enter personal data: no names, e-mail addresses or employer. Repository and file names are optional; a made-up snippet that shows the same problem is just as good. Do not paste keys or code that you may not share. This form is public.
+
+        **Security problems do not belong here.** Report them privately as described in `SECURITY.md`.
+  - type: input
+    id: version
+    attributes:
+      label: 'pqtrail version or commit'
+      description: 'The output of `bin/pqtrail version`.'
+  - type: input
+    id: os
+    attributes:
+      label: 'Operating system'
+  - type: textarea
+    id: q1
+    attributes:
+      label: '1. Installation'
+      description: 'How long did it take until `bin/pqtrail version` worked? What stopped you, if anything?'
+    validations:
+      required: false
+  - type: textarea
+    id: q2
+    attributes:
+      label: '2. First scan'
+      description: 'How long did the first scan of your own repository take, and roughly how large is the repository (files or lines)? Did you use `--include-generated`?'
+    validations:
+      required: false
+  - type: textarea
+    id: q3
+    attributes:
+      label: '3. Wrong findings'
+      description: 'Which findings were wrong? For each one: what pqtrail said, and what the code really does. A made-up snippet is enough.'
+    validations:
+      required: false
+  - type: textarea
+    id: q4
+    attributes:
+      label: '4. Missing findings'
+      description: 'Which cryptography do you know to be in your code that pqtrail did not list? Which library or API is it?'
+    validations:
+      required: false
+  - type: textarea
+    id: q5
+    attributes:
+      label: '5. Policy messages'
+      description: 'Take two or three findings from `report.md`. Did you understand what is wrong, by when it matters and what to do? Which message was unclear?'
+    validations:
+      required: false
+  - type: textarea
+    id: q6
+    attributes:
+      label: '6. Evidence'
+      description: 'Did you run `verify`, and did you understand what its output shows and what it does not show? Would signed evidence that others can check be of use to you? To whom would you give it?'
+    validations:
+      required: false
+  - type: textarea
+    id: q7
+    attributes:
+      label: '7. What you use today'
+      description: 'How do you keep track of cryptography now: another tool (which one), a spreadsheet, nothing? What does it do better than pqtrail?'
+    validations:
+      required: false
+  - type: textarea
+    id: q8
+    attributes:
+      label: '8. Use'
+      description: 'Would you run pqtrail again on this repository, or regularly, for example in CI? What would have to change first?'
+    validations:
+      required: false
+  - type: textarea
+    id: q9
+    attributes:
+      label: '9. Payment'
+      description: 'Would you or your organisation pay for something like this? For which part, and what would it have to replace? "No" is a useful answer.'
+    validations:
+      required: false
+  - type: textarea
+    id: q10
+    attributes:
+      label: '10. Anything else'
+      description: 'What surprised you, annoyed you or was missing from `TRIAL.md`?'
+    validations:
+      required: false

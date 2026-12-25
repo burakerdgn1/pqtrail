@@ -31,7 +31,12 @@ func sortedRows(m map[catalogueRow]bool) []string {
 // catalogue_test.rego and the README catalogue list the same (rule, severity,
 // deadline, section, page) tuples. A rule without a pinned citation fails.
 func TestCatalogue(t *testing.T) {
-	dir := filepath.Join(policyRoot, "tr-02102-1")
+	for _, bundle := range []string{"tr-02102-1", "tr-02102-1@2026-01.1", "tr-02102-1@2026-01.2"} {
+		t.Run(bundle, func(t *testing.T) { testCatalogue(t, filepath.Join(policyRoot, bundle)) })
+	}
+}
+
+func testCatalogue(t *testing.T, dir string) {
 	rules := string(readFile(t, filepath.Join(dir, "rules.rego")))
 	fromRules := map[catalogueRow]bool{}
 	calls := 0
@@ -71,23 +76,70 @@ func TestCatalogue(t *testing.T) {
 
 // The bundles are self-contained, so the classification of post-quantum and
 // classical schemes is copied. The copies must not drift apart.
+//
+// The block of tr-02102-1@2026-01.2 is newer (review of CBOMkit PR 467). The
+// packs published before it keep the older block; their next versions carry
+// the newer one. The newer block is compared from its line "# Rules of this
+// block:" on, because the comment above that line says which block it is.
 func TestSharedClassification(t *testing.T) {
-	block := func(bundle, name string) string {
+	block := func(bundle, name, from string) string {
 		src := string(readFile(t, filepath.Join(policyRoot, bundle, "classify.rego")))
 		begin, end := strings.Index(src, "# BEGIN shared "+name), strings.Index(src, "# END shared "+name)
 		if begin < 0 || end < begin {
 			t.Fatalf("%s: no block %q", bundle, name)
 		}
+		if from != "" {
+			i := strings.Index(src[begin:end], from)
+			if i < 0 {
+				t.Fatalf("%s: block %q has no line %q", bundle, name, from)
+			}
+			begin += i
+		}
 		return src[begin:end]
 	}
-	for name, bundles := range map[string][]string{
-		"classification":        {"tr-02102-1", "bafin-am-11-2026", "nis-cg-roadmap"},
-		"quantum vulnerability": {"bafin-am-11-2026", "nis-cg-roadmap"},
-	} {
-		for _, b := range bundles[1:] {
-			if block(b, name) != block(bundles[0], name) {
-				t.Errorf("%s: block %q differs from %s", b, name, bundles[0])
+	groups := []struct {
+		name, from string
+		bundles    []string
+	}{
+		{"classification", "", []string{"tr-02102-1", "bafin-am-11-2026", "nis-cg-roadmap",
+			"tr-02102-1@2026-01.1", "bafin-am-11-2026@2026-12-07.1", "pqc-leitlinie-de", "bsi-ecc-hinweis"}},
+		{"classification", "\n# Rules of this block:\n", []string{"tr-02102-1@2026-01.2",
+			"bafin-am-11-2026@2026-12-07.2", "pqc-leitlinie-de@2026-09-11.1", "bsi-ecc-hinweis@2026-12-18.1"}},
+		{"quantum vulnerability", "", []string{"bafin-am-11-2026", "nis-cg-roadmap", "bafin-am-11-2026@2026-12-07.1", "pqc-leitlinie-de", "bsi-ecc-hinweis",
+			"bafin-am-11-2026@2026-12-07.2", "pqc-leitlinie-de@2026-09-11.1", "bsi-ecc-hinweis@2026-12-18.1"}},
+	}
+	for _, g := range groups {
+		want := block(g.bundles[0], g.name, g.from)
+		if len(want) < 1000 {
+			t.Fatalf("%s: block %q has only %d bytes", g.bundles[0], g.name, len(want))
+		}
+		for _, b := range g.bundles[1:] {
+			if block(b, g.name, g.from) != want {
+				t.Errorf("%s: block %q differs from %s", b, g.name, g.bundles[0])
 			}
+		}
+	}
+	// The two classification blocks are different, and every pack with a
+	// classification block is listed above.
+	if block("tr-02102-1@2026-01.2", "classification", "") == block("tr-02102-1@2026-01.1", "classification", "") {
+		t.Error("tr-02102-1@2026-01.2 carries the older block")
+	}
+	listed := map[string]bool{}
+	for _, g := range groups {
+		if g.name == "classification" {
+			for _, b := range g.bundles {
+				listed[b] = true
+			}
+		}
+	}
+	paths, err := filepath.Glob(filepath.Join(policyRoot, "*", "classify.rego"))
+	if err != nil || len(paths) == 0 {
+		t.Fatalf("no classify.rego: %v", err)
+	}
+	for _, p := range paths {
+		bundle := filepath.Base(filepath.Dir(p))
+		if strings.Contains(string(readFile(t, p)), "# BEGIN shared classification") && !listed[bundle] {
+			t.Errorf("%s: classification block not compared", bundle)
 		}
 	}
 }

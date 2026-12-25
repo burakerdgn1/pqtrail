@@ -1,0 +1,204 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "021-sodium-wrappers"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:index.js",
+      "name": "index.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:hmac-sha-512-256",
+      "name": "HMAC-SHA-512-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "algorithmFamily": "HMAC"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 10,
+            "offset": 10,
+            "symbol": "sodium.crypto_auth",
+            "additionalContext": "libsodium-wrappers.crypto_auth"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.crypto_auth"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:blake2b-256",
+      "name": "BLAKE2b-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "BLAKE2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 14,
+            "offset": 10,
+            "symbol": "sodium.crypto_generichash",
+            "additionalContext": "libsodium-wrappers.crypto_generichash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.crypto_generichash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:blake2b-512",
+      "name": "BLAKE2b-512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "BLAKE2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 18,
+            "offset": 10,
+            "symbol": "sodium.crypto_generichash",
+            "additionalContext": "libsodium-wrappers.crypto_generichash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.crypto_generichash"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:x25519",
+      "name": "X25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "algorithmFamily": "ECDH",
+          "ellipticCurve": "other/Curve25519",
+          "nistQuantumSecurityLevel": 0
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 22,
+            "offset": 10,
+            "symbol": "sodium.crypto_box_easy",
+            "additionalContext": "libsodium-wrappers.crypto_box_easy"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.crypto_box_easy"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:xsalsa20-poly1305",
+      "name": "XSalsa20-Poly1305",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "algorithmFamily": "Salsa20"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 22,
+            "offset": 10,
+            "symbol": "sodium.crypto_box_easy",
+            "additionalContext": "libsodium-wrappers.crypto_box_easy"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "libsodium-wrappers.crypto_box_easy"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:index.js"
+      ]
+    },
+    {
+      "ref": "file:index.js",
+      "dependsOn": [
+        "crypto:hmac-sha-512-256",
+        "crypto:blake2b-256",
+        "crypto:blake2b-512",
+        "crypto:x25519",
+        "crypto:xsalsa20-poly1305"
+      ]
+    }
+  ]
+}

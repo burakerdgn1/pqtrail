@@ -93,6 +93,10 @@ func errorCode(err error) string {
 		ErrNoReport,
 		ErrNoEvidenceTime,
 		ErrBadEvidenceTime,
+		ErrDecisionNotWitnessed,
+		ErrEvidenceAfterWitness,
+		ErrEvidenceTooOld,
+		ErrRevokedInLog,
 	} {
 		if errors.Is(err, s) {
 			return s.Error()

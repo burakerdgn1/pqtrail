@@ -1,0 +1,140 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "group": "@cyclonedx",
+          "name": "cdxgen",
+          "version": "0.0.0-synthetic"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "synthetic",
+        "value": "hand-written in the assumed shape of cdxgen; not output of cdxgen, not checked against it"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "express",
+      "version": "4.0.0"
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "sha256",
+      "bom-ref": "crypto/algorithm/sha256@2.16.840.1.101.3.4.2.1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.2.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/server.js#4"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "rsaEncryption",
+      "bom-ref": "crypto/algorithm/rsaEncryption@1.2.840.113549.1.1.1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "parameterSetIdentifier": "2048"
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/server.js#5"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "aes256-GCM",
+      "bom-ref": "crypto/algorithm/aes256-GCM@2.16.840.1.101.3.4.1.46",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.1.46"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/server.js#7"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "sha256WithRSAEncryption",
+      "bom-ref": "crypto/algorithm/sha256WithRSAEncryption@1.2.840.113549.1.1.11",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.11"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/server.js#8"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "md5",
+      "bom-ref": "crypto/algorithm/md5@1.2.840.113549.2.5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.2.5"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/server.js#12"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "TLSv1.2",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "TLSv1.2"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "src/server.js#9"
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "sha512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "oid": "2.16.840.1.101.3.4.2.3"
+      }
+    }
+  ]
+}

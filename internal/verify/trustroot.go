@@ -71,7 +71,7 @@ func trustDocumentVersion(payload []byte) (int, bool, error) {
 // checkTrustRoot compares root to the version-1 trust payload when the bundle
 // carries decisions. A bundle without decisions rejects a root.
 func checkTrustRoot(version, root string, trust [][]byte) error {
-	if version != BundleVersionDecisions {
+	if !decisionVersion(version) {
 		if root != "" {
 			return fmt.Errorf("%w: trust root is for a bundle that carries decisions", ErrMalformedBundle)
 		}

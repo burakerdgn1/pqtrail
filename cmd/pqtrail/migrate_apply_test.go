@@ -2,12 +2,15 @@ package main
 
 import (
 	"context"
+	"errors"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"pqtrail/internal/approval"
 	"pqtrail/internal/evidence"
@@ -17,10 +20,12 @@ import (
 )
 
 type migrateTrustFixture struct {
-	root      string
-	requester *trust.Signer
-	approver  *trust.Signer
-	nextIndex *uint64
+	root        string
+	requester   *trust.Signer
+	approver    *trust.Signer
+	approverDir string
+	weakDir     string // an approver who may not revoke the medium request
+	nextIndex   *uint64
 }
 
 var migrateTrustByApp sync.Map
@@ -154,6 +159,13 @@ func TestMigrateApplyRejectsExpiredWitnessTime(t *testing.T) {
 
 type applyWitness struct {
 	logDir, keys, vkey, url string
+	// clock is how far the witness clock is off, a time.Duration.
+	clock *atomic.Int64
+	// second is another witness that the trust file lists, if any.
+	second *applyWitness
+	// unstamped: the server got no cosignature after the consumption, so the
+	// witness has not seen the log yet.
+	unstamped bool
 }
 
 func startApplyWitness(t *testing.T, root string) applyWitness {
@@ -187,9 +199,11 @@ func startApplyWitness(t *testing.T, root string) applyWitness {
 	if err != nil {
 		t.Fatal(err)
 	}
+	clock := new(atomic.Int64)
 	srv, err := witness.NewServer(witness.Config{
 		Key: key, Logs: []*evidence.Verifier{logVer},
 		StatePath: filepath.Join(wdir, "state.json"), Init: true,
+		Now: func() time.Time { return time.Now().Add(time.Duration(clock.Load())) },
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -197,7 +211,7 @@ func startApplyWitness(t *testing.T, root string) applyWitness {
 	t.Cleanup(func() { _ = srv.Close() })
 	hs := httptest.NewServer(srv.Handler())
 	t.Cleanup(hs.Close)
-	return applyWitness{logDir: logDir, keys: keys, vkey: vkeyPath, url: hs.URL}
+	return applyWitness{logDir: logDir, keys: keys, vkey: vkeyPath, url: hs.URL, clock: clock}
 }
 
 func startApplyWitnessOnLog(t *testing.T, root, keys, logDir string) applyWitness {
@@ -222,9 +236,11 @@ func startWitnessForLog(t *testing.T, root, keys, name string) applyWitness {
 	if err != nil {
 		t.Fatal(err)
 	}
+	clock := new(atomic.Int64)
 	srv, err := witness.NewServer(witness.Config{
 		Key: key, Logs: []*evidence.Verifier{logVer},
 		StatePath: filepath.Join(wdir, "state.json"), Init: true,
+		Now: func() time.Time { return time.Now().Add(time.Duration(clock.Load())) },
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -232,7 +248,7 @@ func startWitnessForLog(t *testing.T, root, keys, name string) applyWitness {
 	t.Cleanup(func() { _ = srv.Close() })
 	hs := httptest.NewServer(srv.Handler())
 	t.Cleanup(hs.Close)
-	return applyWitness{keys: keys, vkey: vkeyPath, url: hs.URL}
+	return applyWitness{keys: keys, vkey: vkeyPath, url: hs.URL, clock: clock}
 }
 
 func TestMigrateApplyRejectsWitnessOutsideTrust(t *testing.T) {
@@ -400,7 +416,7 @@ func storeConsumedPatchApprovalUntil(t *testing.T, ctx context.Context, app stri
 	requester := fix.requester
 	approver := fix.approver
 	reqStmt, err := approval.NewRequest(approval.Request{
-		Kind: approval.KindAction, Severity: "low", Issued: "2026-12-01", Expires: expires,
+		Kind: approval.KindAction, Severity: "medium", Issued: "2026-12-01", Expires: expires,
 		Reason: "apply the migration patch", TrustDigest: root,
 		Requester: approval.Identity{ID: "req", Issuer: "https://idp.example/req", Subject: "sub-req"},
 		Action:    &approval.Action{Type: "apply-patch", ParametersDigest: approval.BindPatch(patch), Target: target},
@@ -444,8 +460,12 @@ func storeConsumedPatchApprovalUntil(t *testing.T, ctx context.Context, app stri
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := st.ConsumePatch(ctx, reqID, patch, []byte("leaf-"+approvalID), appendFn); err != nil {
+	consumption := signedConsumption(t, wit, reqEnv, patch, fix.root)
+	if err := st.ConsumePatch(ctx, reqID, patch, consumption, logAppend(ctx, wit, consumption)); err != nil {
 		t.Fatal(err)
+	}
+	if !wit.unstamped { // as the server does
+		keepCosigned(t, wit.logDir, wit.keys, wit.vkey, wit.url)
 	}
 	return approvalID
 }
@@ -459,7 +479,7 @@ func storeConsumedPatchApprovalLog(t *testing.T, ctx context.Context, app string
 	defer st.Close()
 	fix := migrateTrust(t, ctx, st, app, wit, log)
 	reqStmt, err := approval.NewRequest(approval.Request{
-		Kind: approval.KindAction, Severity: "low", Issued: "2026-12-01", Expires: "2027-02-28",
+		Kind: approval.KindAction, Severity: "medium", Issued: "2026-12-01", Expires: "2027-02-28",
 		Reason: "apply the migration patch", TrustDigest: fix.root,
 		Requester: approval.Identity{ID: "req", Issuer: "https://idp.example/req", Subject: "sub-req"},
 		Action:    &approval.Action{Type: "apply-patch", ParametersDigest: approval.BindPatch(patch), Target: target},
@@ -503,10 +523,57 @@ func storeConsumedPatchApprovalLog(t *testing.T, ctx context.Context, app string
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := st.ConsumePatch(ctx, reqID, patch, []byte("leaf-"+approvalID), appendFn); err != nil {
+	consumption := signedConsumption(t, wit, reqEnv, patch, fix.root)
+	if err := st.ConsumePatch(ctx, reqID, patch, consumption, logAppend(ctx, wit, consumption)); err != nil {
 		t.Fatal(err)
 	}
+	if !wit.unstamped { // as the server does
+		keepCosigned(t, wit.logDir, wit.keys, wit.vkey, wit.url)
+	}
 	return approvalID
+}
+
+// signedConsumption is the envelope a server logs when the action is consumed.
+func signedConsumption(t *testing.T, wit applyWitness, request *evidence.Envelope, patch []byte, trustDigest string) []byte {
+	t.Helper()
+	st, err := approval.NewConsumption(approval.Consumption{
+		RequestDigest: evidence.DigestOf(request.Payload), ParametersDigest: approval.BindPatch(patch), TrustDigest: trustDigest,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	signer, err := evidence.LoadSigner(wit.keys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	env, err := evidence.Sign(signer, st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := env.Marshal()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return raw
+}
+
+func logAppend(ctx context.Context, wit applyWitness, raw []byte) func(context.Context) (uint64, error) {
+	return func(context.Context) (uint64, error) {
+		signer, err := evidence.LoadSigner(wit.keys)
+		if err != nil {
+			return 0, err
+		}
+		env, err := evidence.ParseEnvelope(raw)
+		if err != nil {
+			return 0, err
+		}
+		lg, err := evidence.OpenLog(ctx, wit.logDir, signer)
+		if err != nil {
+			return 0, err
+		}
+		index, err := lg.AppendEnvelope(ctx, env)
+		return index, errors.Join(err, lg.Close(ctx))
+	}
 }
 
 func migrateTrust(t *testing.T, ctx context.Context, st *store.Store, app string, wit applyWitness, log trust.Log) migrateTrustFixture {
@@ -523,17 +590,21 @@ func migrateTrust(t *testing.T, ctx context.Context, st *store.Store, app string
 		t.Fatal(err)
 	}
 	requester := cmdApprover(t, "req")
-	approver := cmdApprover(t, "apr")
-	witnessSigner := cmdApprover(t, "wit")
+	approver, approverDir := cmdApproverDir(t, "apr")
+	witnessSigner, weakDir := cmdApproverDir(t, "wit")
 	if log.Origin == "" {
 		log = trust.Log{Origin: logVer.Origin(), VKeys: []string{logVer.CheckpointVerifierKey()}}
 	}
+	sources := []trust.TimeSource{{Type: "cosignature/v1", VKey: strings.TrimSpace(string(vkeyRaw))}}
+	if wit.second != nil {
+		sources = append(sources, trust.TimeSource{Type: "cosignature/v1", VKey: strings.TrimSpace(string(mustRead(t, wit.second.vkey)))})
+	}
 	doc := trust.Document{
 		Log:         log,
-		TimeSources: []trust.TimeSource{{Type: "cosignature/v1", VKey: strings.TrimSpace(string(vkeyRaw))}},
+		TimeSources: sources,
 		Approvers: []trust.Approver{
-			requester.Approver("req", "https://idp.example/req", "sub-req", "low"),
-			approver.Approver("apr", "https://idp.example/apr", "sub-apr", "low"),
+			requester.Approver("req", "https://idp.example/req", "sub-req", "medium"),
+			approver.Approver("apr", "https://idp.example/apr", "sub-apr", "medium"),
 			witnessSigner.Approver("wit", "https://idp.example/wit", "sub-wit", "low"),
 		},
 		Policy: trust.Policy{CriticalApprovers: 2, MaxDays: 90},
@@ -561,13 +632,19 @@ func migrateTrust(t *testing.T, ctx context.Context, st *store.Store, app string
 	if err := st.CreateProject(ctx, "migrate", "migrate"); err != nil {
 		t.Fatal(err)
 	}
-	var next uint64
-	fix := migrateTrustFixture{root: root, requester: requester, approver: approver, nextIndex: &next}
+	next := uint64(1000) // the log itself gives the real, small indexes
+	fix := migrateTrustFixture{root: root, requester: requester, approver: approver, approverDir: approverDir, weakDir: weakDir, nextIndex: &next}
 	migrateTrustByApp.Store(app, fix)
 	return fix
 }
 
 func cmdApprover(t *testing.T, id string) *trust.Signer {
+	t.Helper()
+	signer, _ := cmdApproverDir(t, id)
+	return signer
+}
+
+func cmdApproverDir(t *testing.T, id string) (*trust.Signer, string) {
 	t.Helper()
 	dir := filepath.Join(t.TempDir(), id)
 	if err := trust.GenerateApproverKeys(dir); err != nil {
@@ -577,5 +654,5 @@ func cmdApprover(t *testing.T, id string) *trust.Signer {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return signer
+	return signer, dir
 }

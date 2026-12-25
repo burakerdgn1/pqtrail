@@ -1,0 +1,19 @@
+{
+  "pqtrail": {
+    "policy": {
+      "name": "bafin-am-11-2026",
+      "version": "2026-12-07.2",
+      "query": "data.pqtrail.bafin_am_11_2026.findings",
+      "moscaAllAssets": true,
+      "sources": [
+        {
+          "document": "BaFin Aufsichtsmitteilung 11/2026 (BA)",
+          "version": "2026-12-07",
+          "published": "2026-12-07",
+          "file": "docs/sources/BaFin-AM-11-2026.html",
+          "sha256": "e65cd2d8e37905cff8cd2d9d09161e2261a2bfd0b495c0767fc7cc71db218f7e"
+        }
+      ]
+    }
+  }
+}

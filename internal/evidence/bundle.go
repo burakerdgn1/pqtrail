@@ -8,6 +8,8 @@ import (
 	"fmt"
 
 	"github.com/transparency-dev/tessera/client"
+
+	"pqtrail/internal/verify"
 )
 
 // BuildBundle reads the log's current checkpoint once and builds a bundle
@@ -19,14 +21,17 @@ import (
 // Each cosigner (a witness) adds its cosignature line to the bundle's
 // checkpoint; any failure fails the build.
 func BuildBundle(ctx context.Context, l *Log, inputs []BundleInput, artifacts map[string][]byte, cosigners ...Cosigner) ([]byte, error) {
-	return buildBundle(ctx, l, inputs, nil, artifacts, BundleVersion, cosigners...)
+	return buildBundle(ctx, l, inputs, nil, nil, artifacts, BundleVersion, cosigners...)
 }
 
-// BuildDecisionBundle builds a v0.3 bundle: the same checkpoint and inclusion
+// BuildDecisionBundle builds a v0.3 bundle, or v0.4 when a consumption among
+// the decisions has a use id: the same checkpoint and inclusion
 // behaviour as BuildBundle for inputs and for decisions, then the trust blobs
 // stored as given. Decision entries are named decision-0, decision-1, ... in
 // slice order. decisions and trust must be non-empty. The report statement is
-// not modified; the caller puts decisionsDigest into it before signing.
+// not modified; the caller puts decisionsDigest into it before signing. The
+// Checkpoint of a decision is stored with an inclusion proof; VerifyBundle
+// checks it.
 func BuildDecisionBundle(ctx context.Context, l *Log, inputs []BundleInput, artifacts map[string][]byte, decisions []DecisionInput, trust [][]byte, cosigners ...Cosigner) ([]byte, error) {
 	if len(decisions) == 0 {
 		return nil, fmt.Errorf("%w: no decision entries", ErrMalformedBundle)
@@ -36,7 +41,13 @@ func BuildDecisionBundle(ctx context.Context, l *Log, inputs []BundleInput, arti
 	}
 	all := make([]BundleInput, 0, len(inputs)+len(decisions))
 	all = append(all, inputs...)
+	older := map[string][]byte{}
+	envs := make([]*Envelope, len(decisions))
 	for i, d := range decisions {
+		envs[i] = d.Envelope
+		if d.Checkpoint != nil {
+			older[fmt.Sprintf("decision-%d", i)] = d.Checkpoint
+		}
 		if d.Envelope == nil {
 			return nil, fmt.Errorf("%w: decision %d has no envelope", ErrMalformedBundle, i)
 		}
@@ -48,10 +59,10 @@ func BuildDecisionBundle(ctx context.Context, l *Log, inputs []BundleInput, arti
 	}
 	stored := make([][]byte, len(trust))
 	copy(stored, trust)
-	return buildBundle(ctx, l, all, stored, artifacts, BundleVersionDecisions, cosigners...)
+	return buildBundle(ctx, l, all, older, stored, artifacts, verify.DecisionBundleVersion(envs), cosigners...)
 }
 
-func buildBundle(ctx context.Context, l *Log, inputs []BundleInput, trust [][]byte, artifacts map[string][]byte, version string, cosigners ...Cosigner) ([]byte, error) {
+func buildBundle(ctx context.Context, l *Log, inputs []BundleInput, older map[string][]byte, trust [][]byte, artifacts map[string][]byte, version string, cosigners ...Cosigner) ([]byte, error) {
 	if l == nil {
 		return nil, errNilLog
 	}
@@ -87,6 +98,15 @@ func buildBundle(ctx context.Context, l *Log, inputs []BundleInput, trust [][]by
 			InclusionProof: p.Hashes,
 			LeafHash:       p.LeafHash,
 		})
+		if cp, ok := older[in.Name]; ok {
+			p, err := proofAt(ctx, f, in.LogIndex, cp)
+			if err != nil {
+				return nil, fmt.Errorf("entry checkpoint %q: %w", in.Name, err)
+			}
+			b.EntryCheckpoints = append(b.EntryCheckpoints, EntryCheckpoint{
+				Name: in.Name, Checkpoint: string(cp), InclusionProof: p.Hashes,
+			})
+		}
 	}
 	if len(artifacts) > 0 {
 		b.Artifacts = artifacts

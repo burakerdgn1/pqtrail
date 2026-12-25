@@ -2,10 +2,15 @@ package store
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
+	"math/big"
+	"net"
+	"net/netip"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -13,6 +18,9 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
+	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 
 	"pqtrail/internal/evidence"
@@ -72,6 +80,7 @@ func postgresAdmin(t *testing.T) string {
 			postgres.WithUsername("postgres"),
 			postgres.WithPassword(testPassword),
 			postgres.WithDatabase("pqtrail"),
+			onHostPort(),
 		)
 		if err != nil {
 			startErr = err
@@ -95,19 +104,56 @@ func postgresAdmin(t *testing.T) string {
 	return pgAdmin
 }
 
+// onHostPort publishes Postgres on a loopback port that is free on the host.
+// The Docker daemon's own choice does not look at the host. The port lies
+// below the ephemeral ranges of macOS (49152) and Linux (32768), so the kernel
+// does not hand it to another socket before Docker binds it.
+func onHostPort() testcontainers.CustomizeRequestOption {
+	return func(req *testcontainers.GenericContainerRequest) error {
+		port, err := freeHostPort()
+		if err != nil {
+			return err
+		}
+		return testcontainers.WithHostConfigModifier(func(hc *container.HostConfig) {
+			hc.PortBindings = network.PortMap{network.MustParsePort("5432/tcp"): {{
+				HostIP: netip.MustParseAddr("127.0.0.1"), HostPort: strconv.Itoa(port),
+			}}}
+		})(req)
+	}
+}
+
+// freeHostPort walks the range from a random start and returns the first port
+// this host can bind. The random start keeps parallel test binaries apart.
+func freeHostPort() (int, error) {
+	const first, count = 20000, 12000
+	n, err := rand.Int(rand.Reader, big.NewInt(count))
+	if err != nil {
+		return 0, err
+	}
+	for i := range count {
+		port := first + (int(n.Int64())+i)%count
+		l, err := net.Listen("tcp4", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+		if err != nil {
+			continue
+		}
+		return port, l.Close()
+	}
+	return 0, errors.New("no free host port")
+}
+
 func TestMigrateEmptyToVersion5(t *testing.T) {
 	ctx := context.Background()
 	admin := freshDB(t, ctx)
 	if err := Migrate(ctx, admin); err != nil {
 		t.Fatal(err)
 	}
-	if got := gooseMax(t, ctx, admin); got != 10 {
+	if got := gooseMax(t, ctx, admin); got != 11 {
 		t.Fatalf("version %d", got)
 	}
 	if err := Migrate(ctx, admin); err != nil {
 		t.Fatal(err)
 	}
-	if got := gooseMax(t, ctx, admin); got != 10 {
+	if got := gooseMax(t, ctx, admin); got != 11 {
 		t.Fatalf("version after second migrate %d", got)
 	}
 	if owner := tableOwner(t, ctx, admin, "projects"); owner != "pqtrail_migrate" {
@@ -133,7 +179,7 @@ func TestMigrateFromVersion3(t *testing.T) {
 	if err := Migrate(ctx, admin); err != nil {
 		t.Fatal(err)
 	}
-	if got := gooseMax(t, ctx, admin); got != 10 {
+	if got := gooseMax(t, ctx, admin); got != 11 {
 		t.Fatalf("version %d", got)
 	}
 }
@@ -151,7 +197,7 @@ func TestOpenRejectsOtherVersion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Open(ctx, app); err == nil || !contains(err.Error(), "not 10") {
+	if _, err := Open(ctx, app); err == nil || !contains(err.Error(), "not 11") {
 		t.Fatal(err)
 	}
 	if err := Migrate(ctx, admin); err != nil {
@@ -537,10 +583,10 @@ func TestRebuildIdempotent(t *testing.T) {
 		{Index: 1, Leaf: []byte("leaf-c"), Kind: KindConsumption, RequestID: "c1"},
 		{Index: 2, Leaf: []byte("leaf-r"), Kind: KindRevocation, RequestID: "r1"},
 	}
-	if err := st.Rebuild(ctx, entries); err != nil {
+	if _, err := st.Rebuild(ctx, entries); err != nil {
 		t.Fatal(err)
 	}
-	if err := st.Rebuild(ctx, entries); err != nil {
+	if _, err := st.Rebuild(ctx, entries); err != nil {
 		t.Fatal(err)
 	}
 	if got := countQuery(t, ctx, st, `SELECT count(*) FROM consumptions`); got != 1 {
@@ -559,7 +605,7 @@ func TestRebuildIdempotent(t *testing.T) {
 	if name != "history" {
 		t.Fatalf("project %s", name)
 	}
-	if err := st.Rebuild(ctx, []Entry{{Index: 9, Leaf: []byte("x"), Kind: "other", RequestID: "z"}}); err == nil {
+	if _, err := st.Rebuild(ctx, []Entry{{Index: 9, Leaf: []byte("x"), Kind: "other", RequestID: "z"}}); err == nil {
 		t.Fatal("bad kind inserted")
 	}
 	if got := countQuery(t, ctx, st, `SELECT count(*) FROM consumptions`) + countQuery(t, ctx, st, `SELECT count(*) FROM revocations`); got != 2 {

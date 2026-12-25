@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { AssetItem, FindingItem } from "./api";
+import { laneMatches, listsMatch } from "./compare";
 import { t } from "./i18n";
 import { bandLayout, datePos, milestones, tickOffset, tickRow } from "./milestones";
 import { moscaBars, moscaDefaults, moscaFor } from "./mosca";
-import { verifiedForPackage } from "./package";
-import { sealState } from "./Seal";
+import { sealState, ServerData } from "./Seal";
 import { useApp } from "./state";
+import { warningNote } from "./verify";
 
 function yearPos(year: number): string {
   return datePos(year + "-01-01");
@@ -22,11 +23,12 @@ export function Timeline({
   pending: boolean;
   error: boolean;
 }) {
-  const { lang, verified, packageText } = useApp();
+  const { lang, verified, rows } = useApp();
   const years = [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035];
   const [active, setActive] = useState(milestones[0]?.id ?? "");
-  const checked = verifiedForPackage(packageText, verified);
-  const state = sealState(checked);
+  const seal = sealState(verified);
+  // The lanes are API data. They are verified only when they equal the verified package.
+  const state = seal === "verified" && !listsMatch(rows, assets, findings) ? "unverified" : seal;
   const findingByAsset = new Map<string, FindingItem[]>();
   for (const f of findings) {
     const list = findingByAsset.get(f.assetId) ?? [];
@@ -34,7 +36,7 @@ export function Timeline({
     findingByAsset.set(f.assetId, list);
   }
   const sourceText =
-    state === "verified" ? t(lang, "verified") : state === "failed" ? t(lang, "verifyFailed") : t(lang, "unverified");
+    state === "verified" ? t(lang, "verified") : state === "failed" ? t(lang, "verifyFailed") : t(lang, "serverData");
   return (
     <div className={"timeline-screen timeline-" + state}>
       <h1>{t(lang, "timelineTitle")}</h1>
@@ -43,6 +45,7 @@ export function Timeline({
           {state === "verified" ? "▣" : state === "failed" ? "×" : "○"}
         </span>
         {t(lang, "timelineSource")}: {sourceText}
+        {state === "verified" ? warningNote(verified, lang) : ""}
       </p>
       <p className="muted">{t(lang, "timelineNote")}</p>
       {pending ? <p>{t(lang, "loading")}</p> : null}
@@ -127,6 +130,7 @@ export function Timeline({
               <div className="lane-head">
                 <div className="lane-name">{a.name}</div>
                 <div className="mono">{deadline || t(lang, "actNow")}</div>
+                {laneMatches(rows, a, related, assets) ? null : <ServerData lang={lang} />}
               </div>
               <div className="lane-track">
                 {milestones.map((m) => (

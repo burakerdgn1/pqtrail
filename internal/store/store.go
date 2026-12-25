@@ -18,8 +18,8 @@ type LogLookup func(ctx context.Context, leaf []byte) (index uint64, ok bool, er
 
 type logLookupSlot struct{ fn LogLookup }
 
-// SchemaVersion is the goose version Open accepts. It matches migration 0010.
-const SchemaVersion int64 = 10
+// SchemaVersion is the goose version Open accepts. It matches migration 0011.
+const SchemaVersion int64 = 11
 
 // Log entry kinds. All four in-toto approval statements are stored.
 const (

@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"slices"
 	"time"
 
 	"pqtrail/internal/approval"
@@ -29,14 +31,14 @@ func newDecisionFlags(sub string) *decisionFlags {
 	d.keys = d.fs.String("keys", "", "approver private key directory")
 	d.out = d.fs.String("out", "", "envelope file to write")
 	d.trustRoot = d.fs.String("trust-root", "", "out-of-band sha256 of trust version 1")
-	d.witnessURL = d.fs.String("witness-url", "", "request only: witness that dates the log")
+	d.witnessURL = d.fs.String("witness-url", "", "request: witness that dates the log; revoke: witness that must see the revocation")
 	d.server = d.fs.String("server", "", "approval server base URL; the envelope is posted and is not appended to the local log")
 	d.token = d.fs.String("token", "", "bearer token for --server; it is not printed")
 	d.project = d.fs.String("project", "", "project id; required with --server on request")
 	d.requestID = d.fs.String("request-id", "", "approval-request id; required with --server on approve")
 	d.approvalID = d.fs.String("approval-id", "", "approval id; required with --server on revoke")
 	d.fs.Var(&d.trust, "trust", "trust envelope, version 1 first; repeatable")
-	d.fs.Var(&d.witness, "witness", "request only: witness.vkey; repeatable")
+	d.fs.Var(&d.witness, "witness", "request and revoke: witness.vkey")
 	return d
 }
 
@@ -98,7 +100,7 @@ func cmdRequest(ctx context.Context, args []string, stdout, stderr io.Writer) er
 	if err != nil {
 		return err
 	}
-	return logDecision(ctx, lg, signer, st, *d.out, stdout, stderr, "request", issued)
+	return logDecision(ctx, lg, signer, st, *d.out, stdout, stderr, "request", issued, nil)
 }
 
 func cmdApprove(ctx context.Context, args []string, stdout, stderr io.Writer) error {
@@ -118,8 +120,12 @@ func cmdSignExisting(ctx context.Context, args []string, stdout, stderr io.Write
 	if *request == "" {
 		return usageError{"need --request"}
 	}
-	if *d.witnessURL != "" || len(d.witness) != 0 {
-		return usageError{sub + " does not take --witness; the request already carries its date"}
+	asked := *d.witnessURL != "" || len(d.witness) != 0
+	if asked && (sub != "revoke" || *d.server != "") {
+		return usageError{"only revoke --log takes --witness and --witness-url"}
+	}
+	if asked && (*d.witnessURL == "" || len(d.witness) != 1) {
+		return usageError{"revoke needs one --witness and its --witness-url"}
 	}
 	if *d.server != "" {
 		return signOnServer(ctx, d, sub, *request, stdout)
@@ -133,7 +139,62 @@ func cmdSignExisting(ctx context.Context, args []string, stdout, stderr io.Write
 	if err != nil {
 		return err
 	}
-	return logDecision(ctx, lg, signer, st, *d.out, stdout, stderr, sub, "")
+	if sub != "revoke" {
+		return logDecision(ctx, lg, signer, st, *d.out, stdout, stderr, sub, "", nil)
+	}
+	show, err := revocationWitness(d, doc.WitnessPolicy(), lg, stderr)
+	if err != nil {
+		return err
+	}
+	return logDecision(ctx, lg, signer, st, *d.out, stdout, stderr, sub, "", show)
+}
+
+// revocationWitness returns the function that shows the log to the witness once
+// the revocation is in it. The witness then no longer cosigns a copy without
+// it, which is what migrate apply asks for. Everything that can be checked
+// before the entry is logged is checked here. A trust file without timeSources
+// has no witness to show it to, and migrate apply refuses to work with it.
+func revocationWitness(d *decisionFlags, policy trust.WitnessPolicy, lg *evidence.Log, warn io.Writer) (func(context.Context) error, error) {
+	if len(d.witness) == 0 {
+		if len(policy.Eligible) == 0 {
+			return nil, nil
+		}
+		return nil, usageError{"revoke --log needs --witness and --witness-url: the trust file lists a witness, which has to see the revocation"}
+	}
+	vkey, err := readVKey(d.witness[0])
+	if err != nil {
+		return nil, err
+	}
+	if !slices.Contains(policy.Eligible, vkey) {
+		return nil, errWitnessNotListed
+	}
+	client, err := witness.NewClient(*d.witnessURL, vkey)
+	if err != nil {
+		return nil, err
+	}
+	logVer, err := evidence.LoadVerifier(*d.logKeys)
+	if err != nil {
+		return nil, fmt.Errorf("log keys: %w", err)
+	}
+	v, err := logVer.WithWitness(vkey)
+	if err != nil {
+		return nil, fmt.Errorf("--witness: %w", err)
+	}
+	return func(ctx context.Context) error {
+		// One cosignature shows it to this witness, whatever the policy requires.
+		one := trust.WitnessPolicy{Required: 1, Eligible: []string{vkey}}
+		cp, err := cosignHead(ctx, lg, v, one, evidence.WitnessAttempt{VKey: vkey, Cosigner: client})
+		if err != nil {
+			return fmt.Errorf("the revocation is in the log, but the witness has not seen it, so migrate apply may accept a copy of the log without it if no other witness has seen it; run revoke again, with another --out, when the witness answers: %w", err)
+		}
+		if others := len(policy.Eligible) - 1; others > 0 {
+			fmt.Fprintf(warn, "warning: %d other witnesses of the trust file have not seen this revocation; migrate apply refuses a copy of the log without it only as long as this witness keeps its state\n", others)
+		}
+		if err := evidence.KeepWitnessed(lg.Dir(), cp); err != nil {
+			fmt.Fprintf(warn, "warning: the witness has seen the revocation, but its cosignature was not kept: %s\n", safe(err.Error()))
+		}
+		return nil
+	}, nil
 }
 
 // openDecision loads the trust file, the approver and the log. dated is set
@@ -404,12 +465,10 @@ func cmdConsume(ctx context.Context, args []string, stdout, _ io.Writer) error {
 	return nil
 }
 
-func logDecision(ctx context.Context, lg *evidence.Log, signer *trust.Signer, st *evidence.Statement, out string, stdout, stderr io.Writer, kind, issued string) error {
+// logDecision signs st, logs it and writes the envelope to out. logged, if set,
+// runs as soon as the entry is in the log, also when out cannot be written.
+func logDecision(ctx context.Context, lg *evidence.Log, signer *trust.Signer, st *evidence.Statement, out string, stdout, stderr io.Writer, kind, issued string, logged func(context.Context) error) error {
 	env, err := approval.SignStatement(signer, st)
-	if err != nil {
-		return err
-	}
-	idx, err := lg.AppendEnvelope(ctx, env)
 	if err != nil {
 		return err
 	}
@@ -417,14 +476,22 @@ func logDecision(ctx context.Context, lg *evidence.Log, signer *trust.Signer, st
 	if err != nil {
 		return err
 	}
-	if err := writeNewFile(out, canon); err != nil {
+	idx, err := lg.AppendEnvelope(ctx, env)
+	if err != nil {
 		return err
+	}
+	var witnessErr error
+	if logged != nil {
+		witnessErr = logged(ctx)
+	}
+	if err := writeNewFile(out, canon); err != nil {
+		return errors.Join(err, witnessErr)
 	}
 	fmt.Fprintf(stderr, "warning: this log append uses the operator's log key; a server is not checking single use\n")
 	if issued != "" {
 		fmt.Fprintf(stdout, "%s logged at index %d, issued %s, wrote %s\n", kind, idx, issued, out)
-		return nil
+	} else {
+		fmt.Fprintf(stdout, "%s logged at index %d, wrote %s\n", kind, idx, out)
 	}
-	fmt.Fprintf(stdout, "%s logged at index %d, wrote %s\n", kind, idx, out)
-	return nil
+	return witnessErr
 }

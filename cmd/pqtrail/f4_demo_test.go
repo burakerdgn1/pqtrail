@@ -93,15 +93,20 @@ func TestF4CloseDemo(t *testing.T) {
 	}
 	gate.signer = signer
 
-	scan := func(extra ...string) string {
+	scanExit := func(want int, extra ...string) (string, string) {
 		t.Helper()
 		args := append([]string{"scan", e.repo, "--policy", "tr-02102-1@2026-01", "--keyfiles",
 			"--log", e.log, "--out", e.out, "--keys", e.keys, "--date", "2026-12-15",
 			"--policy-root", e.policyRoot, "--witness-url", witnessURL, "--witness", vkeyPath}, extra...)
 		code, out, errs := e.run(args...)
-		if code != 0 {
-			t.Fatalf("scan: %s", errs)
+		if code != want {
+			t.Fatalf("scan: exit %d, want %d: %s", code, want, errs)
 		}
+		return out, errs
+	}
+	scan := func(extra ...string) string {
+		t.Helper()
+		out, _ := scanExit(0, extra...)
 		return out
 	}
 
@@ -183,10 +188,13 @@ func TestF4CloseDemo(t *testing.T) {
 	revokePath := filepath.Join(e.root, "revoke.json")
 	postServer(t, e, tokenFor("ada"), append([]string{"revoke", "--approval-id", belaID, "--request", reqPath, "--out", revokePath},
 		serverAuth(api, adaDir, trustFile, root)...))
-	revoked := scan("--decision", reqPath, "--decision", belaPath, "--decision", cemPath, "--decision", revokePath,
+	revoked, revokedErr := scanExit(1, "--decision", reqPath, "--decision", belaPath, "--decision", cemPath, "--decision", revokePath,
 		"--trust", trustFile, "--trust-root", root)
 	if resultLine(t, revoked) != digest {
 		t.Fatalf("evaluation changed after revocation: %s", resultLine(t, revoked))
+	}
+	if !strings.Contains(revokedErr, "decision-validity (revoked)") {
+		t.Fatalf("scan does not name the revoked decision: %s", revokedErr)
 	}
 	if strings.Contains(readReport(t, e), acceptedStatus) {
 		t.Fatal("revoked finding still accepted")
@@ -200,8 +208,8 @@ func TestF4CloseDemo(t *testing.T) {
 		t.Fatalf("verify accepted:\n%s", vout)
 	}
 	code, rvout, rverrs := e.verify(e.bundlePath(), "--reevaluate", "--witness", vkeyPath, "--trust-root", root, "--max-age", "1h")
-	if code != 0 {
-		t.Fatalf("verify revoked: %s\n%s", rverrs, rvout)
+	if code != 1 || !strings.Contains(rverrs, "decision-validity (revoked)") {
+		t.Fatalf("verify revoked: exit %d, want 1: %s\n%s", code, rverrs, rvout)
 	}
 	if !strings.Contains(rvout, "OK report:") {
 		t.Fatalf("verify revoked:\n%s", rvout)
@@ -266,8 +274,12 @@ type demoLog struct {
 }
 
 func (d *demoLog) SignConsumption(requestDigest, parametersDigest, trustDigest string) ([]byte, error) {
+	useID, err := approval.NewUseID()
+	if err != nil {
+		return nil, err
+	}
 	st, err := approval.NewConsumption(approval.Consumption{
-		RequestDigest: requestDigest, ParametersDigest: parametersDigest, TrustDigest: trustDigest,
+		RequestDigest: requestDigest, ParametersDigest: parametersDigest, TrustDigest: trustDigest, UseID: useID,
 	})
 	if err != nil {
 		return nil, err

@@ -65,6 +65,7 @@ type okResult struct {
 	Checks    []Check         `json:"checks"`
 	Inclusion []InclusionPath `json:"inclusion"`
 	Witnesses []WitnessView   `json:"witnesses"`
+	Warnings  []string        `json:"warnings"`
 }
 
 type errResult struct {
@@ -198,6 +199,18 @@ func VerifyJSON(input []byte) (out []byte) {
 	return res
 }
 
+// mayBeConsumed reports a request that is not clearly a risk acceptance: only
+// an action can be consumed.
+func mayBeConsumed(d VerifiedEntry) bool {
+	if d.Statement == nil || d.Statement.PredicateType != PredicateApprovalRequest {
+		return false
+	}
+	var p struct {
+		Kind string `json:"kind"`
+	}
+	return d.Statement.DecodePredicate(&p) != nil || p.Kind != "risk-acceptance"
+}
+
 func marshalOK(got inspected) ([]byte, error) {
 	verified := got.verified
 	when := ""
@@ -216,6 +229,15 @@ func marshalOK(got inspected) ([]byte, error) {
 	if witnesses == nil {
 		witnesses = []WitnessView{}
 	}
+	warnings := []string{}
+	if len(verified.Decisions) > 0 {
+		// A package holds only the tiles its proofs need.
+		warnings = append(warnings, WarnRevocationNotChecked)
+	}
+	if slices.ContainsFunc(verified.Decisions, mayBeConsumed) {
+		warnings = append(warnings, WarnConsumptionNotChecked)
+	}
+	warnings = append(warnings, consumptionWarnings(verified.Decisions)...)
 	raw, err := json.Marshal(okResult{
 		OK:        true,
 		Legacy:    verified.Legacy,
@@ -227,6 +249,7 @@ func marshalOK(got inspected) ([]byte, error) {
 		Checks:    checks,
 		Inclusion: inclusion,
 		Witnesses: witnesses,
+		Warnings:  warnings,
 	}, json.Deterministic(true))
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrMalformedBundle, err)
@@ -290,7 +313,7 @@ func openVerified(input []byte) (*Verified, error) {
 }
 
 func matchPackageSide(pkg *Package, b *Bundle) error {
-	if b.Version != BundleVersionDecisions {
+	if !decisionVersion(b.Version) {
 		if len(pkg.Trust) != 0 || len(pkg.Decisions) != 0 {
 			return fmt.Errorf("%w: trust and decisions must be empty", ErrMalformedBundle)
 		}

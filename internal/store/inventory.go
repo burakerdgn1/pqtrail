@@ -350,34 +350,37 @@ type scanPlan struct {
 	commit     string
 	cbomDigest []byte
 	when       time.Time
-	witness    *time.Time
+	verified   *verify.Verified
 	pkg        []byte
 	artifacts  []artifactRow
 	assets     []assetRow
 	findings   []findingRow
 }
 
-// reportEvidenceTime is the T stored in the signed report predicate.
-// It matches the CLI rule: UTC RFC3339 with a Z suffix. A numeric offset is
-// rejected. The newest checkpoint cosignature is not T. Missing or unusable
-// values return false so the scan stores a NULL witness time.
-func reportEvidenceTime(v *verify.Verified) (time.Time, bool) {
-	if v == nil {
-		return time.Time{}, false
+// scanDecisionTime is the time at which the server evaluates decisions about
+// this scan: the earliest cosignature by a witness in timeSources, under the
+// same rule and default skew as the CLI (ADR 0010). It is nil when there is no
+// such time, and a scan without one accepts nothing.
+func scanDecisionTime(v *verify.Verified, timeSources []string) *time.Time {
+	t, err := verify.DecisionTimeFrom(v, verify.DefaultMaxEvidenceSkew, timeSources)
+	if err != nil {
+		return nil
 	}
-	st := v.Statements[verify.EntryReport]
-	if st == nil {
-		return time.Time{}, false
+	return &t
+}
+
+// currentTimeSources returns the witness keys of the stored trust file, or
+// none if no trust file is stored yet.
+func currentTimeSources(ctx context.Context, tx pgx.Tx) ([]string, error) {
+	stored, err := trustEnvelopes(ctx, tx)
+	if err != nil || len(stored) == 0 {
+		return nil, err
 	}
-	var rp verify.ReportPredicate
-	if err := st.DecodePredicate(&rp); err != nil || rp.EvidenceTime == "" {
-		return time.Time{}, false
+	_, doc, err := parseTrustEnvelope(stored[len(stored)-1])
+	if err != nil {
+		return nil, err
 	}
-	t, err := time.Parse(time.RFC3339, rp.EvidenceTime)
-	if err != nil || t.IsZero() || rp.EvidenceTime != t.UTC().Format(time.RFC3339) {
-		return time.Time{}, false
-	}
-	return t.UTC(), true
+	return doc.WitnessPolicy().Eligible, nil
 }
 
 func buildPlan(in IngestScan, v *verify.Verified) (*scanPlan, error) {
@@ -428,10 +431,7 @@ func buildPlan(in IngestScan, v *verify.Verified) (*scanPlan, error) {
 		return nil, err
 	}
 	plan := &scanPlan{
-		id: scanID, commit: commit, cbomDigest: cbomDig, when: when.UTC(), pkg: pkg,
-	}
-	if wt, ok := reportEvidenceTime(v); ok {
-		plan.witness = &wt
+		id: scanID, commit: commit, cbomDigest: cbomDig, when: when.UTC(), pkg: pkg, verified: v,
 	}
 	if err := plan.addArtifact(v.CBOMDigest, cbomRaw); err != nil {
 		return nil, err
@@ -727,10 +727,14 @@ func insertPlan(ctx context.Context, tx pgx.Tx, in IngestScan, plan *scanPlan) e
 	if !errors.Is(err, pgx.ErrNoRows) {
 		return fmt.Errorf("store: scan: %w", err)
 	}
+	timeSources, err := currentTimeSources(ctx, tx)
+	if err != nil {
+		return err
+	}
 	_, err = tx.Exec(ctx, `
 INSERT INTO scans (id, project_id, commit_sha, cbom_digest, evidence_package, uploader, scanned_at, witness_time)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-		plan.id, in.ProjectID, plan.commit, plan.cbomDigest, plan.pkg, in.Uploader, plan.when, plan.witness)
+		plan.id, in.ProjectID, plan.commit, plan.cbomDigest, plan.pkg, in.Uploader, plan.when, scanDecisionTime(plan.verified, timeSources))
 	if err != nil {
 		return fmt.Errorf("store: scan: %w", err)
 	}

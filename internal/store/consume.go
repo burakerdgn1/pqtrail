@@ -30,11 +30,13 @@ SELECT pg_try_advisory_xact_lock(hashtext('pqtrail.consume'), hashtext($1))`
 	lockConsume = `
 SELECT pg_advisory_xact_lock(hashtext('pqtrail.consume'), hashtext($1))`
 
-	requestTaken = `
+	// One statement reads both tables: Reconcile moves a row from one to the
+	// other, and two reads could miss it in both.
+	consumptionState = `
 SELECT EXISTS (
-    SELECT 1 FROM consumption_pending WHERE request_id = $1
-) OR EXISTS (
     SELECT 1 FROM consumptions WHERE request_id = $1
+), (
+    SELECT leaf FROM consumption_pending WHERE request_id = $1
 )`
 
 	insertPending = `
@@ -81,8 +83,16 @@ ORDER BY request_id`
 //
 // The pending insert commits before append, so a crash leaves a row that
 // Reconcile can compare with the log. A unique violation is ErrConsumed.
+// A committed or pending revocation is ErrRevoked or ErrRevocationPending.
 // append's error is returned unchanged and the pending row stays.
 // append returns the log index assigned to leaf. That index is stored.
+//
+// A call with the pending leaf finishes the call that left it: it commits the
+// index the log has for the leaf, and appends only if the log does not have it.
+// The same statement under other signatures or with another use id is a
+// *PendingEnvelope, any other leaf ErrConsumed. After the commit every call is
+// ErrConsumed. A call that finds another one at work waits up to LockWait and
+// then is ErrStatementPending.
 func (s *Store) Consume(
 	ctx context.Context,
 	requestID string,
@@ -100,34 +110,32 @@ func (s *Store) Consume(
 	}
 	leaf = bytes.Clone(leaf)
 	return s.withConn(ctx, func(conn *pgx.Conn) error {
-		taken, err := alreadyConsumed(ctx, conn, requestID)
-		if err != nil {
+		// A leaf that cannot be the pending one does not wait for the lock.
+		if _, err := unfinishedConsumption(ctx, conn, requestID, leaf); err != nil {
 			return err
 		}
-		if taken {
-			return ErrConsumed
-		}
-		if _, err := conn.Exec(ctx, lockSession, requestID); err != nil {
+		if err := waitForLock(ctx, conn, lockSession, requestID); err != nil {
 			return fmt.Errorf("store: consume: %w", err)
 		}
 		defer func() {
 			_, _ = conn.Exec(context.Background(), unlockSession, requestID)
 		}()
-		taken, err = alreadyConsumed(ctx, conn, requestID)
+		unfinished, err := unfinishedConsumption(ctx, conn, requestID, leaf)
 		if err != nil {
 			return err
 		}
-		if taken {
-			return ErrConsumed
-		}
-		blocked, err := revocationBlocks(ctx, conn, requestID)
-		if err != nil {
+		if err := checkNotRevoked(ctx, conn, requestID); err != nil {
 			return err
 		}
-		if blocked {
-			return ErrRevocationPending
-		}
-		if err := reserve(ctx, conn, requestID, leaf); err != nil {
+		if unfinished {
+			index, landed, err := s.findLeaf(ctx, KindConsumption, leaf)
+			if err != nil {
+				return err
+			}
+			if landed {
+				return commitConsumption(ctx, conn, requestID, leaf, index)
+			}
+		} else if err := reserve(ctx, conn, requestID, leaf); err != nil {
 			return err
 		}
 		logIndex, err := append(ctx)
@@ -142,29 +150,59 @@ func (s *Store) Consume(
 	})
 }
 
-// revocationBlocks reports a pending revocation of requestID.
-// A committed revocation is left to Evaluate. This stops Consume from
-// appending while the revocation slot is taken and the revocations table
-// is still empty.
-func revocationBlocks(ctx context.Context, conn *pgx.Conn, requestID string) (bool, error) {
-	var pending bool
-	err := conn.QueryRow(ctx, `
-SELECT EXISTS (
-    SELECT 1 FROM statement_pending
-    WHERE kind = $1 AND subject_id = $2
-)`, KindRevocation, requestID).Scan(&pending)
-	if err != nil {
-		return false, fmt.Errorf("store: consume: %w", err)
-	}
-	return pending, nil
+// rowQuerier is a connection or a transaction.
+type rowQuerier interface {
+	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 }
 
-func alreadyConsumed(ctx context.Context, conn *pgx.Conn, requestID string) (bool, error) {
-	var taken bool
-	if err := conn.QueryRow(ctx, requestTaken, requestID).Scan(&taken); err != nil {
+// checkNotRevoked returns ErrRevoked when a revocation of requestID is
+// committed and ErrRevocationPending when one is pending. A caller that writes
+// after this check holds the consume lock, which PutRevocation also holds until
+// it commits. An Evaluate that ran before that lock may have missed the
+// revocation.
+// One statement reads both tables: Reconcile moves a pending revocation to the
+// durable table without the consume lock, and two reads could miss it in both.
+func checkNotRevoked(ctx context.Context, q rowQuerier, requestID string) error {
+	var committed, pending bool
+	err := q.QueryRow(ctx, `
+SELECT EXISTS (
+    SELECT 1 FROM revocations WHERE request_id = $2
+), EXISTS (
+    SELECT 1 FROM statement_pending
+    WHERE kind = $1 AND subject_id = $2
+)`, KindRevocation, requestID).Scan(&committed, &pending)
+	switch {
+	case err != nil:
+		return fmt.Errorf("store: revocation check: %w", err)
+	case committed:
+		return ErrRevoked
+	case pending:
+		return ErrRevocationPending
+	default:
+		return nil
+	}
+}
+
+// unfinishedConsumption reports whether leaf is pending for requestID. It is
+// false without an error when the request has no consumption at all.
+func unfinishedConsumption(ctx context.Context, conn *pgx.Conn, requestID string, leaf []byte) (bool, error) {
+	var consumed bool
+	var pending []byte
+	if err := conn.QueryRow(ctx, consumptionState, requestID).Scan(&consumed, &pending); err != nil {
 		return false, fmt.Errorf("store: consume: %w", err)
 	}
-	return taken, nil
+	switch {
+	case consumed:
+		return false, ErrConsumed
+	case pending == nil:
+		return false, nil
+	case bytes.Equal(pending, leaf):
+		return true, nil
+	case sameUse(pending, leaf):
+		return false, &PendingEnvelope{Envelope: bytes.Clone(pending)}
+	default:
+		return false, ErrConsumed
+	}
 }
 
 func reserve(ctx context.Context, conn *pgx.Conn, requestID string, leaf []byte) error {
@@ -321,16 +359,31 @@ func reconcileTx(ctx context.Context, conn *pgx.Conn, requestID string, leaf []b
 }
 
 // Rebuild inserts statement rows that are missing.
-// It does not delete history. Running it again does not add rows.
-func (s *Store) Rebuild(ctx context.Context, entries []Entry) error {
-	return s.withConn(ctx, func(conn *pgx.Conn) error {
+// It does not delete history. Running it again does not add rows. A database
+// that has an entry under another index is ErrRebuildIndex and stays as it was.
+//
+// The log does not record that a patch was applied. Rebuild therefore counts
+// every consumed apply-patch request without a claim as applied, including one
+// whose consumption was already stored, for example by a backup taken before
+// the apply. Applying that patch again needs a new request and new approvals.
+// On a live database this also retires approvals that were consumed but not
+// yet applied. A claim that already exists keeps its row and its token.
+func (s *Store) Rebuild(ctx context.Context, entries []Entry) (applied int, err error) {
+	err = s.withConn(ctx, func(conn *pgx.Conn) error {
 		tx, err := conn.Begin(ctx)
 		if err != nil {
 			return fmt.Errorf("store: rebuild: %w", err)
 		}
 		defer func() { _ = tx.Rollback(ctx) }()
 		var links []Entry
+		seen := make(map[string]struct{}, len(entries))
 		for _, e := range entries {
+			// The log can hold the same bytes twice. The first entry counts.
+			leaf := e.Kind + "\x00" + string(e.Leaf)
+			if _, again := seen[leaf]; again {
+				continue
+			}
+			seen[leaf] = struct{}{}
 			if e.Kind == KindConsumption || e.Kind == KindRevocation {
 				if err := rebuildLogOnly(ctx, tx, e); err != nil {
 					return err
@@ -351,11 +404,18 @@ func (s *Store) Rebuild(ctx context.Context, entries []Entry) error {
 				return err
 			}
 		}
+		if applied, err = markPatchesApplied(ctx, tx); err != nil {
+			return err
+		}
 		if err := tx.Commit(ctx); err != nil {
 			return fmt.Errorf("store: rebuild: %w", err)
 		}
 		return nil
 	})
+	if err != nil {
+		return 0, err
+	}
+	return applied, nil
 }
 
 func rebuildOne(ctx context.Context, tx pgx.Tx, e Entry) error {
@@ -379,7 +439,30 @@ func rebuildOne(ctx context.Context, tx pgx.Tx, e Entry) error {
 	default:
 		return fmt.Errorf("store: rebuild kind %q", e.Kind)
 	}
-	if _, err := tx.Exec(ctx, insertLogEntryMissing, index, logIndexLeaf(leaf), e.Kind); err != nil {
+	return rebuildIndex(ctx, tx, index, leaf, e.Kind)
+}
+
+// ErrRebuildIndex means the database has a log entry under another index than
+// the log's first record of it, or another entry under its index. An older
+// server could store the second index of an entry that is in the log twice.
+var ErrRebuildIndex = errors.New("store: rebuild: the database and the log disagree about a log index")
+
+// rebuildIndex records where leaf is in the log. log_entries is append-only,
+// so a wrong index cannot be corrected in place.
+func rebuildIndex(ctx context.Context, tx pgx.Tx, index int64, leaf []byte, kind string) error {
+	hash := logIndexLeaf(leaf)
+	var stored int64
+	var other bool
+	err := tx.QueryRow(ctx, `SELECT log_index, leaf <> $1 FROM log_entries WHERE leaf = $1 OR log_index = $2 ORDER BY leaf <> $1 LIMIT 1`, hash, index).Scan(&stored, &other)
+	switch {
+	case err == nil && other:
+		return fmt.Errorf("%w: the database has another entry than the log at index %d; nothing was changed, check that this is its log, or rebuild into an empty database", ErrRebuildIndex, index)
+	case err == nil && stored != index:
+		return fmt.Errorf("%w: the %s entry that is at index %d in the log has index %d in the database; nothing was changed, rebuild into an empty database", ErrRebuildIndex, kind, index, stored)
+	case err != nil && !errors.Is(err, pgx.ErrNoRows):
+		return fmt.Errorf("store: rebuild: %w", err)
+	}
+	if _, err := tx.Exec(ctx, insertLogEntryMissing, index, hash, kind); err != nil {
 		return fmt.Errorf("store: rebuild: %w", err)
 	}
 	return nil
@@ -399,10 +482,7 @@ func rebuildLogOnly(ctx context.Context, tx pgx.Tx, e Entry) error {
 	if err != nil {
 		return err
 	}
-	if _, err := tx.Exec(ctx, insertLogEntryMissing, index, logIndexLeaf(e.Leaf), e.Kind); err != nil {
-		return fmt.Errorf("store: rebuild: %w", err)
-	}
-	return nil
+	return rebuildIndex(ctx, tx, index, e.Leaf, e.Kind)
 }
 
 // rebuildLink writes one consumption or revocation for every request whose

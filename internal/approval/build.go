@@ -2,6 +2,8 @@ package approval
 
 import (
 	"bytes"
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"strings"
 
@@ -64,12 +66,55 @@ func NewRevocation(r Revocation) (*evidence.Statement, error) {
 	return newPredicateStatement(PredicateRevocation, subjectRevocation, r)
 }
 
-// NewConsumption validates c and returns its in-toto statement.
+// NewUseID returns a random 128-bit id for one use of an approval.
+func NewUseID() (string, error) {
+	var id [16]byte
+	if _, err := rand.Read(id[:]); err != nil {
+		return "", fmt.Errorf("use id: %w", err)
+	}
+	return hex.EncodeToString(id[:]), nil
+}
+
+// NewConsumption validates c and returns its in-toto statement. An empty
+// version becomes v0.2 when c has a UseID and v0.1 when it has none.
 func NewConsumption(c Consumption) (*evidence.Statement, error) {
 	if err := validateConsumption(&c, validateOpts{fillVersion: true}); err != nil {
 		return nil, err
 	}
 	return newPredicateStatement(PredicateConsumption, subjectConsumption, c)
+}
+
+// SameUse reports whether next is the consumption in pending, apart from the
+// use id: a request sent again is signed with a new one. pending may be of the
+// old format without a use id. A malformed envelope is never the same use. The
+// signatures are not checked.
+func SameUse(pending, next *evidence.Envelope) bool {
+	p, err := consumptionIn(pending)
+	if err != nil {
+		return false
+	}
+	n, err := consumptionIn(next)
+	if err != nil {
+		return false
+	}
+	n.Version, n.UseID = p.Version, p.UseID
+	st, err := NewConsumption(n)
+	if err != nil {
+		return false
+	}
+	payload, err := st.Marshal()
+	return err == nil && bytes.Equal(payload, pending.Payload)
+}
+
+func consumptionIn(env *evidence.Envelope) (Consumption, error) {
+	if env == nil || env.PayloadType != evidence.PayloadType {
+		return Consumption{}, fmt.Errorf("%w: payload type", ErrMalformed)
+	}
+	st, err := evidence.ParseStatement(env.Payload)
+	if err != nil {
+		return Consumption{}, fmt.Errorf("%w: %w", ErrMalformed, err)
+	}
+	return decodeConsumption(st)
 }
 
 // SignStatement marshals st and signs it as an in-toto DSSE envelope.

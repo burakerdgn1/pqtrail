@@ -232,10 +232,10 @@ func TestRebuildKeepsInventory(t *testing.T) {
 	if scans != 2 || findings != 2 || obs != 2 {
 		t.Fatalf("before rebuild scans %d findings %d observations %d", scans, findings, obs)
 	}
-	if err := st.Rebuild(ctx, nil); err != nil {
+	if _, err := st.Rebuild(ctx, nil); err != nil {
 		t.Fatal(err)
 	}
-	if err := st.Rebuild(ctx, []Entry{}); err != nil {
+	if _, err := st.Rebuild(ctx, []Entry{}); err != nil {
 		t.Fatal(err)
 	}
 	if got := countQuery(t, ctx, st, `SELECT count(*) FROM scans`); got != scans {

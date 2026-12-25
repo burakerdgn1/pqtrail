@@ -10,6 +10,7 @@ type (
 	BundleEntry         = verify.BundleEntry
 	BundleInput         = verify.BundleInput
 	DecisionInput       = verify.DecisionInput
+	EntryCheckpoint     = verify.EntryCheckpoint
 	Envelope            = verify.Envelope
 	Signature           = verify.Signature
 	Statement           = verify.Statement
@@ -31,6 +32,7 @@ const (
 	BundleVersion            = verify.BundleVersion
 	LegacyBundleVersion      = verify.LegacyBundleVersion
 	BundleVersionDecisions   = verify.BundleVersionDecisions
+	BundleVersionUseID       = verify.BundleVersionUseID
 	EntryCBOM                = verify.EntryCBOM
 	EntryEvaluation          = verify.EntryEvaluation
 	EntryReport              = verify.EntryReport

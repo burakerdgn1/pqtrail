@@ -1,9 +1,11 @@
 package main
 
 import (
+	"fmt"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -48,7 +50,7 @@ func TestApprovalFlow(t *testing.T) {
 	cemEnv := filepath.Join(e.root, "cem.json")
 	signDecision(t, e, "approve", common, bela, req, belaEnv)
 
-	one, oneErr := e.scanOut("--witness-url", url, "--witness", vkey,
+	one, oneErr := e.scanExit(1, "--witness-url", url, "--witness", vkey,
 		"--decision", req, "--decision", belaEnv, "--trust", trustFile, "--trust-root", root)
 	if resultLine(t, one) != digest {
 		t.Fatalf("evaluation changed after one approval: %s", resultLine(t, one))
@@ -57,7 +59,7 @@ func TestApprovalFlow(t *testing.T) {
 	if strings.Contains(rep, "kabul edildi") || strings.Contains(rep, "| Acceptance |") {
 		t.Fatalf("one critical approver was accepted:\n%s", rep)
 	}
-	if !strings.Contains(oneErr, "insufficient") {
+	if !strings.Contains(oneErr, "decision-validity (insufficient)") {
 		t.Fatalf("stderr missing insufficient:\n%s", oneErr)
 	}
 
@@ -83,51 +85,54 @@ func TestApprovalFlow(t *testing.T) {
 	}
 
 	rev := filepath.Join(e.root, "revoke.json")
-	signDecision(t, e, "revoke", common, ada, req, rev)
-	three, threeErr := e.scanOut("--witness-url", url, "--witness", vkey,
+	signDecision(t, e, "revoke", append(slices.Clone(common), "--witness-url", url, "--witness", vkey), ada, req, rev)
+	three, threeErr := e.scanExit(1, "--witness-url", url, "--witness", vkey,
 		"--decision", req, "--decision", belaEnv, "--decision", cemEnv, "--decision", rev,
 		"--trust", trustFile, "--trust-root", root)
 	if resultLine(t, three) != digest {
 		t.Fatalf("evaluation changed after revocation: %s", resultLine(t, three))
 	}
-	if !strings.Contains(threeErr, "revoked") {
+	if !strings.Contains(threeErr, "decision-validity (revoked)") {
 		t.Fatalf("stderr missing revoked:\n%s", threeErr)
 	}
 	rep = readReport(t, e)
 	if strings.Contains(rep, "kabul edildi") {
 		t.Fatalf("revoked finding still accepted:\n%s", rep)
 	}
-	if code, out, errs := e.verify(e.bundlePath(), "--reevaluate", "--witness", vkey, "--trust-root", root, "--max-age", "1h"); code != 0 {
-		t.Fatalf("verify revoked: %s\n%s", errs, out)
+	if code, out, errs := e.verify(e.bundlePath(), "--reevaluate", "--witness", vkey, "--trust-root", root, "--max-age", "1h"); code != 1 || !strings.Contains(errs, "decision-validity (revoked)") || !strings.Contains(out, "OK report:") {
+		t.Fatalf("verify revoked: exit %d, want 1: %s\n%s", code, errs, out)
 	}
 }
 
-// TestReevaluateKeepsReportAcrossMidnight checks that a second witness
-// cosignature, taken while the bundle checkpoint is built and falling on the
-// next UTC day, does not change the signed report. Acceptance was decided at
-// the earlier evidence time; --reevaluate must use that recorded time.
-func TestReevaluateKeepsReportAcrossMidnight(t *testing.T) {
-	e := newEnv(t)
-	issuedAt := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
-	reportAt := time.Date(2026, 3, 1, 23, 50, 0, 0, time.UTC)
-	bundleAt := time.Date(2026, 3, 2, 0, 10, 0, 0, time.UTC)
-	expires := "2026-03-01"
+// midnightScan prepares an accepted finding whose report is rendered at
+// 23:50 and whose bundle checkpoint is cosigned at 00:10 on the next UTC day.
+// It returns the witness key file, the trust root, the arguments of the scan
+// that carries the decisions, and the number of witness calls so far. action
+// replaces the risk acceptance by the request flags of an action.
+func midnightScan(t *testing.T, e *env, expires string, action ...string) (vkey, root string, args []string, calls func() int) {
+	t.Helper()
+	return decisionScan(t, e, []time.Time{
+		time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC),
+		time.Date(2026, 3, 1, 23, 50, 0, 0, time.UTC),
+		time.Date(2026, 3, 2, 0, 10, 0, 0, time.UTC),
+	}, expires, action...)
+}
+
+// decisionScan is midnightScan with chosen witness times, one per witness call:
+// the request, whatever the test does before the scan, the report, the bundle
+// checkpoint.
+func decisionScan(t *testing.T, e *env, at []time.Time, expires string, action ...string) (vkey, root string, args []string, calls func() int) {
+	t.Helper()
 	var mu sync.Mutex
-	var calls int
+	var n int
 	vkey, url := startWitnessAt(t, e, func() time.Time {
 		mu.Lock()
 		defer mu.Unlock()
-		calls++
-		switch calls {
-		case 1:
-			return issuedAt
-		case 2:
-			return reportAt
-		case 3:
-			return bundleAt
-		default:
+		n++
+		if n > len(at) {
 			return time.Time{}
 		}
+		return at[n-1]
 	})
 	trustFile, root := signTrust(t, e, vkey)
 
@@ -140,40 +145,267 @@ func TestReevaluateKeepsReportAcrossMidnight(t *testing.T) {
 	bela := filepath.Join(e.root, "bela")
 	cem := filepath.Join(e.root, "cem")
 	req := filepath.Join(e.root, "request.json")
-	if code, _, errs := e.run(append([]string{"request"}, append(common, "--keys", ada, "--out", req,
-		"--witness-url", url, "--witness", vkey, "--kind", "risk-acceptance", "--severity", "critical",
-		"--expires", expires, "--reason", "legacy digest still in a test fixture", "--fingerprint", fp)...)...); code != 0 {
+	what := []string{"--kind", "risk-acceptance", "--fingerprint", fp}
+	if len(action) > 0 {
+		what = action
+	}
+	if code, _, errs := e.run(append(append([]string{"request"}, append(common, "--keys", ada, "--out", req,
+		"--witness-url", url, "--witness", vkey, "--severity", "critical",
+		"--expires", expires, "--reason", "legacy digest still in a test fixture")...), what...)...); code != 0 {
 		t.Fatalf("request: %s", errs)
 	}
 	belaEnv := filepath.Join(e.root, "bela.json")
 	cemEnv := filepath.Join(e.root, "cem.json")
 	signDecision(t, e, "approve", common, bela, req, belaEnv)
 	signDecision(t, e, "approve", common, cem, req, cemEnv)
-
-	if _, errs := e.scanOut("--witness-url", url, "--witness", vkey,
+	args = []string{"scan", e.repo, "--policy", "tr-02102-1@2026-01", "--log", e.log, "--out", e.out,
+		"--keys", e.keys, "--date", "2026-12-15", "--policy-root", e.policyRoot,
+		"--witness-url", url, "--witness", vkey,
 		"--decision", req, "--decision", belaEnv, "--decision", cemEnv,
-		"--trust", trustFile, "--trust-root", root); errs != "" && !strings.Contains(errs, "warning:") {
-		t.Fatalf("scan stderr:\n%s", errs)
+		"--trust", trustFile, "--trust-root", root}
+	return vkey, root, args, func() int {
+		mu.Lock()
+		defer mu.Unlock()
+		return n
 	}
-	rep := readReport(t, e)
-	if !strings.Contains(rep, "kabul edildi") || !strings.Contains(rep, expires) {
-		t.Fatalf("report was not accepted at the pre-midnight evidence time:\n%s", rep)
+}
+
+// TestReevaluateKeepsReportAcrossMidnight checks a bundle checkpoint that is
+// cosigned on the UTC day after the report was rendered. While the acceptance
+// is valid on both days, --reevaluate reproduces the signed report. When it
+// ended on the report's day, it is expired at the witness time and the scan
+// hands out nothing (İ1-01).
+func TestReevaluateKeepsReportAcrossMidnight(t *testing.T) {
+	t.Run("valid on both days", func(t *testing.T) {
+		e := newEnv(t)
+		expires := "2026-03-02"
+		vkey, root, args, calls := midnightScan(t, e, expires)
+		if code, _, errs := e.run(args...); code != 0 {
+			t.Fatalf("scan: %s", errs)
+		} else if errs != "" && !strings.Contains(errs, "warning:") {
+			t.Fatalf("scan stderr:\n%s", errs)
+		}
+		rep := readReport(t, e)
+		if !strings.Contains(rep, "kabul edildi") || !strings.Contains(rep, expires) {
+			t.Fatalf("report was not accepted at the pre-midnight evidence time:\n%s", rep)
+		}
+		code, out, errs := e.verify(e.bundlePath(), "--reevaluate", "--witness", vkey, "--trust-root", root)
+		if code != 0 {
+			t.Fatalf("verify --reevaluate: %s\n%s", errs, out)
+		}
+		if !strings.Contains(out, "2026-03-02T00:10:00Z") {
+			t.Fatalf("bundle checkpoint is missing the post-midnight cosignature:\n%s", out)
+		}
+		if !strings.Contains(out, "OK report:") {
+			t.Fatalf("report was not reproduced:\n%s", out)
+		}
+		if got := calls(); got != 3 {
+			t.Fatalf("witness clock ran %d times, want 3 (request, report time, bundle cosignature)", got)
+		}
+	})
+	t.Run("ended on the report day", func(t *testing.T) {
+		e := newEnv(t)
+		_, _, args, calls := midnightScan(t, e, "2026-03-01")
+		code, _, errs := e.run(args...)
+		if code == 0 || !strings.Contains(errs, "expired") {
+			t.Fatalf("exit %d, want an expired acceptance:\n%s", code, errs)
+		}
+		if got := calls(); got != 3 {
+			t.Fatalf("witness clock ran %d times, want 3 (request, report time, bundle cosignature)", got)
+		}
+	})
+}
+
+// revokeMidnight logs ada's revocation of the request made by midnightScan.
+func revokeMidnight(t *testing.T, e *env, args []string) {
+	t.Helper()
+	value := func(name string) string {
+		for i := range args {
+			if args[i] == name {
+				return args[i+1]
+			}
+		}
+		t.Fatalf("no %s in %q", name, args)
+		return ""
 	}
-	code, out, errs := e.verify(e.bundlePath(), "--reevaluate", "--witness", vkey, "--trust-root", root)
-	if code != 0 {
-		t.Fatalf("verify --reevaluate: %s\n%s", errs, out)
+	common := []string{"--log", e.log, "--log-keys", e.keys, "--trust", value("--trust"), "--trust-root", value("--trust-root"),
+		"--witness-url", value("--witness-url"), "--witness", value("--witness")}
+	signDecision(t, e, "revoke", common, filepath.Join(e.root, "ada"), value("--decision"), filepath.Join(e.root, "revoke.json"))
+}
+
+// A status change between the report time and T leaves no package behind.
+func TestScanWritesNothingWhenAcceptanceExpiresBeforeCosignature(t *testing.T) {
+	for _, tc := range []struct {
+		name, expires, want string
+		extra, action       []string
+		revoke              bool
+	}{
+		{name: "acceptance expired", expires: "2026-03-01", want: "scan again"},
+		// An action never shows in the report text (review-A0 R1-M1).
+		{name: "action expired", expires: "2026-03-01", want: "scan again", action: []string{"--kind", "action",
+			"--action-type", "migrate-apply", "--target", "x", "--parameters-digest", "sha256:" + strings.Repeat("a", 64)}},
+		{name: "report older than the limit", expires: "2026-03-10", want: "evidence time older than max skew",
+			extra: []string{"--max-evidence-skew", "19m59s"}},
+		{name: "logged revocation not passed", expires: "2026-03-10", want: "revoked in log", revoke: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e := newEnv(t)
+			var args []string
+			if tc.revoke {
+				_, _, args, _ = decisionScan(t, e, []time.Time{ // midnightScan with the revocation
+					time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC),
+					time.Date(2026, 3, 1, 13, 0, 0, 0, time.UTC),
+					time.Date(2026, 3, 1, 23, 50, 0, 0, time.UTC),
+					time.Date(2026, 3, 2, 0, 10, 0, 0, time.UTC),
+				}, tc.expires, tc.action...)
+				revokeMidnight(t, e, args)
+			} else {
+				_, _, args, _ = midnightScan(t, e, tc.expires, tc.action...)
+			}
+			fresh := filepath.Join(e.root, "fresh-out")
+			for i := range args {
+				if args[i] == e.out {
+					args[i] = fresh
+				}
+			}
+			code, out, errs := e.run(append(args, tc.extra...)...)
+			if code == 0 || !strings.Contains(errs, tc.want) {
+				t.Fatalf("exit %d, want a failure that says %q:\n%s", code, tc.want, errs)
+			}
+			if strings.Contains(out, "wrote ") {
+				t.Fatalf("scan reported output:\n%s", out)
+			}
+			if _, err := os.Stat(fresh); !os.IsNotExist(err) {
+				t.Fatalf("scan left %s behind: %v", fresh, err)
+			}
+		})
 	}
-	if !strings.Contains(out, "2026-03-02T00:10:00Z") {
-		t.Fatalf("bundle checkpoint is missing the post-midnight cosignature:\n%s", out)
+}
+
+const useA = "00112233445566778899aabbccddeeff"
+
+// The log holds two records of one consumption, as after a retried request. They
+// state the same thing and count once; the operator is told. Whether both, one
+// or none is passed makes no difference.
+func TestScanCountsARepeatedConsumptionOnce(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		pass  int // how many of the two records the scan gets
+		useID string
+		note  string
+	}{
+		{"one record passed", 1, useA, "logged 2 times with the same statement and use id and counts once"},
+		{"both records passed", 2, useA, "logged 2 times with the same statement and use id and counts once"},
+		{"old format", 1, "", "the log does not show whether the approval was used again"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e := newEnv(t)
+			params := "sha256:" + strings.Repeat("a", 64)
+			vkey, root, args, _ := midnightScan(t, e, "2026-03-10", "--kind", "action", "--action-type", "migrate-apply", "--target", "x", "--parameters-digest", params)
+			for i := range 2 {
+				record := logUse(t, e, root, params, tc.useID)
+				if i < tc.pass {
+					kept := filepath.Join(e.root, fmt.Sprintf("record-%d.json", i))
+					if err := os.Rename(record, kept); err != nil {
+						t.Fatal(err)
+					}
+					args = append(args, "--decision", kept)
+				}
+			}
+			const legacy = "warning: legacy consumption without useID"
+			says := func(out string) bool {
+				return strings.Contains(out, tc.note) && strings.Contains(out, legacy) == (tc.useID == "")
+			}
+			if code, out, errs := e.run(args...); code != 0 || !says(out+errs) {
+				t.Fatalf("scan: exit %d, want 0 with %q:\n%s\n%s", code, tc.note, errs, out)
+			}
+			if code, out, errs := e.verify(e.bundlePath(), "--witness", vkey, "--trust-root", root); code != 0 || !says(out+errs) {
+				t.Errorf("verify: exit %d, want 0 with %q:\n%s\n%s", code, tc.note, errs, out)
+			}
+		})
 	}
-	if !strings.Contains(out, "OK report:") {
-		t.Fatalf("report was not reproduced:\n%s", out)
+}
+
+// A second use of the same approval has the same digests and another use id.
+// It fails, whether the second record is passed or left out.
+func TestScanRejectsASecondUse(t *testing.T) {
+	const useB = "ffeeddccbbaa99887766554433221100"
+	e := newEnv(t)
+	params := "sha256:" + strings.Repeat("a", 64)
+	at := []time.Time{time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)}
+	for i := range 6 { // three scans
+		at = append(at, time.Date(2026, 3, 1, 23, 10*i, 0, 0, time.UTC))
 	}
-	mu.Lock()
-	got := calls
-	mu.Unlock()
-	if got != 3 {
-		t.Fatalf("witness clock ran %d times, want 3 (request, report time, bundle cosignature)", got)
+	vkey, root, args, _ := decisionScan(t, e, at, "2026-03-10", "--kind", "action", "--action-type", "migrate-apply", "--target", "x", "--parameters-digest", params)
+	first := filepath.Join(e.root, "first.json")
+	if err := os.Rename(logUse(t, e, root, params, useA), first); err != nil {
+		t.Fatal(err)
+	}
+	args = append(args, "--decision", first)
+	if code, out, errs := e.run(args...); code != 0 || strings.Contains(out+errs, "logged 2 times") {
+		t.Fatalf("one use: exit %d\n%s\n%s", code, errs, out)
+	}
+	if code, out, errs := e.verify(e.bundlePath(), "--witness", vkey, "--trust-root", root); code != 0 {
+		t.Fatalf("verify one use: exit %d\n%s\n%s", code, errs, out)
+	}
+	second := logUse(t, e, root, params, useB)
+	args[slices.Index(args, "--out")+1] = filepath.Join(e.root, "fresh-out")
+	for _, extra := range [][]string{nil, {"--decision", second}} {
+		code, out, errs := e.run(append(slices.Clone(args), extra...)...)
+		if code == 0 || !strings.Contains(errs, "multiple consumptions") || strings.Contains(out, "wrote ") {
+			t.Errorf("second use, %v: exit %d, want multiple consumptions\n%s\n%s", extra, code, errs, out)
+		}
+	}
+}
+
+// The log holds two consumptions of one action that say different things. The
+// second record alone would pass. The log owner could spoil the signature of
+// the other one to hide it: a badly signed one counts like any other.
+func TestScanFindsAConsumptionThatIsNotPassed(t *testing.T) {
+	spoil := func(env *evidence.Envelope) {
+		for _, sig := range env.Signatures {
+			sig.Sig[0] ^= 1
+		}
+	}
+	for name, change := range map[string][]func(*evidence.Envelope){"well signed": nil, "badly signed": {spoil}} {
+		t.Run(name, func(t *testing.T) {
+			e := newEnv(t)
+			params := "sha256:" + strings.Repeat("a", 64)
+			_, root, args, _ := midnightScan(t, e, "2026-03-10", "--kind", "action", "--action-type", "migrate-apply", "--target", "x", "--parameters-digest", params)
+			logConsumption(t, e, root, "sha256:"+strings.Repeat("b", 64), change...)
+			good := logConsumption(t, e, root, params)
+			args[slices.Index(args, "--out")+1] = filepath.Join(e.root, "fresh-out")
+			code, out, errs := e.run(append(args, "--decision", good)...)
+			if code == 0 || !strings.Contains(errs, "nothing was written") || !strings.Contains(errs, "multiple consumptions") {
+				t.Errorf("exit %d, want multiple consumptions:\n%s", code, errs)
+			}
+			if _, err := os.Stat(filepath.Join(e.root, "fresh-out")); !os.IsNotExist(err) || strings.Contains(out, "wrote ") {
+				t.Errorf("scan left output behind: %v\n%s", err, out)
+			}
+		})
+	}
+}
+
+func TestMaxEvidenceSkewRejectsNegative(t *testing.T) {
+	e := newEnv(t)
+	for _, args := range [][]string{
+		{"scan", e.repo, "--policy", "tr-02102-1@2026-01", "--log", e.log, "--out", e.out, "--keys", e.keys, "--policy-root", e.policyRoot},
+		{"verify", e.bundlePath(), "--log", e.log, "--keys", e.keys},
+	} {
+		code, _, errs := e.run(append(args, "--max-evidence-skew", "-1s")...)
+		if code != 2 || !strings.Contains(errs, "--max-evidence-skew must not be negative") {
+			t.Fatalf("%s: exit %d %s", args[0], code, errs)
+		}
+	}
+}
+
+// A bundle without decisions does not need a witness (rule 4 is for decisions).
+func TestUnwitnessedBundleWithoutDecisionsStillVerifies(t *testing.T) {
+	e := newEnv(t)
+	e.scan()
+	code, out, errs := e.verify(e.bundlePath())
+	if code != 0 || !strings.Contains(out, "check decision-validity unchecked") || !strings.Contains(out, "check witness-time unchecked") {
+		t.Fatalf("exit %d\n%s\n%s", code, errs, out)
 	}
 }
 
@@ -293,11 +525,16 @@ func useSnippetCBOM(t *testing.T) {
 
 func (e *env) scanOut(extra ...string) (string, string) {
 	e.t.Helper()
+	return e.scanExit(0, extra...)
+}
+
+func (e *env) scanExit(want int, extra ...string) (string, string) {
+	e.t.Helper()
 	args := append([]string{"scan", e.repo, "--policy", "tr-02102-1@2026-01", "--log", e.log, "--out", e.out,
 		"--keys", e.keys, "--date", "2026-12-15", "--policy-root", e.policyRoot}, extra...)
 	code, out, errs := e.run(args...)
-	if code != 0 {
-		e.t.Fatalf("scan: %s", errs)
+	if code != want {
+		e.t.Fatalf("scan: exit %d, want %d: %s", code, want, errs)
 	}
 	return out, errs
 }

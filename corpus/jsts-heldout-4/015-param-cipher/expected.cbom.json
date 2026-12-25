@@ -1,0 +1,100 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "app:root",
+      "name": "015-param-cipher"
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:index.js",
+      "name": "index.js"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:unresolved-unknown",
+      "name": "UNRESOLVED",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "unknown"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 6,
+            "offset": 18,
+            "symbol": "crypto.createCipheriv",
+            "additionalContext": "node:crypto.createCipheriv"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "unresolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createCipheriv"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto:sha-256",
+      "name": "SHA-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "algorithmFamily": "SHA-2",
+          "parameterSetIdentifier": "256"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "index.js",
+            "line": 15,
+            "offset": 10,
+            "symbol": "crypto.createHash",
+            "additionalContext": "node:crypto.createHash"
+          }
+        ]
+      },
+      "properties": [
+        {
+          "name": "pqtrail:resolution",
+          "value": "resolved"
+        },
+        {
+          "name": "pqtrail:api",
+          "value": "node:crypto.createHash"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "app:root",
+      "dependsOn": [
+        "file:index.js"
+      ]
+    },
+    {
+      "ref": "file:index.js",
+      "dependsOn": [
+        "crypto:unresolved-unknown",
+        "crypto:sha-256"
+      ]
+    }
+  ]
+}

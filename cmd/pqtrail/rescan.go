@@ -38,6 +38,9 @@ func cmdRescan(ctx context.Context, args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
+	if err := rescan.SamePolicies(prev, next); err != nil {
+		return fmt.Errorf("%w; scan the earlier state again with the new policies and compare with that", err)
+	}
 	diff, err := rescan.Diff(prev, next)
 	if err != nil {
 		return err

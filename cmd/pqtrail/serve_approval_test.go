@@ -74,6 +74,10 @@ func TestApprovalConsumeOnce(t *testing.T) {
 	ada := newApprover(t, "ada")
 	bela := newApprover(t, "bela")
 	cyd := newApprover(t, "cyd")
+	var warned strings.Builder
+	if err := slog.keepAtStart(ctx, &warned); err != nil || warned.Len() != 0 || len(keptCheckpoints(t, logDir, logKeys, vkeyPath)) != 0 {
+		t.Fatalf("start without a trust document: %v %q", err, warned.String())
+	}
 	payload, signed := buildConsumeTrust(t, issuer, logKeys, vkeyPath, ada, bela, cyd)
 	root := trust.Digest(payload)
 	params := evidence.DigestOf([]byte("params-v1"))
@@ -156,7 +160,18 @@ func TestApprovalConsumeOnce(t *testing.T) {
 	if len(cons) == 0 {
 		t.Fatal("log has no consumption entry")
 	}
-	if err := st.Rebuild(ctx, cons); err != nil {
+	// The witness cosigned the log once after each entry; the last one, of the
+	// full size, is the consumption's.
+	kept := keptCheckpoints(t, logDir, logKeys, vkeyPath)
+	if len(kept) != len(entries) {
+		t.Fatalf("kept %d checkpoints, want one for each of %d entries", len(kept), len(entries))
+	}
+	for i, cp := range kept {
+		if cp.Size != uint64(i)+1 { // #nosec G115 -- a small index.
+			t.Fatalf("kept checkpoint %d has size %d, want %d", i, cp.Size, i+1)
+		}
+	}
+	if _, err := st.Rebuild(ctx, cons); err != nil {
 		t.Fatal(err)
 	}
 	status, body = mustPost(t, api+"/v1/approvals/"+approvalID+"/consume", tokenFor("ada"), "consume-again", consumeJSON)
@@ -165,10 +180,29 @@ func TestApprovalConsumeOnce(t *testing.T) {
 	}
 
 	stopWitness()
+	if err := slog.keepAtStart(ctx, &warned); err != nil || !strings.Contains(warned.String(), "the log was not cosigned") {
+		t.Fatalf("start with the witness down: %v %q", err, warned.String())
+	}
 	status, body = mustPost(t, api+"/v1/approvals/"+approvalID2+"/consume", tokenFor("ada"), "consume-down", consumeJSON)
 	if status != http.StatusServiceUnavailable || approvalProblem(body) != "witness unreachable" {
 		t.Fatalf("witness down: %d %s", status, body)
 	}
+}
+
+func keptCheckpoints(t *testing.T, logDir, logKeys, vkeyPath string) []*evidence.Checkpoint {
+	t.Helper()
+	v, err := evidence.LoadVerifier(logKeys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, err = v.WithWitness(strings.TrimSpace(string(mustRead(t, vkeyPath)))); err != nil {
+		t.Fatal(err)
+	}
+	kept, err := evidence.WitnessedCheckpoints(logDir, v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return kept
 }
 
 func startConsumeWitness(t *testing.T, logKeys string) (vkeyPath, witnessURL string, stop func()) {
@@ -239,13 +273,17 @@ func buildConsumeTrust(t *testing.T, issuer, logKeys, vkeyPath string, people ..
 	if err != nil {
 		t.Fatal(err)
 	}
+	var sources []trust.TimeSource // one per line of the file
+	for _, vkey := range strings.Fields(string(wv)) {
+		sources = append(sources, trust.TimeSource{Type: "cosignature/v1", VKey: vkey})
+	}
 	approvers := make([]trust.Approver, len(people))
 	for i, p := range people {
 		approvers[i] = p.signer.Approver(p.id, issuer, p.subject, p.sev)
 	}
 	payload, err = trust.Init(trust.Document{
 		Log:         trust.Log{Origin: evidence.DefaultOrigin, VKeys: []string{strings.TrimSpace(string(cp))}},
-		TimeSources: []trust.TimeSource{{Type: "cosignature/v1", VKey: strings.TrimSpace(string(wv))}},
+		TimeSources: sources,
 		Approvers:   approvers,
 		Policy:      trust.Policy{CriticalApprovers: 2, MaxDays: 90},
 	})
@@ -353,14 +391,13 @@ func postRequest(t *testing.T, api, token, key, project string, envelope []byte)
 func approvalAPI(t *testing.T, st *store.Store, issuer string, tlsClient *http.Client, keys httpapi.ScanKeys, slog *serveLog) string {
 	t.Helper()
 	backed := postgresInventory{Store: st}
-	srv, err := httpapi.New(httpapi.Config{
+	cfg := httpapi.Config{
 		Issuer: issuer, Audience: "pqtrail", Now: time.Now, HTTPClient: tlsClient,
 		Directory: backed, Resources: backed, Inventory: backed,
 		Approvals: st, Keys: keys,
-		SignConsumption: slog.SignConsumption,
-		AppendSigned:    slog.AppendSigned,
-		WitnessTime:     slog.WitnessTime,
-	})
+	}
+	slog.configure(&cfg, t.Output())
+	srv, err := httpapi.New(cfg)
 	if err != nil {
 		t.Fatal(err)
 	}

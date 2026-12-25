@@ -14,7 +14,8 @@ import (
 )
 
 // profileDir is the directory under the policy root that holds the profiles,
-// one per directory: profiles/<name>/profile.json.
+// one per directory: profiles/<name>/profile.json, and
+// profiles/<name>@<version>/profile.json for later versions, as with packs.
 const profileDir = "profiles"
 
 // Profile is a named, versioned set of policy bundles.
@@ -26,14 +27,16 @@ type Profile struct {
 }
 
 // LoadProfile reads the profile spec, "name" or "name@version", from
-// policyRoot. A version that is given must be the one of the file.
+// policyRoot. A version that is given must be the one of the file. Without one
+// it is the version published first: "name" keeps its meaning.
 func LoadProfile(policyRoot, spec string) (*Profile, error) {
 	name, version, versioned := strings.Cut(spec, "@")
 	if !refNameRe.MatchString(name) || versioned && !refVersionRe.MatchString(version) {
 		return nil, fmt.Errorf("profile %q: want name or name@version", spec)
 	}
 	path := policyRoot
-	for _, part := range []string{profileDir, name, "profile.json"} {
+	dir := filepath.Base(versionDir(filepath.Join(policyRoot, profileDir), name, version))
+	for _, part := range []string{profileDir, dir, "profile.json"} {
 		path = filepath.Join(path, part)
 		fi, err := os.Lstat(path)
 		if err != nil {

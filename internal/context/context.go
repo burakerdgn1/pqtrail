@@ -392,8 +392,8 @@ func merge(a, b AssetContext) AssetContext {
 // without occurrences is resolved as one occurrence without location. The
 // asset context is the maximum over its occurrences (see merge);
 // quantum-vulnerable assets (mosca.Vulnerable) also get Mosca's inequality
-// for evaluationYear. A nil f is Default(); an invalid f is treated as
-// Default() too (Parse never returns one).
+// for evaluationYear, certificates and key files only with AnalyzeAllAssets. A
+// nil f is Default(); an invalid f is treated as Default() too (Parse never returns one).
 func Annotate(f *File, b *cbom.BOM, evaluationYear int) map[string]AssetContext {
 	return Analyze(f, b, evaluationYear).Assets
 }

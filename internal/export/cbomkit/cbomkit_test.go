@@ -210,7 +210,7 @@ func edgeCBOM(t *testing.T) []byte {
 
 func exportDir(t *testing.T, ref policy.Ref, evaluationDate string) string {
 	t.Helper()
-	files, err := Export(policyRoot, ref, evaluationDate)
+	files, err := Export(policyRoot, ref, Options{EvaluationDate: evaluationDate})
 	if err != nil {
 		t.Fatalf("Export: %v", err)
 	}
@@ -294,9 +294,11 @@ func pqtrailFindings(t *testing.T, ref policy.Ref, cbom []byte) map[triple]bool 
 // Every exported policy yields, for every CBOM, exactly pqtrail's findings,
 // in the shape CBOMkit's Java classes accept, and the same bytes each time.
 func TestFindingsMatchPqtrail(t *testing.T) {
+	t.Parallel()
 	boms := cboms(t)
 	for _, ref := range policyRefs(t) {
 		t.Run(ref.Name, func(t *testing.T) {
+			t.Parallel()
 			query := cbomkitQuery(t, ref.Name, exportDir(t, ref, date))
 			total := 0
 			for _, name := range sortedKeys(boms) {
@@ -401,6 +403,7 @@ func TestResults(t *testing.T) {
 // Classical asymmetric corpus assets must be quantum-vulnerable and nothing
 // else in every policy that reports on them.
 func TestCorpusAsymmetricAssets(t *testing.T) {
+	t.Parallel()
 	boms := cboms(t)
 	for _, ref := range policyRefs(t) {
 		query := cbomkitQuery(t, ref.Name, exportDir(t, ref, date))
@@ -465,11 +468,11 @@ func TestEvaluationDateFixedAtExport(t *testing.T) {
 
 func TestExportContents(t *testing.T) {
 	for _, ref := range policyRefs(t) {
-		a, err := Export(policyRoot, ref, date)
+		a, err := Export(policyRoot, ref, Options{EvaluationDate: date})
 		if err != nil {
 			t.Fatal(err)
 		}
-		b, err := Export(policyRoot, ref, date)
+		b, err := Export(policyRoot, ref, Options{EvaluationDate: date})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -484,7 +487,7 @@ func TestExportContents(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := []string{ManifestPath, FindingsPath(ref.Name), AdapterPath(ref.Name)}
+		want := []string{ManifestPath, ReadmePath, FindingsPath(ref.Name), AdapterPath(ref.Name)}
 		for p, content := range src {
 			if strings.HasSuffix(p, ".rego") && !strings.HasSuffix(p, "_test.rego") {
 				dst := "pqtrail/" + ref.Name + "/" + p
@@ -516,11 +519,11 @@ func TestExportContents(t *testing.T) {
 func TestExportRejects(t *testing.T) {
 	trRef := trPolicy(t)
 	for _, d := range []string{"", "2026-6-1", "2026-02-30", "2026-01-01T00:00:00Z"} {
-		if _, err := Export(policyRoot, trRef, d); err == nil {
+		if _, err := Export(policyRoot, trRef, Options{EvaluationDate: d}); err == nil {
 			t.Errorf("date %q accepted", d)
 		}
 	}
-	if _, err := Export(policyRoot, policy.Ref{Name: trRef.Name, Version: "1999-01"}, date); err == nil {
+	if _, err := Export(policyRoot, policy.Ref{Name: trRef.Name, Version: "1999-01"}, Options{EvaluationDate: date}); err == nil {
 		t.Error("wrong version accepted")
 	}
 
@@ -553,7 +556,7 @@ func TestExportRejects(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		_, err := Export(root, policy.Ref{Name: "p", Version: "1"}, date)
+		_, err := Export(root, policy.Ref{Name: "p", Version: "1"}, Options{EvaluationDate: date})
 		if tc.wantErr == "" && err != nil || tc.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tc.wantErr)) {
 			t.Errorf("%s: err = %v, want %q", name, err, tc.wantErr)
 		}
@@ -699,10 +702,31 @@ func send(t *testing.T, method, url, contentType string, body []byte) (int, []by
 	return resp.StatusCode, raw
 }
 
-// All exported policies side by side in a real OPA server, asked over HTTP
-// as OPAService.java does. CBOMkit itself is not involved.
+// The exported policies of each profile side by side in a real OPA server,
+// asked over HTTP as OPAService.java does. CBOMkit itself is not involved. Two
+// versions of one policy have the same name there and need two servers.
 func TestOPAServer(t *testing.T) {
-	refs := policyRefs(t)
+	served := map[policy.Ref]bool{}
+	for _, spec := range []string{"de-finance@2026-12", "de-finance@2027-01"} {
+		p, err := policy.LoadProfile(policyRoot, spec)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, ref := range p.Refs {
+			served[ref] = true
+		}
+		t.Run(spec, func(t *testing.T) { testOPAServer(t, p.Refs) })
+	}
+	// Versions that no profile uses any more are served alone: one server holds
+	// only one version of a policy.
+	for _, ref := range policyRefs(t) {
+		if !served[ref] {
+			t.Run(ref.String(), func(t *testing.T) { testOPAServer(t, []policy.Ref{ref}) })
+		}
+	}
+}
+
+func testOPAServer(t *testing.T, refs []policy.Ref) {
 	var dirs, bundleArgs []string
 	for _, ref := range refs {
 		dir := exportDir(t, ref, date)
@@ -760,7 +784,7 @@ func TestOPAServer(t *testing.T) {
 // of anything but findings.
 func TestQueriedPackageHoldsOnlyFindings(t *testing.T) {
 	trRef := trPolicy(t)
-	files, err := Export(policyRoot, trRef, date)
+	files, err := Export(policyRoot, trRef, Options{EvaluationDate: date})
 	if err != nil {
 		t.Fatal(err)
 	}

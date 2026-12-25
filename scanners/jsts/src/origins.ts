@@ -136,7 +136,7 @@ export function moduleOrigin(spec: string): Origin | undefined {
       return { mod: 'node:http2', path: [] };
     case 'isomorphic-webcrypto':
     case 'uncrypto':
-      return { mod: 'webcrypto', path: [] };
+      return { mod: spec, path: [] };
   }
   if (PACKAGES.has(spec) || NODE_CRYPTO_COMPATIBLE.has(spec)) return { mod: spec, path: [] };
   for (const p of PREFIXES) if (spec === p || spec.startsWith(`${p}/`)) return { mod: p, path: [] };
@@ -162,6 +162,12 @@ export function extend(o: Origin, prop: string): Origin | undefined {
     if (prop === 'subtle') return { mod: 'webcrypto', path: ['subtle'] };
   }
   if (o.mod === '@peculiar/webcrypto' && prop === 'crypto' && o.path.length === 0) return { mod: 'webcrypto', path: [] };
+  // uncrypto / isomorphic-webcrypto: default export is the WebCrypto object; `crypto` is the named export.
+  if ((o.mod === 'uncrypto' || o.mod === 'isomorphic-webcrypto') && o.path.length === 0) {
+    if (prop === 'crypto') return { mod: 'webcrypto', path: [] };
+    if (prop === 'subtle') return { mod: 'webcrypto', path: ['subtle'] };
+    if (prop === 'getRandomValues') return { mod: 'webcrypto', path: ['getRandomValues'] };
+  }
   if (o.mod === 'webcrypto' && prop === 'webkitSubtle' && o.path.length === 0) return { mod: 'webcrypto', path: ['subtle'] };
   // node-forge exposes two names for some namespaces.
   if (o.mod === 'node-forge') {

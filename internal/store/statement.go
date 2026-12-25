@@ -121,10 +121,13 @@ func (s *Store) reserveStatement(ctx context.Context, conn *pgx.Conn, kind, subj
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 	var current []byte
+	var currentProject *string
 	err = tx.QueryRow(ctx, `
-SELECT leaf FROM statement_pending
-WHERE kind = $1 AND subject_id = $2`, kind, subject).Scan(&current)
+SELECT leaf, project_id FROM statement_pending
+WHERE kind = $1 AND subject_id = $2`, kind, subject).Scan(&current, &currentProject)
 	switch {
+	case err == nil && project != nil && (currentProject == nil || *currentProject != *project):
+		return fmt.Errorf("%w: %s project", ErrConflict, kind)
 	case err == nil && bytes.Equal(current, leaf):
 		landed, err := s.settleSameLeaf(ctx, tx, kind, subject, current)
 		if err != nil {
@@ -133,6 +136,8 @@ WHERE kind = $1 AND subject_id = $2`, kind, subject).Scan(&current)
 		if landed != nil {
 			return landed
 		}
+	case err == nil && samePayload(current, leaf):
+		return &PendingEnvelope{Envelope: bytes.Clone(current)}
 	case err == nil:
 		return fmt.Errorf("%w: %s", ErrConflict, kind)
 	case !errors.Is(err, pgx.ErrNoRows):
@@ -161,25 +166,35 @@ VALUES ($1, $2, $3, $4)`, kind, subject, leaf, project)
 // so the caller can reserve it again. A missing or failing lookup leaves the
 // row in place and does not tell the caller to append.
 func (s *Store) settleSameLeaf(ctx context.Context, tx pgx.Tx, kind, subject string, leaf []byte) (*landedStatement, error) {
-	lookup := s.boundLog()
-	if lookup == nil {
-		return nil, ErrStatementPending
-	}
-	index, ok, err := lookup(ctx, leaf)
+	index, ok, err := s.findLeaf(ctx, kind, leaf)
 	if err != nil {
-		return nil, fmt.Errorf("store: %s: %w", kind, err)
+		return nil, err
 	}
 	if ok {
-		n, err := int64Index(index)
-		if err != nil {
-			return nil, err
-		}
-		return &landedStatement{index: n}, nil
+		return &landedStatement{index: index}, nil
 	}
 	if _, err := tx.Exec(ctx, deleteStatement, kind, subject, leaf); err != nil {
 		return nil, fmt.Errorf("store: %s: %w", kind, err)
 	}
 	return nil, nil
+}
+
+// findLeaf looks a pending leaf up in the log. An error, also for a store
+// without a lookup, does not mean that the leaf is absent.
+func (s *Store) findLeaf(ctx context.Context, kind string, leaf []byte) (int64, bool, error) {
+	lookup := s.boundLog()
+	if lookup == nil {
+		return 0, false, ErrStatementPending
+	}
+	found, ok, err := lookup(ctx, leaf)
+	if err != nil {
+		return 0, false, fmt.Errorf("store: %s: %w", kind, err)
+	}
+	if !ok {
+		return 0, false, nil
+	}
+	index, err := int64Index(found)
+	return index, err == nil, err
 }
 
 func commitStatement(ctx context.Context, conn *pgx.Conn, kind, subject string, leaf []byte, index int64, insert func(context.Context, pgx.Tx, int64) error) error {

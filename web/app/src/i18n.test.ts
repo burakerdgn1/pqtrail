@@ -21,6 +21,18 @@ describe("i18n", () => {
     expect(t("de", "couldNotVerify")).toBe("Konnte nicht verifiziert werden");
   });
 
+  it("labels server data that was not compared in English and German", () => {
+    expect(t("en", "serverData")).toBe("server data, not verified");
+    expect(t("de", "serverData")).toBe("Serverdaten, nicht geprüft");
+  });
+
+  it("names the decision notes in English and German", () => {
+    expect(t("en", "noteConsumed")).toBe("consumed: action already applied");
+    expect(t("de", "noteConsumed")).toBe("verbraucht: Aktion bereits ausgeführt");
+    expect(t("en", "noteUnmatched")).toBe("unmatched: finding not in this scan");
+    expect(t("de", "noteUnmatched")).toBe("nicht zugeordnet: Befund nicht in diesem Scan");
+  });
+
   it("says a self-declaration without a date has no time", () => {
     expect(t("en", "selfDeclaredNoTime").toLowerCase()).toContain("self-declared");
     expect(t("en", "selfDeclaredNoTime").toLowerCase()).toContain("no time");

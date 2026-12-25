@@ -34,14 +34,15 @@ var (
 )
 
 func (s *Server) postApprovalRequest(w http.ResponseWriter, r *http.Request) {
-	var req CreateApprovalRequest
-	// kind and reason are accepted by the contract and ignored. The envelope is the request.
-	if err := decodeBody(r, &req); err != nil || req.Envelope == nil || *req.Envelope == "" {
-		writeProblem(w, http.StatusBadRequest, "Bad Request", "invalid envelope")
+	// The gate authorized this value. Reading the body again could name another project.
+	req, ok := approvalRequestFrom(r)
+	if !ok {
+		writeProblem(w, http.StatusBadRequest, "Bad Request", "invalid approval request")
 		return
 	}
-	if req.ProjectID == "" {
-		writeProblem(w, http.StatusBadRequest, "Bad Request", "invalid approval request")
+	// kind and reason are accepted by the contract and ignored. The envelope is the request.
+	if req.Envelope == nil || *req.Envelope == "" {
+		writeProblem(w, http.StatusBadRequest, "Bad Request", "invalid envelope")
 		return
 	}
 	doc, digest, err := s.currentTrust(r.Context())
@@ -74,8 +75,10 @@ func (s *Server) postApprovalRequest(w http.ResponseWriter, r *http.Request) {
 		writeProblem(w, http.StatusInternalServerError, "Internal Server Error", "store unavailable")
 		return
 	}
-	id, err := s.approvals.PutRequest(r.Context(), req.ProjectID, envBytes, func(ctx context.Context) (uint64, error) {
-		return s.appendSigned(ctx, envBytes)
+	var id string
+	err = s.putLogged(r.Context(), envBytes, func(envelope []byte, appendFn appendFunc) (err error) {
+		id, err = s.approvals.PutRequest(r.Context(), req.ProjectID, envelope, appendFn)
+		return err
 	})
 	if err != nil {
 		writeApprovalErr(w, err)
@@ -111,8 +114,10 @@ func (s *Server) postApproval(w http.ResponseWriter, r *http.Request, requestID 
 		writeProblem(w, http.StatusInternalServerError, "Internal Server Error", "store unavailable")
 		return
 	}
-	id, err := s.approvals.PutApproval(r.Context(), requestID, raw, func(ctx context.Context) (uint64, error) {
-		return s.appendSigned(ctx, raw)
+	var id string
+	err = s.putLogged(r.Context(), raw, func(envelope []byte, appendFn appendFunc) (err error) {
+		id, err = s.approvals.PutApproval(r.Context(), requestID, envelope, appendFn)
+		return err
 	})
 	if err != nil {
 		writeApprovalErr(w, err)
@@ -164,8 +169,8 @@ func (s *Server) postConsume(w http.ResponseWriter, r *http.Request, approvalID 
 		writeProblem(w, http.StatusInternalServerError, "Internal Server Error", "store unavailable")
 		return
 	}
-	err = s.approvals.Consume(r.Context(), requestID, leaf, func(ctx context.Context) (uint64, error) {
-		return s.appendSigned(ctx, leaf)
+	err = s.putLogged(r.Context(), leaf, func(leaf []byte, appendFn appendFunc) error {
+		return s.approvals.Consume(r.Context(), requestID, leaf, appendFn)
 	})
 	if err != nil {
 		writeApprovalErr(w, err)
@@ -201,14 +206,50 @@ func (s *Server) postRevocation(w http.ResponseWriter, r *http.Request, approval
 		writeProblem(w, http.StatusInternalServerError, "Internal Server Error", "store unavailable")
 		return
 	}
-	err = s.approvals.PutRevocation(r.Context(), approvalID, raw, func(ctx context.Context) (uint64, error) {
-		return s.appendSigned(ctx, raw)
+	err = s.putLogged(r.Context(), raw, func(envelope []byte, appendFn appendFunc) error {
+		return s.approvals.PutRevocation(r.Context(), approvalID, envelope, appendFn)
 	})
 	if err != nil {
 		writeApprovalErr(w, err)
 		return
 	}
 	writeJSON(w, http.StatusAccepted, Accepted{Id: approvalID})
+}
+
+type appendFunc = func(context.Context) (uint64, error)
+
+// putLogged runs putOnce. When an earlier request with the same statement got
+// no answer, the store holds that request's envelope, and putLogged finishes
+// the write with it: the log then has the statement once.
+func (s *Server) putLogged(ctx context.Context, envelope []byte, put func([]byte, appendFunc) error) error {
+	err := s.putOnce(ctx, envelope, put)
+	var pending *store.PendingEnvelope
+	if errors.As(err, &pending) {
+		return s.putOnce(ctx, pending.Envelope, put)
+	}
+	return err
+}
+
+// putOnce runs put, a store write that appends envelope to the log, and then
+// the Logged hook if the entry is in the log: put appended it, whatever failed
+// afterwards, or put found it there and succeeded. A client that hangs up stops
+// neither the append, whose outcome would then be unknown, nor the hook. If the
+// append fails, its outcome is unknown, and the LogUnknown hook runs instead.
+func (s *Server) putOnce(ctx context.Context, envelope []byte, put func([]byte, appendFunc) error) error {
+	appended, unknown := false, false
+	err := put(envelope, func(ctx context.Context) (uint64, error) {
+		index, err := s.appendSigned(context.WithoutCancel(ctx), envelope)
+		appended, unknown = err == nil, err != nil
+		return index, err
+	})
+	hook := s.logged
+	if unknown {
+		hook = s.logUnknown
+	}
+	if hook != nil && (appended || unknown || err == nil) {
+		hook(context.WithoutCancel(ctx))
+	}
+	return err
 }
 
 func (s *Server) getTrust(w http.ResponseWriter, r *http.Request) {
@@ -383,6 +424,8 @@ func writeApprovalErr(w http.ResponseWriter, err error) {
 		writeProblem(w, http.StatusForbidden, "Forbidden", "revocation not permitted")
 	case errors.Is(err, store.ErrConflict):
 		writeProblem(w, http.StatusConflict, "Conflict", "conflict")
+	case errors.Is(err, store.ErrRevoked):
+		writeProblem(w, http.StatusConflict, "Conflict", "approval revoked")
 	case errors.Is(err, store.ErrRevocationPending):
 		writeProblem(w, http.StatusConflict, "Conflict", "revocation pending")
 	case errors.Is(err, store.ErrStatementPending):

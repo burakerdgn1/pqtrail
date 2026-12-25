@@ -6,6 +6,7 @@ package mosca
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 
 	"pqtrail/internal/cbom"
@@ -159,4 +160,50 @@ func isClassical(name string) bool {
 		}
 	}
 	return false
+}
+
+// The rule for assets that are no algorithms (certificates, key files,
+// protocols) mirrors quantum_vulnerable in policy/*/classify.rego: their names
+// are free text. TestMoscaAgreesOnNonAlgorithms compares the two.
+var (
+	classicalFamilies = map[string]bool{
+		"RSASSA-PKCS1": true, "RSASSA-PSS": true, "RSAES-OAEP": true, "RSAES-PKCS1": true,
+		"ECDSA": true, "ECDH": true, "EDDSA": true, "FFDH": true, "DSA": true, "ECIES": true,
+		"ELGAMAL": true, "MQV": true, "X3DH": true, "BLS": true,
+	}
+	symmetricPrimitives = map[string]bool{
+		"ae": true, "block-cipher": true, "drbg": true, "hash": true, "kdf": true,
+		"key-wrap": true, "mac": true, "stream-cipher": true, "xof": true,
+	}
+	classicalStart = regexp.MustCompile(`^(?:RSA|ECDSA|ECDH|ECIES|ECMQV|ELGAMAL|DSA(?:$|-)|DH(?:$|-)|FFDH|DHE(?:$|-)|(?:X25519|X448|ED25519|ED448|EDDSA)$)`)
+	pqSignature    = regexp.MustCompile(`(?:ML|SLH|FN)-?DSA`)
+	classicalToken = regexp.MustCompile(`(?:^|[^A-Z0-9]|WITH)(?:RSA(?:SSA|ES)?|ECDHE?|ECDSA|ECIES|ECMQV|EDDSA|ED25519|ED448|X25519|X448|ELGAMAL|FFDHE?|DHE?|DIFFIE-?HELLMAN|DSA)(?:[^A-Z]|$)`)
+)
+
+// VulnerableNonAlgorithm reports whether c is a certificate, key material or a
+// protocol whose name or algorithm fields show a classical asymmetric scheme.
+// Vulnerable does not look at those: evidence of older pack versions depends on
+// that.
+func VulnerableNonAlgorithm(c *cbom.Component) bool {
+	if c == nil || c.CryptoProperties == nil || c.CryptoProperties.AssetType == "" || c.CryptoProperties.AssetType == "algorithm" {
+		return false
+	}
+	name := strings.ToUpper(strings.TrimSpace(c.Name))
+	if name == "UNRESOLVED" || slices.ContainsFunc(c.Properties, func(p cbom.Property) bool {
+		return p.Name == cbom.PropResolution && p.Value == "unresolved"
+	}) {
+		return false
+	}
+	var ap cbom.AlgorithmProperties
+	if c.CryptoProperties.AlgorithmProperties != nil {
+		ap = *c.CryptoProperties.AlgorithmProperties
+	}
+	name = strings.ReplaceAll(name, "_", "-")
+	if classicalFamilies[strings.ToUpper(ap.AlgorithmFamily)] || classicalStart.MatchString(name) {
+		return true
+	}
+	if symmetricPrimitives[strings.ToLower(ap.Primitive)] {
+		return false
+	}
+	return ap.EllipticCurve != "" || ap.Curve != "" || classicalToken.MatchString(pqSignature.ReplaceAllString(name, ""))
 }

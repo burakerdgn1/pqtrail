@@ -23,8 +23,16 @@ const (
 	maxAttempts      = 3
 )
 
-// ErrRefused reports that the witness could not or would not cosign.
-var ErrRefused = errors.New("witness: no cosignature")
+var (
+	// ErrRefused reports that the witness could not or would not cosign. The
+	// two errors below come together with it and say why.
+	ErrRefused = errors.New("witness: no cosignature")
+	// ErrUnreachable reports that no working witness answered.
+	ErrUnreachable = errors.New("witness unreachable")
+	// ErrBehind reports that the witness has cosigned entries which this log
+	// does not have: it is an old copy, it was rolled back, or it is a fork.
+	ErrBehind = errors.New("the witness has seen a longer or another log")
+)
 
 // Client asks a witness server for cosignatures. It implements
 // evidence.Cosigner.
@@ -73,7 +81,7 @@ func (c *Client) Cosign(ctx context.Context, checkpoint []byte, size uint64, pro
 
 		status, ctype, resp, err := c.post(ctx, body.Bytes())
 		if err != nil {
-			return nil, fmt.Errorf("%w: %w", ErrRefused, err)
+			return nil, fmt.Errorf("%w: %w: %w", ErrRefused, ErrUnreachable, err)
 		}
 		switch {
 		case status == http.StatusOK:
@@ -83,8 +91,12 @@ func (c *Client) Cosign(ctx context.Context, checkpoint []byte, size uint64, pro
 				return nil, fmt.Errorf("%w: %w", ErrRefused, err)
 			}
 			if old > size {
-				return nil, fmt.Errorf("%w: it has seen %d entries, this log has %d (log rolled back or forked)", ErrRefused, old, size)
+				return nil, fmt.Errorf("%w: %w: it has seen %d entries, this log has %d (log rolled back or forked)", ErrRefused, ErrBehind, old, size)
 			}
+		case status == http.StatusUnprocessableEntity:
+			return nil, fmt.Errorf("%w: %w: status %d: %.200q", ErrRefused, ErrBehind, status, resp)
+		case status >= http.StatusInternalServerError:
+			return nil, fmt.Errorf("%w: %w: status %d: %.200q", ErrRefused, ErrUnreachable, status, resp)
 		default:
 			return nil, fmt.Errorf("%w: status %d: %.200q", ErrRefused, status, resp)
 		}

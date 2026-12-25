@@ -175,7 +175,7 @@ func TestOtherFormatIsNotCalledTampering(t *testing.T) {
 	for _, bad := range []string{
 		strings.Replace(good, Version, "pqtrail-evaluations/v9", 1),
 		strings.Replace(good, Version, "pqtrail-evaluations/v0.1", 1),
-		`{"new":1,"version":"pqtrail-evaluations/v0.4"}`, // unknown members of a later format
+		`{"new":1,"version":"pqtrail-evaluations/v0.5"}`, // unknown members of a later format
 	} {
 		_, err := Parse([]byte(bad))
 		if !errors.Is(err, ErrFormat) || errors.Is(err, ErrMalformed) {

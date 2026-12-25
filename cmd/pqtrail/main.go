@@ -10,6 +10,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"maps"
 	"os"
 	"path/filepath"
@@ -17,6 +18,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"pqtrail/internal/cbom"
@@ -54,20 +56,20 @@ const usage = `usage:
   pqtrail approve [--server URL] --log DIR --log-keys DIR --keys DIR --trust FILE --trust-root sha256:HEX
                --request FILE --out FILE
   pqtrail revoke [--server URL] --log DIR --log-keys DIR --keys DIR --trust FILE --trust-root sha256:HEX
-               --request FILE --out FILE
+               --request FILE --witness-url URL --witness VKEYFILE --out FILE
   pqtrail consume --server URL --token TOKEN --approval-id ID --parameters-digest sha256:HEX
   pqtrail migrate --repo DIR --out DIR (--findings FILE | --cbom FILE --evaluation FILE)
                [--playbooks DIR] [--client auto|rules|fake|ollama] [--ollama-url URL]
   pqtrail migrate apply --repo DIR --patch FILE --database-url URL --approval-id ID
-               --log DIR --witness VKEY --witness-url URL [--keys DIR]
+               --log DIR (--witness VKEYFILE --witness-url URL)... [--keys DIR] [--max-age DURATION]
   pqtrail rescan --prev DIR --next DIR --log DIR --out DIR [--keys DIR]
-  pqtrail hybrid --tls-targets FILE [--policy-root DIR] [--date YYYY-MM-DD]
+  pqtrail hybrid --tls-targets FILE [--policy tr-02102-2@VERSION] [--policy-root DIR] [--date YYYY-MM-DD]
   pqtrail verify <bundle.json> --log DIR [--keys DIR] [--extract DIR]
                [--diff-statement FILE --prev-bundle FILE --new-bundle FILE]
                [--expect-target NAME] [--expect-commit HASH]
                [--reevaluate [--policy NAME@VERSION ...]]
                [--witness VKEYFILE]... [--max-age DURATION] [--allow-legacy]
-               [--trust-root sha256:HEX]
+               [--trust-root sha256:HEX] [--max-evidence-skew DURATION]
   pqtrail trust init --out FILE --log-origin ORIGIN --log-vkey FILE...
                --approver DIR --id ID --issuer URL --subject SUB --max-severity SEV
                [--time-source FILE]... [--critical-approvers N] [--max-days N]
@@ -78,7 +80,7 @@ const usage = `usage:
   pqtrail trust verify --trust-root sha256:HEX FILE...
   pqtrail witness keygen --dir DIR --name NAME
   pqtrail witness serve --dir DIR --state FILE --log-keys DIR... [--init] [--listen ADDR]
-  pqtrail export cbomkit --policy NAME@VERSION --out DIR [--date YYYY-MM-DD]
+  pqtrail export cbomkit --policy NAME@VERSION --out DIR [--date YYYY-MM-DD] [--source-commit HASH]
   pqtrail server migrate --database-url URL
   pqtrail server rebuild --database-url URL --log DIR
   pqtrail server serve [--listen ADDR] --issuer URL --audience AUD --database-url URL --ed25519 FILE --mldsa65 FILE --checkpoint FILE [--trust-root sha256:HEX] [--log DIR --log-keys DIR --witness-url URL] [--witness VKEYFILE]...
@@ -255,9 +257,13 @@ func cmdScan(ctx context.Context, args []string, stdout, stderr io.Writer) error
 	fs.Var(&decisions, "decision", "logged decision envelope; repeatable, in bundle order")
 	fs.Var(&trustFiles, "trust", "trust envelope, version 1 first; repeatable; required with --decision")
 	trustRoot := fs.String("trust-root", "", "out-of-band sha256 of trust version 1; required with --decision")
+	maxSkew := fs.Duration("max-evidence-skew", verify.DefaultMaxEvidenceSkew, "with decisions: how far the report's evidence time may lie before the witness time")
 	pos, err := parse(fs, args)
 	if err != nil {
 		return err
+	}
+	if *maxSkew < 0 {
+		return usageError{"--max-evidence-skew must not be negative"}
 	}
 	overridden := *date != time.Now().UTC().Format("2006-01-02")
 	if overridden {
@@ -475,7 +481,7 @@ func cmdScan(ctx context.Context, args []string, stdout, stderr io.Writer) error
 	} else {
 		din := make([]evidence.DecisionInput, len(decided.envs))
 		for i := range decided.envs {
-			din[i] = evidence.DecisionInput{Envelope: decided.envs[i], LogIndex: decided.indexes[i]}
+			din[i] = evidence.DecisionInput{Envelope: decided.envs[i], LogIndex: decided.indexes[i], Checkpoint: decided.older[i]}
 		}
 		bundle, err = evidence.BuildDecisionBundle(ctx, lg, inputs, carried, din, decided.rawTrust, cosigners...)
 	}
@@ -501,6 +507,25 @@ func cmdScan(ctx context.Context, args []string, stdout, stderr io.Writer) error
 	if _, _, err := checkedEvaluation(ver); err != nil {
 		return fmt.Errorf("the new evidence does not verify: %w", err)
 	}
+	var notes, warnings []string
+	var checks []verify.Check
+	if decided != nil {
+		if err := checkNewDecisions(decided, ver, *maxSkew); err != nil {
+			return fmt.Errorf("the new evidence does not verify, nothing was written: %w", err)
+		}
+		if err := checkLoggedRevocations(ctx, ver, *logDir, *trustRoot, v); err != nil {
+			return fmt.Errorf("the new evidence does not verify, nothing was written: %w; pass the revocation with --decision", err)
+		}
+		repeated, legacy, err := checkLoggedConsumptions(ctx, ver, *logDir, *trustRoot, v)
+		if err != nil {
+			return fmt.Errorf("the new evidence does not verify, nothing was written: %w", err)
+		}
+		reason, n, err := decisionSetVerdict(ver, *trustRoot, v, *policyRoot, set)
+		if err != nil {
+			return fmt.Errorf("the new evidence does not verify, nothing was written: %w", err)
+		}
+		notes, warnings, checks = append(n, repeated...), legacy, decisionValidity(nil, "", reason)
+	}
 
 	if err := os.MkdirAll(*outDir, 0o750); err != nil {
 		return err
@@ -516,6 +541,12 @@ func cmdScan(ctx context.Context, args []string, stdout, stderr io.Writer) error
 	assets := len(cbom.CryptoAssets(b))
 	fmt.Fprintf(stdout, "scanned %s (commit %s)\n  crypto assets: %d\n  findings: %s\n  cbom %s\n  result %s\n  wrote %s/{cbom.json,evaluation.json,report.md,roadmap.json,roadmap.md,bundle.json}\n",
 		safe(a.Target), orNone(a.Commit), assets, counts(total), a.CBOMDigest, a.Eval.Digest, *outDir)
+	printNotes(stdout, notes, warnings)
+	// The bundle stays as evidence that the decision no longer holds, but the
+	// exit code is the one verify gives for it.
+	if err := failedChecks(checks); err != nil {
+		return fmt.Errorf("%w; the evidence was written to %s", err, safe(*outDir))
+	}
 	return nil
 }
 
@@ -539,6 +570,7 @@ func cmdExport(args []string, stdout io.Writer) error {
 	pol := fs.String("policy", "", "policy NAME@VERSION")
 	outDir := fs.String("out", "", "new or empty output directory")
 	date := fs.String("date", time.Now().UTC().Format("2006-01-02"), "evaluation date fixed in the exported bundle (UTC)")
+	sourceCommit := fs.String("source-commit", "", "full pqtrail commit hash (40 lower-case hex digits) to name in the exported README")
 	policyRoot := fs.String("policy-root", locatePolicyRoot(), "directory containing policy bundles")
 	pos, err := parse(fs, args)
 	if err != nil {
@@ -547,6 +579,13 @@ func cmdExport(args []string, stdout io.Writer) error {
 	if len(pos) != 1 || pos[0] != "cbomkit" || *pol == "" || *outDir == "" {
 		return usageError{"need the format cbomkit, --policy and --out"}
 	}
+	// An empty value is most likely an unset shell variable: do not silently
+	// export a README without the commit.
+	emptyCommit := false
+	fs.Visit(func(f *flag.Flag) { emptyCommit = emptyCommit || f.Name == "source-commit" && *sourceCommit == "" })
+	if emptyCommit {
+		return usageError{"--source-commit is empty"}
+	}
 	if *policyRoot == "" {
 		return errors.New("policy directory not found next to the pqtrail binary; pass --policy-root")
 	}
@@ -554,7 +593,7 @@ func cmdExport(args []string, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	files, err := cbomkit.Export(*policyRoot, ref, *date)
+	files, err := cbomkit.Export(*policyRoot, ref, cbomkit.Options{EvaluationDate: *date, SourceCommit: *sourceCommit})
 	if err != nil {
 		return err
 	}
@@ -572,7 +611,7 @@ func cmdVerify(ctx context.Context, args []string, stdout, _ io.Writer) error {
 	reeval := fs.Bool("reevaluate", false, "re-run the policy evaluation and compare result digests")
 	var pol stringList
 	fs.Var(&pol, "policy", "with --reevaluate: require these policies NAME@VERSION (repeatable; default: the recorded ones)")
-	extract := fs.String("extract", "", "write the verified artifacts (cbom.json, evaluation.json, report.md) from the bundle to DIR")
+	extract := fs.String("extract", "", "write the verified artifacts (cbom.json, evaluation.json, report.md) from the bundle to DIR, which must be new or empty")
 	policyRoot := fs.String("policy-root", locatePolicyRoot(), "directory containing policy bundles")
 	expCommit := fs.String("expect-commit", "", "fail unless the signed CBOM statement names this commit")
 	expTarget := fs.String("expect-target", "", "fail unless the signed CBOM statement names this target")
@@ -584,15 +623,27 @@ func cmdVerify(ctx context.Context, args []string, stdout, _ io.Writer) error {
 	diffStmt := fs.String("diff-statement", "", "signed and logged rescan-diff statement.dsse.json to check against two bundles")
 	prevBundle := fs.String("prev-bundle", "", "previous scan bundle.json")
 	newBundle := fs.String("new-bundle", "", "new scan bundle.json")
+	maxSkew := fs.Duration("max-evidence-skew", verify.DefaultMaxEvidenceSkew, "with decisions: how far the report's evidence time may lie before the witness time")
 	pos, err := parse(fs, args)
 	if err != nil {
 		return err
 	}
 	if *diffStmt != "" || *prevBundle != "" || *newBundle != "" {
+		if err := onlyDiffOptions(fs, pos); err != nil {
+			return err
+		}
 		return verifyDiffCLI(ctx, stdout, *logDir, *keys, witnesses, *diffStmt, *prevBundle, *newBundle)
+	}
+	if *maxSkew < 0 {
+		return usageError{"--max-evidence-skew must not be negative"}
 	}
 	if len(pos) != 1 || *logDir == "" {
 		return usageError{"need <bundle.json> and --log"}
+	}
+	if *extract != "" {
+		if err := checkNewDir(*extract); err != nil {
+			return err
+		}
 	}
 	if *maxAge < 0 || *maxAge > 0 && len(witnesses) == 0 {
 		return usageError{"--max-age needs a positive duration and --witness"}
@@ -639,32 +690,40 @@ func cmdVerify(ctx context.Context, args []string, stdout, _ io.Writer) error {
 		printVerifyReport(stdout, checks, paths)
 		return err
 	}
-	if err := checkDecisionSet(ver, *trustRoot, v, *policyRoot, set); err != nil {
+	err = checkDecisionSet(ver, *trustRoot, v, *policyRoot, set, *maxSkew)
+	if err == nil {
+		err = checkLoggedRevocations(ctx, ver, *logDir, *trustRoot, v)
+	}
+	var repeated, warnings []string
+	if err == nil {
+		repeated, warnings, err = checkLoggedConsumptions(ctx, ver, *logDir, *trustRoot, v)
+	}
+	if err != nil {
 		if len(ver.Decisions) > 0 {
 			checks = markDecisionFailure(checks, ver, *trustRoot, v, err)
 		}
 		printVerifyReport(stdout, checks, paths)
 		return err
 	}
+	var notes []string
 	if len(ver.Decisions) == 0 {
 		checks = verify.SetCheck(checks, verify.CheckTrustChain, verify.CheckUnchecked, "", "")
 		checks = verify.SetCheck(checks, verify.CheckDecisionValidity, verify.CheckUnchecked, "", "")
 	} else {
 		checks = verify.SetCheck(checks, verify.CheckTrustChain, verify.CheckPassed, *trustRoot, "")
 		keyID := decisionValidityKeyID(ver)
-		valid, reason, err := decisionSetValid(ver, *trustRoot, v, *policyRoot, set)
+		var reason string
+		reason, notes, err = decisionSetVerdict(ver, *trustRoot, v, *policyRoot, set)
 		if err != nil {
 			checks = verify.SetCheck(checks, verify.CheckDecisionValidity, verify.CheckFailed, keyID, err.Error())
 			printVerifyReport(stdout, checks, paths)
 			return err
 		}
-		if valid {
-			checks = verify.SetCheck(checks, verify.CheckDecisionValidity, verify.CheckPassed, keyID, "")
-		} else {
-			checks = verify.SetCheck(checks, verify.CheckDecisionValidity, verify.CheckFailed, keyID, reason)
-		}
+		notes = append(notes, repeated...)
+		checks = decisionValidity(checks, keyID, reason)
 	}
 	printVerifyReport(stdout, checks, paths)
+	printNotes(stdout, notes, warnings)
 	if len(ver.Decisions) == 0 {
 		fmt.Fprintf(stdout, "OK signatures: Ed25519 (%s) and ML-DSA-65 (%s) on all %d envelopes\n", v.Ed25519KeyID(), v.MLDSA65KeyID(), len(ver.Entries))
 	} else {
@@ -676,29 +735,147 @@ func cmdVerify(ctx context.Context, args []string, stdout, _ io.Writer) error {
 		return err
 	}
 	fmt.Fprintln(stdout, "   note: only the bundle is verified; files next to it (e.g. out/report.md) are not. Use --extract to obtain the verified artifacts.")
-	if *extract != "" {
-		if err := os.MkdirAll(*extract, 0o750); err != nil {
-			return err
-		}
-		for name, file := range map[string]string{"cbom": "cbom.json", "evaluation": "evaluation.json", "report": "report.md"} {
-			data, ok := ver.Artifacts[name]
-			if !ok {
-				return fmt.Errorf("extract: bundle carries no %s artifact", name)
-			}
-			if err := os.WriteFile(filepath.Join(*extract, file), data, 0o644); err != nil { // #nosec G306 G703 -- public evidence, user-named directory
-				return err
-			}
-		}
-		fmt.Fprintf(stdout, "   extracted verified artifacts to %s\n", *extract)
-	}
 	if !*reeval {
 		fmt.Fprintln(stdout, "   note: the evaluation was not repeated and the report text was not reproduced; use --reevaluate")
+	} else {
+		if *policyRoot == "" {
+			return errors.New("reevaluate: policy directory not found next to the pqtrail binary; pass --policy-root")
+		}
+		if err := reevaluate(ctx, ver, pred, set, *policyRoot, pol, *trustRoot, v, stdout); err != nil {
+			return err
+		}
+	}
+	// Last gate: a failed check fails the command, and nothing is extracted.
+	if err := failedChecks(checks); err != nil {
+		return err
+	}
+	if *extract == "" {
 		return nil
 	}
-	if *policyRoot == "" {
-		return errors.New("reevaluate: policy directory not found next to the pqtrail binary; pass --policy-root")
+	return extractArtifacts(ver, *extract, stdout)
+}
+
+// onlyDiffOptions refuses what a --diff-statement run would not apply.
+func onlyDiffOptions(fs *flag.FlagSet, pos []string) error {
+	ignored := slices.Clone(pos)
+	fs.Visit(func(f *flag.Flag) {
+		switch f.Name {
+		case "diff-statement", "prev-bundle", "new-bundle", "log", "keys", "witness":
+		default:
+			ignored = append(ignored, "--"+f.Name)
+		}
+	})
+	if len(ignored) == 0 {
+		return nil
 	}
-	return reevaluate(ctx, ver, pred, set, *policyRoot, pol, *trustRoot, v, stdout)
+	return usageError{"--diff-statement checks only the diff statement; it cannot be combined with " + strings.Join(ignored, ", ")}
+}
+
+// checkNewDir refuses an --extract target that holds anything, so that old
+// files are never taken for the extracted ones. The working directory is
+// refused because the rename would replace it under the caller's shell.
+func checkNewDir(dir string) error {
+	info, err := os.Stat(dir)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return usageError{fmt.Sprintf("--extract %s is not a directory", dir)}
+	}
+	if wd, err := os.Stat("."); err == nil && os.SameFile(wd, info) {
+		return usageError{"--extract cannot be the working directory; name a new one"}
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return err
+	}
+	if len(entries) > 0 {
+		return usageError{fmt.Sprintf("--extract %s is not empty; name a new or empty directory", dir)}
+	}
+	return nil
+}
+
+// failedChecks names every check that failed, or returns nil.
+func failedChecks(checks []verify.Check) error {
+	var failed []string
+	for _, c := range checks {
+		if c.Result != verify.CheckFailed {
+			continue
+		}
+		name := c.Name
+		if c.Code != "" {
+			name += " (" + c.Code + ")"
+		}
+		failed = append(failed, name)
+	}
+	if len(failed) == 0 {
+		return nil
+	}
+	return fmt.Errorf("failed checks: %s", strings.Join(failed, ", "))
+}
+
+// extractArtifacts writes the verified artifacts, all or none.
+func extractArtifacts(ver *evidence.Verified, dir string, stdout io.Writer) error {
+	files := map[string][]byte{}
+	for name, file := range map[string]string{"cbom": "cbom.json", "evaluation": "evaluation.json", "report": "report.md"} {
+		data, ok := ver.Artifacts[name]
+		if !ok {
+			return fmt.Errorf("extract: bundle carries no %s artifact", name)
+		}
+		files[file] = data
+	}
+	if err := writeNewDir(dir, files); err != nil {
+		return fmt.Errorf("extract: %w", err)
+	}
+	fmt.Fprintf(stdout, "   extracted verified artifacts to %s\n", dir)
+	return nil
+}
+
+// writeNewDir writes files to a staging directory next to dir and renames it
+// to dir, which must be missing or empty. After an error dir is as it was. An
+// existing dir keeps its mode; its parent must be writable for the rename.
+func writeNewDir(dir string, files map[string][]byte) (err error) {
+	if dir, err = filepath.Abs(dir); err != nil {
+		return err
+	}
+	var mode fs.FileMode
+	if target, err := filepath.EvalSymlinks(dir); err == nil {
+		dir = target
+		info, err := os.Stat(dir)
+		if err != nil {
+			return err
+		}
+		mode = info.Mode().Perm()
+	}
+	parent := filepath.Dir(dir)
+	if err := os.MkdirAll(parent, 0o750); err != nil {
+		return err
+	}
+	tmp, err := os.MkdirTemp(parent, ".pqtrail-extract-")
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, os.RemoveAll(tmp)) }()
+	stage := filepath.Join(tmp, "out")
+	if err := os.Mkdir(stage, 0o750); err != nil {
+		return err
+	}
+	for name, data := range files {
+		if err := os.WriteFile(filepath.Join(stage, name), data, 0o644); err != nil { // #nosec G306 G703 -- public evidence, user-named directory
+			return err
+		}
+	}
+	if mode != 0 { // Mkdir would apply the umask
+		if err := os.Chmod(stage, mode); err != nil {
+			return err
+		}
+	}
+	// os.Rename refuses every existing directory. The system call replaces an
+	// empty one in the same step and fails on any other target.
+	return syscall.Rename(stage, dir)
 }
 
 func printChecks(stdout io.Writer, checks []verify.Check) {

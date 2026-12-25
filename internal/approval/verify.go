@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 
+	"encoding/json/jsontext"
 	json "encoding/json/v2"
 
 	"pqtrail/internal/evidence"
@@ -283,6 +284,14 @@ func decodeConsumption(st *evidence.Statement) (Consumption, error) {
 	var c Consumption
 	if err := decodePredicate(st.Predicate, &c); err != nil {
 		return Consumption{}, err
+	}
+	// "useID":"" and null decode to the same as no use id. Only its absence is
+	// the old format.
+	var member struct {
+		UseID jsontext.Value `json:"useID"`
+	}
+	if err := json.Unmarshal(st.Predicate, &member); err != nil || member.UseID != nil && c.UseID == "" {
+		return Consumption{}, fmt.Errorf("%w: useID", ErrMalformed)
 	}
 	if err := validateConsumption(&c, validateOpts{}); err != nil {
 		return Consumption{}, err

@@ -21,8 +21,10 @@ import (
 
 // PutRequest stores one verified approval-request envelope under projectID.
 // id is the hex SHA-256 of the canonical envelope. The same bytes return that
-// id and do not append again. appendFn runs only after a pending row commits
-// and returns the log index of envelope.
+// id and do not append again. The same statement under other signatures is a
+// *PendingEnvelope while it is pending, and ErrConflict once it is stored.
+// appendFn runs only after a pending row commits and returns the log index of
+// envelope.
 func (s *Store) PutRequest(ctx context.Context, projectID string, envelope []byte, appendFn func(context.Context) (uint64, error)) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", err
@@ -36,22 +38,24 @@ func (s *Store) PutRequest(ctx context.Context, projectID string, envelope []byt
 	envelope = bytes.Clone(envelope)
 	id := envelopeID(envelope)
 	err := s.withConn(ctx, func(conn *pgx.Conn) error {
-		idempotent, err := verifyRequest(ctx, conn, id, projectID, envelope)
-		if err != nil || idempotent {
-			return err
-		}
-		return finishStatement(ctx, s, conn, KindApprovalRequest, id, envelope, &projectID, appendFn,
-			func(ctx context.Context, tx pgx.Tx) error {
-				return matchRequest(ctx, tx, id, projectID, envelope)
-			},
-			func(ctx context.Context, tx pgx.Tx, _ int64) error {
-				err := insertApprovalRequest(ctx, tx, envelope, &projectID, false)
-				if isUnique(err) {
-					return matchRequest(ctx, tx, id, projectID, envelope)
-				}
+		return withPayloadLock(ctx, conn, KindApprovalRequest, envelope, func() error {
+			idempotent, err := verifyRequest(ctx, conn, id, projectID, envelope)
+			if err != nil || idempotent {
 				return err
-			},
-		)
+			}
+			return finishStatement(ctx, s, conn, KindApprovalRequest, id, envelope, &projectID, appendFn,
+				func(ctx context.Context, tx pgx.Tx) error {
+					return matchRequest(ctx, tx, id, projectID, envelope)
+				},
+				func(ctx context.Context, tx pgx.Tx, _ int64) error {
+					err := insertApprovalRequest(ctx, tx, envelope, &projectID, false)
+					if isUnique(err) {
+						return matchRequest(ctx, tx, id, projectID, envelope)
+					}
+					return err
+				},
+			)
+		})
 	})
 	if err != nil {
 		return "", err
@@ -90,6 +94,9 @@ func verifyRequest(ctx context.Context, conn *pgx.Conn, id, projectID string, en
 	if _, err := time.ParseInLocation(time.DateOnly, req.Expires, time.UTC); err != nil {
 		return false, fmt.Errorf("store: request expires: %w", err)
 	}
+	if err := otherPending(ctx, tx, KindApprovalRequest, envelope); err != nil {
+		return false, err
+	}
 	ids, err := requestIDsByDigest(ctx, tx, evidence.DigestOf(env.Payload))
 	if err != nil {
 		return false, err
@@ -111,7 +118,9 @@ func verifyRequest(ctx context.Context, conn *pgx.Conn, id, projectID string, en
 // requestID is the approval_requests primary key named by the path.
 // The envelope's request digest must resolve to that same id.
 // id is the hex SHA-256 of the canonical envelope. The same bytes return that
-// id and do not append again. appendFn runs only after a pending row commits.
+// id and do not append again. The same statement under other signatures is a
+// *PendingEnvelope while it is pending; once it is stored, its id is returned
+// and nothing is appended. appendFn runs only after a pending row commits.
 func (s *Store) PutApproval(ctx context.Context, requestID string, envelope []byte, appendFn func(context.Context) (uint64, error)) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", err
@@ -125,28 +134,34 @@ func (s *Store) PutApproval(ctx context.Context, requestID string, envelope []by
 	envelope = bytes.Clone(envelope)
 	id := envelopeID(envelope)
 	err := s.withConn(ctx, func(conn *pgx.Conn) error {
-		idempotent, err := verifyApproval(ctx, conn, id, requestID, envelope)
-		if err != nil || idempotent {
-			return err
-		}
-		return finishStatement(ctx, s, conn, KindApproval, id, envelope, nil, appendFn,
-			func(ctx context.Context, tx pgx.Tx) error {
-				if err := matchApproval(ctx, tx, id, envelope); err != nil {
-					return err
-				}
-				return approvalForRequest(ctx, tx, id, requestID)
-			},
-			func(ctx context.Context, tx pgx.Tx, _ int64) error {
-				err := insertApprovalRow(ctx, tx, envelope, false)
-				if isUnique(err) {
+		return withPayloadLock(ctx, conn, KindApproval, envelope, func() error {
+			stored, err := verifyApproval(ctx, conn, id, requestID, envelope)
+			if err != nil {
+				return err
+			}
+			if stored != "" {
+				id = stored
+				return nil
+			}
+			return finishStatement(ctx, s, conn, KindApproval, id, envelope, nil, appendFn,
+				func(ctx context.Context, tx pgx.Tx) error {
 					if err := matchApproval(ctx, tx, id, envelope); err != nil {
 						return err
 					}
 					return approvalForRequest(ctx, tx, id, requestID)
-				}
-				return err
-			},
-		)
+				},
+				func(ctx context.Context, tx pgx.Tx, _ int64) error {
+					err := insertApprovalRow(ctx, tx, envelope, false)
+					if isUnique(err) {
+						if err := matchApproval(ctx, tx, id, envelope); err != nil {
+							return err
+						}
+						return approvalForRequest(ctx, tx, id, requestID)
+					}
+					return err
+				},
+			)
+		})
 	})
 	if err != nil {
 		return "", err
@@ -155,41 +170,71 @@ func (s *Store) PutApproval(ctx context.Context, requestID string, envelope []by
 }
 
 // verifyApproval checks the envelope before a pending slot is taken.
-// idempotent is true when this envelope is already stored for requestID.
-func verifyApproval(ctx context.Context, conn *pgx.Conn, id, requestID string, envelope []byte) (bool, error) {
+// The returned id is of the stored approval with the same statement, or empty.
+func verifyApproval(ctx context.Context, conn *pgx.Conn, id, requestID string, envelope []byte) (string, error) {
 	tx, err := conn.Begin(ctx)
 	if err != nil {
-		return false, fmt.Errorf("store: approval: %w", err)
+		return "", fmt.Errorf("store: approval: %w", err)
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 	switch err := matchApproval(ctx, tx, id, envelope); {
 	case err == nil:
 		if err := approvalForRequest(ctx, tx, id, requestID); err != nil {
-			return false, err
+			return "", err
 		}
-		return true, nil
+		return id, nil
 	case !errors.Is(err, errAbsent):
-		return false, err
+		return "", err
 	}
 	env, doc, digest, err := openHuman(ctx, tx, envelope)
 	if err != nil {
-		return false, err
+		return "", err
 	}
 	pred, _, err := approval.OpenApproval(env, doc)
 	if err != nil {
-		return false, fmt.Errorf("store: approval: %w", err)
+		return "", fmt.Errorf("store: approval: %w", err)
 	}
 	if err := sameTrust(pred.TrustDigest, digest, "approval"); err != nil {
-		return false, err
+		return "", err
 	}
 	found, err := findRequest(ctx, tx, pred.RequestDigest)
 	if err != nil {
-		return false, err
+		return "", err
 	}
 	if found != requestID {
-		return false, fmt.Errorf("%w: approval", ErrTarget)
+		return "", fmt.Errorf("%w: approval", ErrTarget)
 	}
-	return false, nil
+	if err := otherPending(ctx, tx, KindApproval, envelope); err != nil {
+		return "", err
+	}
+	return sameApproval(ctx, tx, requestID, pred.Approver.ID, envelope)
+}
+
+// sameApproval returns the id of a stored approval with the statement of
+// envelope, whatever its signatures. It is empty when there is none.
+func sameApproval(ctx context.Context, tx pgx.Tx, requestID, approver string, envelope []byte) (string, error) {
+	rows, err := tx.Query(ctx, `
+SELECT id, envelope FROM approvals
+WHERE request_id = $1 AND approver = $2
+ORDER BY id`, requestID, approver)
+	if err != nil {
+		return "", fmt.Errorf("store: approval: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id string
+		var raw []byte
+		if err := rows.Scan(&id, &raw); err != nil {
+			return "", fmt.Errorf("store: approval: %w", err)
+		}
+		if samePayload(raw, envelope) {
+			return id, nil
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return "", fmt.Errorf("store: approval: %w", err)
+	}
+	return "", nil
 }
 
 // PutRevocation stores one verified revocation of the request behind approvalID
@@ -197,6 +242,9 @@ func verifyApproval(ctx context.Context, conn *pgx.Conn, id, requestID string, e
 // approval's request. An under-powered signer is refused before a pending
 // slot is taken and before append. appendFn returns the log index of envelope
 // and runs only after the pending row commits. A consumed request is still recorded.
+// A pending revocation with the same statement but other signatures is a
+// *PendingEnvelope. While a consumption of the request is being logged, the call
+// waits up to LockWait and then is ErrStatementPending: nothing was appended.
 func (s *Store) PutRevocation(ctx context.Context, approvalID string, envelope []byte, appendFn func(context.Context) (uint64, error)) error {
 	if err := ctx.Err(); err != nil {
 		return err
@@ -211,8 +259,9 @@ func (s *Store) PutRevocation(ctx context.Context, approvalID string, envelope [
 			return err
 		}
 		// The consume lock is held until this revocation commits or append
-		// returns, so Consume cannot append while the pending row exists.
-		if _, err := conn.Exec(ctx, lockSession, requestID); err != nil {
+		// returns, so Consume cannot append while the pending row exists and
+		// ClaimPatchApply cannot claim between its check and its insert.
+		if err := waitForLock(ctx, conn, lockSession, requestID); err != nil {
 			return fmt.Errorf("store: revocation: %w", err)
 		}
 		defer func() {

@@ -42,6 +42,12 @@ const Version = "pqtrail-evaluations/v0.2"
 // reproduce byte for byte.
 const VersionProfile = "pqtrail-evaluations/v0.3"
 
+// VersionAllAssets is the format of a set in which Mosca's inequality also
+// applies to certificates, key material and protocols. A pack version asks for that in its data.json, so
+// that sets of the older pack versions keep their format and still reproduce.
+// The member profile is optional.
+const VersionAllAssets = "pqtrail-evaluations/v0.4"
+
 const versionPrefix = "pqtrail-evaluations/"
 
 // MaxPolicies bounds the number of policies in one set.
@@ -191,7 +197,19 @@ func Run(ctx context.Context, root string, refs []policy.Ref, in Input) (*Outcom
 		return nil, err
 	}
 	ctxDigest := digest(canonCtx)
-	analysis := bomcontext.Analyze(in.Context, b, day.Year())
+	bundles := make([]*policy.Bundle, len(refs))
+	allAssets := false
+	for i, r := range refs {
+		if bundles[i], err = policy.Load(root, r); err != nil {
+			return nil, err
+		}
+		allAssets = allAssets || bundles[i].MoscaAllAssets
+	}
+	analyze := bomcontext.Analyze
+	if allAssets {
+		analyze = bomcontext.AnalyzeAllAssets
+	}
+	analysis := analyze(in.Context, b, day.Year())
 	params := policy.Params{
 		ProtectionNeed: need,
 		Context:        bomcontext.PolicyInput(in.Context, analysis.Assets),
@@ -206,11 +224,10 @@ func Run(ctx context.Context, root string, refs []policy.Ref, in Input) (*Outcom
 		}
 		set.Version, set.Profile = VersionProfile, in.Profile
 	}
-	for _, r := range refs {
-		bundle, err := policy.Load(root, r)
-		if err != nil {
-			return nil, err
-		}
+	if allAssets {
+		set.Version = VersionAllAssets
+	}
+	for _, bundle := range bundles {
 		res, err := policy.EvaluateWith(ctx, bundle, in.BOM, in.BOMDigest, in.Date, params)
 		if err != nil {
 			return nil, err
@@ -249,6 +266,10 @@ func (s *Set) canonical() ([]byte, error) {
 	return jcs.Canonicalize(raw)
 }
 
+func knownVersion(v string) bool {
+	return v == Version || v == VersionProfile || v == VersionAllAssets
+}
+
 // Parse strictly decodes an evaluation set: canonical JSON, no unknown or
 // duplicate members, results sorted by unique policy name, one date, engine,
 // CBOM and protection need for all, and a context matching its digest.
@@ -267,18 +288,18 @@ func Parse(raw []byte) (*Set, error) {
 	if err := json.Unmarshal(raw, &head); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrMalformed, err)
 	}
-	if head.Version != Version && head.Version != VersionProfile && strings.HasPrefix(head.Version, versionPrefix) {
+	if !knownVersion(head.Version) && strings.HasPrefix(head.Version, versionPrefix) {
 		return nil, fmt.Errorf("%w: the evidence uses %q, this pqtrail %q; re-evaluate it with the pqtrail version that produced it. This does not mean that the evidence was altered", ErrFormat, head.Version, Version)
 	}
 	var s Set
 	if err := json.Unmarshal(raw, &s, json.RejectUnknownMembers(true)); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrMalformed, err)
 	}
-	if s.Version != Version && s.Version != VersionProfile {
+	if !knownVersion(s.Version) {
 		return nil, fmt.Errorf("%w: version %q, want %q", ErrMalformed, s.Version, Version)
 	}
-	if (s.Version == VersionProfile) != (s.Profile != nil) {
-		return nil, fmt.Errorf("%w: a profile belongs to version %q and only to it", ErrMalformed, VersionProfile)
+	if s.Version != VersionAllAssets && (s.Version == VersionProfile) != (s.Profile != nil) {
+		return nil, fmt.Errorf("%w: a set of version %q has no profile, one of %q has one", ErrMalformed, Version, VersionProfile)
 	}
 	if p := s.Profile; p != nil && (p.Name == "" || p.Version == "" || !strings.HasPrefix(p.Digest, "sha256:") || len(p.Digest) != len("sha256:")+64) {
 		return nil, fmt.Errorf("%w: incomplete profile", ErrMalformed)

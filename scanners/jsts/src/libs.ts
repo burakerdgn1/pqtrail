@@ -41,7 +41,7 @@ function cryptoJsHash(v: Val | undefined): string | undefined {
 function cryptoJsKeyBits(an: Analyzer, key: ts.Expression | undefined, optsExpr: ts.Expression | undefined): number | undefined {
   if (!key) return undefined;
   const v = an.evaluate(key);
-  if (v?.k === 'bytes') return aesBits(an, v, ['wordarray']);
+  if (v?.k === 'bytes') return aesBits(an, v, ['wordarray', 'buffer', 'u8', 'arraybuffer']);
   const x = unwrap(key);
   const text =
     v?.k === 'str' ||
@@ -144,8 +144,8 @@ const SODIUM: [RegExp, () => Asset[]][] = [
   [/^crypto_aead_xchacha20poly1305_ietf_(?:encrypt|decrypt|keygen)$/, () => [A.streamAsset('XChaCha20-Poly1305')]],
   [/^crypto_aead_chacha20poly1305_(?:ietf_)?(?:encrypt|decrypt|keygen)$/, () => [A.streamAsset('ChaCha20-Poly1305')]],
   [/^crypto_aead_aes256gcm_(?:encrypt|decrypt|keygen)$/, () => [A.aesAsset(256, 'gcm')]],
-  [/^crypto_secretbox_(?:easy|open_easy|detached|open_detached|keygen)$/, () => [XSALSA()]],
-  [/^crypto_box_(?:easy|open_easy|detached|open_detached|seal|seal_open)$/, () => [A.x25519Asset(), XSALSA()]],
+  [/^crypto_secretbox(?:_(?:easy|open_easy|open|detached|open_detached|keygen))?$/, () => [XSALSA()]],
+  [/^crypto_box(?:_(?:easy|open_easy|open|detached|open_detached|seal|seal_open))?$/, () => [A.x25519Asset(), XSALSA()]],
   [/^crypto_box_(?:easy|open_easy)_afternm$/, () => [XSALSA()]],
   [/^crypto_box_(?:keypair|seed_keypair|beforenm)$/, () => [A.x25519Asset()]],
   [/^crypto_(?:kx_(?:keypair|seed_keypair|client_session_keys|server_session_keys)|scalarmult)$/, () => [A.x25519Asset()]],
@@ -220,7 +220,7 @@ const nobleCiphers: Rule = (an, path, args) => {
   const f = path.length === 1 ? NOBLE_CIPHERS[path[0]!] : undefined;
   if (!f) return undefined;
   const key = args[0] && an.evaluate(args[0]);
-  return one(`@noble/ciphers.${path[0]}`, f(aesBits(an, key, ['u8', 'buffer'])));
+  return one(`@noble/ciphers.${path[0]}`, f(aesBits(an, key, ['u8', 'buffer', 'arraybuffer'])));
 };
 
 const PQ_METHODS = new Set(['keygen', 'sign', 'verify', 'encapsulate', 'decapsulate']);

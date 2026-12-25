@@ -1,6 +1,6 @@
 # Security policy
 
-pqtrail is in early development. It is not suitable for production use. GitHub source is public. v0.8.0 signed artifacts are on the public release.
+pqtrail is in early development. It is not suitable for production use. The source is public on GitHub. The current signed release is v0.8.0; fixes made after it are in no release yet.
 
 ## Reporting
 
@@ -23,4 +23,4 @@ The matching private key is not in this repository.
 
 ## Known limits
 
-The remaining-risk items in `docs/threat-model.md` are known limits. A signed GitHub release, provenance, and CBOM must stand together. If one is missing, do not call it a verifiable release. The signature uses a local cosign key (`--tlog-upload=false`). Verification uses `--insecure-ignore-tlog`. There is no Rekor transparency. Provenance is a local record, not SLSA Build L3. The project's own CBOM is a JS/TS scan, not a Go inventory.
+The remaining-risk items in `docs/threat-model.md` are known limits. A release counts as verified only when the checksums, the signatures, the provenance and the CBOM are all there and `scripts/verify-release.sh` passes with the SHA-256 of `cosign.pub` as its fourth argument. Take that value from the README, not from the download: a key that comes with the files proves nothing about them. The signature uses a local cosign key (`--tlog-upload=false`). Verification uses `--insecure-ignore-tlog`. There is no Rekor transparency. Provenance is a local record, not SLSA Build L3. The project's own CBOM is a JS/TS scan, not a Go inventory.

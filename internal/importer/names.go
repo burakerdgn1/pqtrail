@@ -477,13 +477,54 @@ var (
 	aesBits   = []string{"", "128", "192", "256"}
 )
 
+// propCdxgenPrimitive is where cdxgen writes what an algorithm is used for. It
+// has one component per algorithm name and one such property per use, and
+// names an HMAC after its digest: crypto.createHmac("sha256") becomes
+// "sha-256" with the digest's OID and the value "hmac"; createHash gives
+// "hash" (cdxgen 12.9.3, lib/helpers/cbomutils.js
+// mergeAlgorithmComponentUsage, lib/helpers/analyzer.js).
+const propCdxgenPrimitive = "cdx:crypto:primitive"
+
+func cdxgenPrimitives(props []cbom.Property) []string {
+	var out []string
+	for _, p := range props {
+		if p.Name == propCdxgenPrimitive && !slices.Contains(out, p.Value) {
+			out = append(out, p.Value)
+		}
+	}
+	return out
+}
+
 // canonicalAlgorithm returns the canonical form of an imported algorithm, or
-// an error that says why the mapping is not certain.
-func canonicalAlgorithm(name string, cp *cbom.CryptoProperties) (canon, map[string]string, error) {
+// an error that says why the mapping is not certain. cdxgen holds the values
+// of propCdxgenPrimitive.
+func canonicalAlgorithm(name string, cp *cbom.CryptoProperties, cdxgen []string) (canon, map[string]string, error) {
 	f, ok := parseName(name)
 	if !ok {
 		return canon{}, nil, fmt.Errorf("name not recognised")
 	}
+	if f.kind == "hash" && len(cdxgen) == 1 && cdxgen[0] == "hmac" {
+		// The OID is the digest's too, so it is compared before the change.
+		if o, ok := oidFacts[cp.OID]; cp.OID != "" && (!ok || o.kind != "hash" || o.hash != f.hash) {
+			return canon{}, nil, fmt.Errorf("OID %s does not belong to the digest %s", cp.OID, f.hash)
+		}
+		f.kind = "hmac"
+		if cp.OID != "" {
+			rest := *cp
+			rest.OID = ""
+			c, moved, err := canonicalFacts(f, &rest)
+			if err != nil {
+				return canon{}, nil, err
+			}
+			moved["oid"] = cp.OID
+			return c, moved, nil
+		}
+	}
+	return canonicalFacts(f, cp)
+}
+
+// canonicalFacts is canonicalAlgorithm for a name that is already understood.
+func canonicalFacts(f facts, cp *cbom.CryptoProperties) (canon, map[string]string, error) {
 	if cp.OID != "" {
 		o, ok := oidFacts[cp.OID]
 		if !ok {
@@ -573,18 +614,21 @@ func canonicalAlgorithm(name string, cp *cbom.CryptoProperties) (canon, map[stri
 // oidFacts: the OIDs of internal/discover/keyfiles/oids.go (sources there)
 // that belong to a canonical name.
 var oidFacts = map[string]facts{
-	"1.2.840.113549.2.5":      {kind: "hash", hash: "MD5"},
-	"1.3.14.3.2.26":           {kind: "hash", hash: "SHA-1"},
-	"2.16.840.1.101.3.4.2.1":  {kind: "hash", hash: "SHA-256"},
-	"2.16.840.1.101.3.4.2.2":  {kind: "hash", hash: "SHA-384"},
-	"2.16.840.1.101.3.4.2.3":  {kind: "hash", hash: "SHA-512"},
-	"2.16.840.1.101.3.4.2.4":  {kind: "hash", hash: "SHA-224"},
-	"2.16.840.1.101.3.4.2.5":  {kind: "hash", hash: "SHA-512/224"},
-	"2.16.840.1.101.3.4.2.6":  {kind: "hash", hash: "SHA-512/256"},
-	"2.16.840.1.101.3.4.2.7":  {kind: "hash", hash: "SHA3-224"},
-	"2.16.840.1.101.3.4.2.8":  {kind: "hash", hash: "SHA3-256"},
-	"2.16.840.1.101.3.4.2.9":  {kind: "hash", hash: "SHA3-384"},
-	"2.16.840.1.101.3.4.2.10": {kind: "hash", hash: "SHA3-512"},
+	"1.2.840.113549.2.5": {kind: "hash", hash: "MD5"},
+	"1.3.14.3.2.26":      {kind: "hash", hash: "SHA-1"},
+	// Novell's arc. cdxgen 12.9.3 writes it for SHA-1 (data/crypto-oid.json,
+	// "sha-1", "Novell digest algorithm").
+	"2.16.840.1.113719.1.2.8.82": {kind: "hash", hash: "SHA-1"},
+	"2.16.840.1.101.3.4.2.1":     {kind: "hash", hash: "SHA-256"},
+	"2.16.840.1.101.3.4.2.2":     {kind: "hash", hash: "SHA-384"},
+	"2.16.840.1.101.3.4.2.3":     {kind: "hash", hash: "SHA-512"},
+	"2.16.840.1.101.3.4.2.4":     {kind: "hash", hash: "SHA-224"},
+	"2.16.840.1.101.3.4.2.5":     {kind: "hash", hash: "SHA-512/224"},
+	"2.16.840.1.101.3.4.2.6":     {kind: "hash", hash: "SHA-512/256"},
+	"2.16.840.1.101.3.4.2.7":     {kind: "hash", hash: "SHA3-224"},
+	"2.16.840.1.101.3.4.2.8":     {kind: "hash", hash: "SHA3-256"},
+	"2.16.840.1.101.3.4.2.9":     {kind: "hash", hash: "SHA3-384"},
+	"2.16.840.1.101.3.4.2.10":    {kind: "hash", hash: "SHA3-512"},
 
 	"1.2.840.113549.2.7":  {kind: "hmac", hash: "SHA-1"},
 	"1.2.840.113549.2.8":  {kind: "hmac", hash: "SHA-224"},

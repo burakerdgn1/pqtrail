@@ -2,8 +2,8 @@ package httpapi
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
-	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -40,7 +40,7 @@ func (s *Server) gate(next http.Handler) http.Handler {
 			writeProblem(w, http.StatusBadRequest, "Bad Request", "invalid body")
 			return
 		}
-		projectID, code := s.resolveProject(r, pattern, body)
+		at, code := s.resolveProject(r, pattern, body)
 		switch code {
 		case http.StatusBadRequest:
 			writeProblem(w, http.StatusBadRequest, "Bad Request", "invalid approval request")
@@ -54,13 +54,17 @@ func (s *Server) gate(next http.Handler) http.Handler {
 			writeProblem(w, http.StatusInternalServerError, "Internal Server Error", "directory unavailable")
 			return
 		}
-		if !rbac.Authorize(method, pattern, projectID, bindings) {
+		if !rbac.Authorize(method, pattern, at.projectID, bindings) {
 			writeProblem(w, http.StatusForbidden, "Forbidden", "forbidden")
 			return
 		}
 		r.Body = io.NopCloser(bytes.NewReader(body))
 		r.ContentLength = int64(len(body))
-		r = r.WithContext(withPrincipal(r.Context(), principal))
+		ctx := withPrincipal(r.Context(), principal)
+		if at.request != nil {
+			ctx = withApprovalRequest(ctx, *at.request)
+		}
+		r = r.WithContext(ctx)
 		if method == http.MethodPost {
 			s.servePost(w, r, principal, body, next)
 			return
@@ -83,66 +87,78 @@ func (s *Server) authenticate(w http.ResponseWriter, r *http.Request) (oidc.Prin
 	return principal, true
 }
 
-func (s *Server) resolveProject(r *http.Request, pattern string, body []byte) (string, int) {
+// target is what one call is authorized for. request is set only for the
+// approval-request route, whose project comes from the body: the handler
+// receives this decoded value and does not read the project a second time.
+type target struct {
+	projectID string
+	request   *CreateApprovalRequest
+}
+
+func (s *Server) resolveProject(r *http.Request, pattern string, body []byte) (target, int) {
 	switch pattern {
 	case "/healthz", "/readyz", "/v1/projects", "/v1/trust", "/v1/log/{path...}":
-		return "", 0
+		return target{}, 0
 	case "/v1/projects/{projectID}/scans",
 		"/v1/projects/{projectID}/assets",
 		"/v1/projects/{projectID}/findings",
 		"/v1/projects/{projectID}/history":
-		return r.PathValue("projectID"), 0
+		return target{projectID: r.PathValue("projectID")}, 0
 	case "/v1/approval-requests":
-		id, err := approvalProjectID(body)
+		req, err := decodeApprovalRequest(body)
 		if err != nil {
-			return "", http.StatusBadRequest
+			return target{}, http.StatusBadRequest
 		}
-		return id, 0
+		return target{projectID: req.ProjectID, request: &req}, 0
 	case "/v1/approval-requests/{requestID}/approvals":
 		id, ok := s.resources.ProjectForApprovalRequest(r.Context(), r.PathValue("requestID"))
 		if !ok {
-			return "", http.StatusNotFound
+			return target{}, http.StatusNotFound
 		}
-		return id, 0
+		return target{projectID: id}, 0
 	case "/v1/approvals/{approvalID}/consume", "/v1/approvals/{approvalID}/revocations":
 		id, ok := s.resources.ProjectForApproval(r.Context(), r.PathValue("approvalID"))
 		if !ok {
-			return "", http.StatusNotFound
+			return target{}, http.StatusNotFound
 		}
-		return id, 0
+		return target{projectID: id}, 0
 	case "/v1/scans/{scanID}/evidence-package":
 		id, ok := s.resources.ProjectForScan(r.Context(), r.PathValue("scanID"))
 		if !ok {
-			return "", http.StatusNotFound
+			return target{}, http.StatusNotFound
 		}
-		return id, 0
+		return target{projectID: id}, 0
 	default:
-		return "", http.StatusForbidden
+		return target{}, http.StatusForbidden
 	}
 }
 
-func approvalProjectID(body []byte) (string, error) {
-	dec := json.NewDecoder(bytes.NewReader(body))
-	dec.UseNumber()
-	var raw map[string]json.RawMessage
-	if err := dec.Decode(&raw); err != nil {
-		return "", errBadProject
+// decodeApprovalRequest reads the one body whose project decides access.
+// The project must be present and not empty.
+func decodeApprovalRequest(body []byte) (CreateApprovalRequest, error) {
+	var req CreateApprovalRequest
+	if err := decodeStrict(body, &req); err != nil {
+		return CreateApprovalRequest{}, err
 	}
-	if dec.More() {
-		return "", errBadProject
+	if req.ProjectID == "" {
+		return CreateApprovalRequest{}, errBadProject
 	}
-	field, ok := raw["projectID"]
-	if !ok || len(field) == 0 || field[0] != '"' {
-		return "", errBadProject
-	}
-	var id string
-	if err := json.Unmarshal(field, &id); err != nil || id == "" {
-		return "", errBadProject
-	}
-	return id, nil
+	return req, nil
 }
 
 var errBadProject = errors.New("httpapi: approval project")
+
+type approvalRequestKey struct{}
+
+func withApprovalRequest(ctx context.Context, req CreateApprovalRequest) context.Context {
+	return context.WithValue(ctx, approvalRequestKey{}, req)
+}
+
+// approvalRequestFrom returns the body the gate authorized.
+func approvalRequestFrom(r *http.Request) (CreateApprovalRequest, bool) {
+	req, ok := r.Context().Value(approvalRequestKey{}).(CreateApprovalRequest)
+	return req, ok && req.ProjectID != ""
+}
 
 type idemKey struct {
 	issuer  string

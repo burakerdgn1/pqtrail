@@ -12,9 +12,10 @@ pre { white-space: pre-wrap; }
 </head>
 <body>
 <h1>pqtrail wasm doğrulama</h1>
-<p>Sayfa bu klasördeki örnek paketi ve genel test anahtarlarını yerelde doğrular. Geçerli paketin tanık zamanı boştur; kararlar ayrıca geçersiz görünür. F4 düğmesi <code>f4-package.json</code> paketini kendi açık anahtarları ve tanık anahtarıyla doğrular.</p>
+<p>Sayfa bu klasördeki örnek paketi ve genel test anahtarlarını yerelde doğrular. Geçerli paketi bir test tanığı zamanlar; tanıksız örnekte paket bütündür, karar ise geçersiz görünür. F4 düğmesi <code>f4-package.json</code> paketini kendi açık anahtarları ve tanık anahtarıyla doğrular.</p>
 <p>Güven kökü: <code id="root"></code></p>
 <button id="good" type="button">geçerli örneği doğrula</button>
+<button id="unwitnessed" type="button">tanıksız örneği doğrula</button>
 <button id="f4" type="button">F4 paketini doğrula</button>
 <button id="artifact" type="button">CBOM özetindeki bir karakter bozulmuş</button>
 <button id="expiry" type="button">onay bitiş tarihi bozulmuş</button>
@@ -91,10 +92,10 @@ async function verifyWith(packageURL, keys) {
     shown = true;
     out.textContent = String(err && err.message ? err.message : err);
   });
-  const text = await waitForJSON(stdout);
+  const result = await waitForJSON(stdout);
   if (shown) { return; }
   shown = true;
-  out.textContent = text.trim() || "doğrulayıcı çıktı vermedi";
+  out.textContent = result.trim() || "doğrulayıcı çıktı vermedi";
 }
 
 function waitForJSON(stdout) {
@@ -116,13 +117,13 @@ function waitForJSON(stdout) {
   });
 }
 
-function verify(packageURL) {
+function verify(packageURL, witnesses) {
   return verifyWith(packageURL, {
     ed: "ed25519.pub",
     ml: "mldsa65.pub",
     checkpoint: "checkpoint.vkey",
     trustRoot: "trust-root",
-    witnesses: []
+    witnesses: witnesses || []
   });
 }
 
@@ -131,20 +132,21 @@ async function main() {
     const res = await fetch("pqtrail.wasm");
     if (!res.ok) { throw new Error("pqtrail.wasm yok; make çalıştırın"); }
     wasmModule = await WebAssembly.compile(await res.arrayBuffer());
-    await verify("valid-package.json");
+    await verify("valid-package.json", ["witness.vkey"]);
   } catch (err) {
     out.textContent = String(err && err.message ? err.message : err);
   }
 }
 
-function bind(id, url) {
+function bind(id, url, witnesses) {
   document.getElementById(id).addEventListener("click", function () {
-    verify(url).catch(function (err) {
+    verify(url, witnesses).catch(function (err) {
       out.textContent = String(err && err.message ? err.message : err);
     });
   });
 }
-bind("good", "valid-package.json");
+bind("good", "valid-package.json", ["witness.vkey"]);
+bind("unwitnessed", "unwitnessed-package.json");
 document.getElementById("f4").addEventListener("click", function () {
   verifyWith("f4-package.json", {
     ed: "f4-ed25519.pub",

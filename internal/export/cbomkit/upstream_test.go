@@ -5,30 +5,47 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"testing"
-
-	"pqtrail/internal/policy"
 )
 
 const upstreamBundle = "../../../docs/upstream/cbomkit/opa/tr_02102_1"
 const upstreamPatch = "../../../docs/upstream/cbomkit-tr-02102-1.patch"
 
+var readmeCommitRe = regexp.MustCompile(`--source-commit ([0-9a-f]{40})`)
+
+// The committed bundle is what the exporter writes today, file for file. The
+// source commit is read from its README, so that an export from another commit
+// needs no change here.
 func TestUpstreamTR021021BundleMatchesExport(t *testing.T) {
-	ref := policy.Ref{Name: "tr-02102-1", Version: "2026-01"}
-	files, err := Export(policyRoot, ref, "2026-12-19")
+	opts := Options{EvaluationDate: "2026-12-25"}
+	if raw, err := os.ReadFile(filepath.Join(upstreamBundle, ReadmePath)); err == nil {
+		if m := readmeCommitRe.FindSubmatch(raw); m != nil {
+			opts.SourceCommit = string(m[1])
+		}
+	}
+	files, err := Export(policyRoot, currentTR, opts)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(files) == 0 {
 		t.Fatal("export produced no files")
 	}
-	for path, want := range files {
-		got, err := os.ReadFile(filepath.Join(upstreamBundle, path))
-		if err != nil {
-			t.Fatalf("upstream bundle missing %s: %v", path, err)
+	committed, err := readBundle(upstreamBundle)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range sortedKeys(files) {
+		got, ok := committed[path]
+		if !ok {
+			t.Errorf("upstream bundle: missing %s", path)
+		} else if !bytes.Equal(got, files[path]) {
+			t.Errorf("upstream bundle: %s differs from export", path)
 		}
-		if !bytes.Equal(got, want) {
-			t.Fatalf("upstream bundle %s differs from export", path)
+	}
+	for _, path := range sortedKeys(committed) {
+		if _, ok := files[path]; !ok {
+			t.Errorf("upstream bundle: %s is not part of the export", path)
 		}
 	}
 }

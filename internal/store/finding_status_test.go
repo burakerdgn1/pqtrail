@@ -19,29 +19,82 @@ import (
 	"pqtrail/internal/verify"
 )
 
+// The stored time of a scan is the earliest cosignature by a witness the trust
+// file lists. The report's own time only has to agree with it (İ1-01).
 func TestFindingStatusEvidenceTime(t *testing.T) {
-	ok := &verify.Verified{Statements: map[string]*verify.Statement{
-		verify.EntryReport: {Predicate: []byte(`{"evidenceTime":"2026-03-01T23:50:00Z"}`)},
-	}}
-	got, yes := reportEvidenceTime(ok)
-	if !yes || !got.Equal(time.Date(2026, 3, 1, 23, 50, 0, 0, time.UTC)) {
-		t.Fatalf("witness %s ok %v", got, yes)
+	at := time.Date(2026, 3, 1, 23, 50, 0, 0, time.UTC)
+	listed := func(when time.Time) verify.WitnessStamp {
+		return verify.WitnessStamp{Name: "w", VKey: "listed", Time: when}
 	}
-	for _, raw := range []string{
-		`{"evidenceTime":"2026-03-01T23:50:00+00:00"}`,
-		`{"evidenceTime":"2026-03-01T23:50:00.5Z"}`,
-		`{"evidenceTime":""}`,
-		`{}`,
-	} {
-		v := &verify.Verified{Statements: map[string]*verify.Statement{
-			verify.EntryReport: {Predicate: []byte(raw)},
-		}}
-		if _, yes := reportEvidenceTime(v); yes {
-			t.Fatalf("accepted %s", raw)
+	foreign := func(when time.Time) verify.WitnessStamp {
+		return verify.WitnessStamp{Name: "w", VKey: "foreign", Time: when}
+	}
+	verified := func(predicate string, stamps ...verify.WitnessStamp) *verify.Verified {
+		return &verify.Verified{
+			Checkpoint: &verify.Checkpoint{Witnesses: stamps},
+			Statements: map[string]*verify.Statement{verify.EntryReport: {Predicate: []byte(predicate)}},
 		}
 	}
-	if _, yes := reportEvidenceTime(&verify.Verified{}); yes {
-		t.Fatal("missing report accepted")
+	const recorded = `{"evidenceTime":"2026-03-01T23:50:00Z"}`
+	for name, v := range map[string]*verify.Verified{
+		"one witness":           verified(recorded, listed(at)),
+		"later one added":       verified(recorded, listed(at), listed(at.Add(20*time.Minute))),
+		"later one first":       verified(recorded, listed(at.Add(20*time.Minute)), listed(at)),
+		"earlier foreign stamp": verified(recorded, foreign(at.Add(-time.Hour)), listed(at)),
+		"report one hour older": verified(`{"evidenceTime":"2026-03-01T22:50:00Z"}`, listed(at)),
+	} {
+		got := scanDecisionTime(v, []string{"listed"})
+		if got == nil || !got.Equal(at) {
+			t.Fatalf("%s: witness %v, want %s", name, got, at)
+		}
+	}
+	for name, v := range map[string]*verify.Verified{
+		"offset":                verified(`{"evidenceTime":"2026-03-01T23:50:00+00:00"}`, listed(at)),
+		"fraction":              verified(`{"evidenceTime":"2026-03-01T23:50:00.5Z"}`, listed(at)),
+		"empty":                 verified(`{"evidenceTime":""}`, listed(at)),
+		"absent":                verified(`{}`, listed(at)),
+		"no witness":            verified(recorded),
+		"unlisted witness only": verified(recorded, foreign(at)),
+		"report after witness":  verified(`{"evidenceTime":"2026-03-01T23:50:01Z"}`, listed(at)),
+		"report too old":        verified(`{"evidenceTime":"2026-03-01T22:49:59Z"}`, listed(at)),
+		"no report":             {Checkpoint: &verify.Checkpoint{Witnesses: []verify.WitnessStamp{listed(at)}}},
+		"nothing":               {},
+	} {
+		if got := scanDecisionTime(v, []string{"listed"}); got != nil {
+			t.Fatalf("%s: accepted with time %s", name, got)
+		}
+	}
+	if got := scanDecisionTime(verified(recorded, listed(at)), nil); got != nil {
+		t.Fatalf("no time source listed, got %s", got)
+	}
+}
+
+// The server is configured with the demo witness, but the stored trust file
+// does not list it in timeSources: its cosignature dates nothing.
+func TestIngestIgnoresWitnessOutsideTimeSources(t *testing.T) {
+	ctx := context.Background()
+	_, app, st := openReady(t, ctx)
+	conn := mustConnect(t, ctx, app)
+	defer func() { _ = conn.Close(ctx) }()
+	dir := filepath.Join("..", "..", "demo", "wasm-verify")
+	text := func(name string) string { return strings.TrimSpace(string(readDemo(t, filepath.Join(dir, name)))) }
+	if err := st.CreateProject(ctx, "f4demo", "f4 demo"); err != nil {
+		t.Fatal(err)
+	}
+	putTrust(t, ctx, st, trustWithSeverities(t, []string{"critical", "critical", "critical"}, 2))
+	if _, err := st.IngestScan(ctx, IngestScan{
+		ProjectID: "f4demo", Uploader: "demo", Package: readDemo(t, filepath.Join(dir, "f4-package.json")),
+		Ed25519PEM: text("f4-ed25519.pub") + "\n", MLDSA65PEM: text("f4-mldsa65.pub") + "\n", CheckpointVerifierKey: text("f4-checkpoint.vkey"),
+		TrustRoot: text("f4-trust-root"), Witnesses: []string{text("f4-witness.vkey")}, Now: time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	var stored *time.Time
+	if err := conn.QueryRow(ctx, `SELECT witness_time FROM scans WHERE project_id = 'f4demo'`).Scan(&stored); err != nil {
+		t.Fatal(err)
+	}
+	if stored != nil {
+		t.Fatalf("an unlisted witness dated the scan: %s", stored)
 	}
 }
 
@@ -247,9 +300,9 @@ func TestF4DemoPackageFindingStatus(t *testing.T) {
 	}
 
 	verified := demoVerified(t, string(pkgRaw), ed, ml, checkpoint, root, witness)
-	when, ok := reportEvidenceTime(verified)
-	if !ok {
-		t.Fatal("package report has no evidence time")
+	when, err := verify.DecisionTimeFrom(verified, verify.DefaultMaxEvidenceSkew, []string{witness})
+	if err != nil {
+		t.Fatal(err)
 	}
 	var stored *time.Time
 	if err := conn.QueryRow(ctx, `SELECT witness_time FROM scans WHERE project_id = 'f4demo'`).Scan(&stored); err != nil {

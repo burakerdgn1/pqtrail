@@ -1,15 +1,15 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/base64"
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
-	"strconv"
-	"strings"
 	"time"
 
 	"pqtrail/internal/approval"
@@ -21,6 +21,7 @@ import (
 	"pqtrail/internal/report"
 	"pqtrail/internal/trust"
 	"pqtrail/internal/verify"
+	policydata "pqtrail/policy"
 )
 
 const acceptedStatus = "kabul edildi"
@@ -33,8 +34,14 @@ type decisionSet struct {
 	rawTrust [][]byte
 	envs     []*evidence.Envelope
 	indexes  []uint64
-	// when is the evidence time T the report was rendered with.
+	// older[i] is a cosigned checkpoint that dates envs[i], a consumption, or nil.
+	older [][]byte
+	// when is the evidence time the report was rendered with.
 	when time.Time
+	// keys and input are what the report was rendered from, so the scan can
+	// repeat the decision at the time the bundle checkpoint was cosigned.
+	keys  []findingKey
+	input approval.Input
 }
 
 // loadTrustChain reads version-ordered trust envelopes, checks them against
@@ -171,9 +178,13 @@ func findingKeys(policyRoot string, bom *cbom.BOM, results []*policy.Result) ([]
 			})
 		}
 	}
-	files := map[string]map[string][]byte{}
+	files := map[policy.Ref]map[string][]byte{}
+	refs := map[string]policy.Ref{} // a set holds a policy once
+	for _, r := range results {
+		refs[r.Policy] = policy.Ref{Name: r.Policy, Version: r.PolicyVersion}
+	}
 	got, err := fingerprint.Keys(bom, findings, func(name string) (map[string][]byte, error) {
-		return policyFiles(files, policyRoot, name)
+		return policyFiles(files, policyRoot, refs[name])
 	})
 	if err != nil {
 		return nil, err
@@ -189,9 +200,9 @@ func findingKeys(policyRoot string, bom *cbom.BOM, results []*policy.Result) ([]
 // the digest stored in the signed evaluation. Fingerprints are not recomputed
 // on that path, so a different policy cannot silently change a decision.
 func matchRecordedPolicy(root string, results []*policy.Result) error {
-	cache := map[string]map[string][]byte{}
+	cache := map[policy.Ref]map[string][]byte{}
 	for _, r := range results {
-		files, err := policyFiles(cache, root, r.Policy)
+		files, err := policyFiles(cache, root, policy.Ref{Name: r.Policy, Version: r.PolicyVersion})
 		if err != nil {
 			return err
 		}
@@ -202,14 +213,18 @@ func matchRecordedPolicy(root string, results []*policy.Result) error {
 	return nil
 }
 
-func policyFiles(cache map[string]map[string][]byte, root, name string) (map[string][]byte, error) {
-	if got, ok := cache[name]; ok {
+// policyFiles reads the top-level files of a pack, keyed "<name>/<filename>".
+func policyFiles(cache map[policy.Ref]map[string][]byte, root string, ref policy.Ref) (map[string][]byte, error) {
+	if got, ok := cache[ref]; ok {
 		return got, nil
 	}
-	dir := filepath.Join(root, name)
+	if _, err := policy.ParseRef(ref.String()); err != nil { // the evidence names it
+		return nil, err
+	}
+	dir := policy.Dir(root, ref)
 	entries, err := os.ReadDir(dir)
 	if err != nil {
-		return nil, fmt.Errorf("policy %s: %w", name, err)
+		return nil, fmt.Errorf("policy %s: %w", ref, err)
 	}
 	files := map[string][]byte{}
 	for _, e := range entries {
@@ -220,33 +235,49 @@ func policyFiles(cache map[string]map[string][]byte, root, name string) (map[str
 		if err != nil {
 			return nil, err
 		}
-		files[name+"/"+e.Name()] = b
+		files[ref.Name+"/"+e.Name()] = b
 	}
-	cache[name] = files
+	if err := policydata.CheckVersion(files[ref.Name+"/data.json"], ref.Name, ref.Version); err != nil {
+		return nil, fmt.Errorf("%w: %w", fingerprint.ErrPolicyContent, err)
+	}
+	cache[ref] = files
 	return files, nil
 }
 
-// applyDecisions evaluates decisions at evidence time and marks accepted
-// findings. The evaluation result is not an input to the status, and this
-// function does not change it. warn receives one line per finding that cannot
-// be fingerprinted and per request that does not accept a finding.
-func applyDecisions(data *report.Data, keys []findingKey, in approval.Input, warn io.Writer) error {
+// findingRefs lists the findings that have a fingerprint, each one once.
+func findingRefs(keys []findingKey) ([]approval.FindingRef, error) {
 	refs := make([]approval.FindingRef, 0, len(keys))
 	seen := map[string]approval.FindingRef{}
 	for _, k := range keys {
 		if k.fp == "" {
-			fmt.Fprintf(warn, "warning: risk acceptance cannot cover this finding: %s\n", oneLine(k.unhashed))
 			continue
 		}
 		ref := approval.FindingRef{Fingerprint: k.fp, Severity: k.severity, Deadline: k.deadline}
 		if prev, ok := seen[k.fp]; ok {
 			if prev.Severity != ref.Severity || prev.Deadline != ref.Deadline {
-				return fmt.Errorf("fingerprint %s has two severities or deadlines", k.fp)
+				return nil, fmt.Errorf("fingerprint %s has two severities or deadlines", k.fp)
 			}
 			continue
 		}
 		seen[k.fp] = ref
 		refs = append(refs, ref)
+	}
+	return refs, nil
+}
+
+// applyDecisions evaluates decisions at evidence time and marks accepted
+// findings. The evaluation result is not an input to the status, and this
+// function does not change it. warn receives one line per finding that cannot
+// be fingerprinted and per risk acceptance whose status does not pass.
+func applyDecisions(data *report.Data, keys []findingKey, in approval.Input, warn io.Writer) error {
+	for _, k := range keys {
+		if k.fp == "" {
+			fmt.Fprintf(warn, "warning: risk acceptance cannot cover this finding: %s\n", oneLine(k.unhashed))
+		}
+	}
+	refs, err := findingRefs(keys)
+	if err != nil {
+		return err
 	}
 	in.Findings = refs
 	outcomes, err := approval.Evaluate(in)
@@ -259,7 +290,9 @@ func applyDecisions(data *report.Data, keys []findingKey, in approval.Input, war
 			continue
 		}
 		if o.Status != approval.StatusAccepted {
-			fmt.Fprintf(warn, "warning: request %s is %s\n", shortDigest(o.RequestDigest), o.Status)
+			if v := o.Verdict(); !v.Passes() {
+				fmt.Fprintf(warn, "warning: request %s is %s\n", shortDigest(o.RequestDigest), v)
+			}
 			continue
 		}
 		if _, ok := accepted[o.Fingerprint]; ok {
@@ -352,7 +385,12 @@ func markDecisionFailure(checks []verify.Check, ver *evidence.Verified, trustRoo
 		return verify.SetCheck(checks, verify.CheckTrustChain, verify.CheckFailed, trustRoot, decisionErrorCode(chainErr))
 	}
 	checks = verify.SetCheck(checks, verify.CheckTrustChain, verify.CheckPassed, trustRoot, "")
-	return verify.SetCheck(checks, verify.CheckDecisionValidity, verify.CheckFailed, decisionValidityKeyID(ver), code)
+	keyID := decisionValidityKeyID(ver)
+	var logged loggedDecisionError
+	if errors.As(err, &logged) {
+		keyID = logged.request
+	}
+	return verify.SetCheck(checks, verify.CheckDecisionValidity, verify.CheckFailed, keyID, code)
 }
 
 // decisionValidityKeyID is the request digest of the first verified request.
@@ -389,6 +427,17 @@ func decisionErrorCode(err error) string {
 		approval.ErrBadSignature,
 		approval.ErrMalformed,
 		approval.ErrTrustMismatch,
+		approval.ErrTwoConsumptions,
+		approval.ErrUnapprovedConsumption,
+		approval.ErrConsumptionNotWitnessed,
+		verify.ErrDecisionNotWitnessed,
+		verify.ErrEvidenceAfterWitness,
+		verify.ErrEvidenceTooOld,
+		verify.ErrRevokedInLog,
+		verify.ErrConsumedBeforeApproval,
+		verify.ErrMultipleConsumptions,
+		verify.ErrNoEvidenceTime,
+		verify.ErrBadEvidenceTime,
 	} {
 		if errors.Is(err, s) {
 			return s.Error()
@@ -397,10 +446,10 @@ func decisionErrorCode(err error) string {
 	return err.Error()
 }
 
-// checkDecisionSet verifies approver signatures, the trust binding and the
-// current finding severity of a bundle that carries decisions. A bundle
-// without decisions rejects a root.
-func checkDecisionSet(ver *evidence.Verified, trustRoot string, v *evidence.Verifier, policyRoot string, set *evalset.Set) error {
+// checkDecisionSet verifies approver signatures, the trust binding, the
+// current finding severity and the decision time of a bundle that carries
+// decisions. A bundle without decisions rejects a root.
+func checkDecisionSet(ver *evidence.Verified, trustRoot string, v *evidence.Verifier, policyRoot string, set *evalset.Set, maxSkew time.Duration) error {
 	if len(ver.Decisions) == 0 {
 		if trustRoot != "" {
 			return usageError{"--trust-root is for a bundle that carries decisions"}
@@ -432,61 +481,250 @@ func checkDecisionSet(ver *evidence.Verified, trustRoot string, v *evidence.Veri
 	if err != nil {
 		return err
 	}
-	if err := applyDecisions(&report.Data{Findings: make([]report.Finding, len(keys))}, keys, in, io.Discard); err != nil {
+	_, timeErr := verify.DecisionTime(ver, maxSkew)
+	err = applyDecisions(&report.Data{Findings: make([]report.Finding, len(keys))}, keys, in, io.Discard)
+	if err != nil {
 		return fmt.Errorf("decisions: %w", err)
+	}
+	if timeErr != nil {
+		return fmt.Errorf("decisions: %w", timeErr)
 	}
 	return nil
 }
 
-// decisionSetValid reports whether every evaluated request is accepted.
-// A revoked, expired or insufficient request is not a verify error; the
-// check line still has to say failed, matching the WASM decisionResults.
-func decisionSetValid(ver *evidence.Verified, trustRoot string, v *evidence.Verifier, policyRoot string, set *evalset.Set) (bool, string, error) {
+// decisionSetVerdict evaluates the decisions of ver and returns their
+// decisionVerdict. scan and verify both use it, so that they agree on a bundle.
+func decisionSetVerdict(ver *evidence.Verified, trustRoot string, v *evidence.Verifier, policyRoot string, set *evalset.Set) (reason string, notes []string, err error) {
 	raw, ok := ver.Artifacts[evidence.EntryCBOM]
 	if !ok {
-		return false, "", errors.New("decisions: bundle carries no CBOM artifact")
+		return "", nil, errors.New("decisions: bundle carries no CBOM artifact")
 	}
 	bom, err := cbom.Parse(raw)
 	if err != nil {
-		return false, "", err
+		return "", nil, err
 	}
 	keys, err := findingKeys(policyRoot, bom, set.Results)
 	if err != nil {
-		return false, "", err
+		return "", nil, err
 	}
 	in, err := decisionInput(ver, trustRoot, v)
 	if err != nil {
-		return false, "", err
+		return "", nil, err
 	}
-	refs := make([]approval.FindingRef, 0, len(keys))
-	seen := map[string]approval.FindingRef{}
-	for _, k := range keys {
-		if k.fp == "" {
-			continue
-		}
-		ref := approval.FindingRef{Fingerprint: k.fp, Severity: k.severity, Deadline: k.deadline}
-		if prev, ok := seen[k.fp]; ok {
-			if prev.Severity != ref.Severity || prev.Deadline != ref.Deadline {
-				return false, "", fmt.Errorf("fingerprint %s has two severities or deadlines", k.fp)
+	if in.Findings, err = findingRefs(keys); err != nil {
+		return "", nil, err
+	}
+	outcomes, err := approval.Evaluate(in)
+	if err != nil {
+		return "", nil, err
+	}
+	reason, notes = decisionVerdict(outcomes)
+	return reason, notes, nil
+}
+
+// decisionVerdict returns the first status that does not pass, or "" when all
+// pass, and one information line per request that passes without being
+// accepted. The WASM verifier uses the same approval.Outcome.Verdict.
+func decisionVerdict(outcomes []approval.Outcome) (reason string, notes []string) {
+	for _, o := range outcomes {
+		v := o.Verdict()
+		if !v.Passes() {
+			if reason == "" {
+				reason = cmp.Or(string(v), "unknown status")
 			}
 			continue
 		}
-		seen[k.fp] = ref
-		refs = append(refs, ref)
-	}
-	in.Findings = refs
-	outcomes, err := approval.Evaluate(in)
-	if err != nil {
-		return false, "", err
-	}
-	for _, o := range outcomes {
-		if o.Status != approval.StatusAccepted {
-			return false, string(o.Status), nil
+		if note := v.Note(); note != "" {
+			notes = append(notes, fmt.Sprintf("%s (request %s)", note, shortDigest(o.RequestDigest)))
 		}
 	}
-	return true, "", nil
+	return reason, notes
 }
 
+// decisionValidity is the check line of a verdict's reason.
+func decisionValidity(checks []verify.Check, keyID, reason string) []verify.Check {
+	if reason == "" {
+		return verify.SetCheck(checks, verify.CheckDecisionValidity, verify.CheckPassed, keyID, "")
+	}
+	return verify.SetCheck(checks, verify.CheckDecisionValidity, verify.CheckFailed, keyID, reason)
+}
+
+func printNotes(w io.Writer, notes, warnings []string) {
+	for _, n := range notes {
+		fmt.Fprintf(w, "   note: %s\n", n)
+	}
+	for _, n := range warnings {
+		fmt.Fprintf(w, "   warning: %s\n", n)
+	}
+}
+
+// logFiles reads log-relative paths below one directory.
+type logFiles struct{ fs.FS }
+
+func (l logFiles) Read(_ context.Context, p string) ([]byte, error) { return fs.ReadFile(l.FS, p) }
+
+// loggedDecisionError names the request about which the log says more than the
+// bundle.
+type loggedDecisionError struct {
+	request string
+	err     error
+}
+
+func (e loggedDecisionError) Error() string {
+	return fmt.Sprintf("decisions: %s: request %s", e.err, e.request)
+}
+
+func (e loggedDecisionError) Unwrap() error { return e.err }
+
+// checkLoggedConsumptions searches the log up to the bundle checkpoint for
+// every consumption of the actions in the bundle. The bundle may hold a later
+// one, or none: the first one must come after the approvals, and all must have
+// the same payload. As with revocations, a consumption counts whoever signed
+// it. Only the log owner writes the log, and it could otherwise spoil its own
+// signature.
+//
+// Records with one payload are one consumption: a retried request can log it
+// again. The payload holds the random id of the use, so a second use has
+// another one and fails, and so does one id for two requests. A record from
+// before use ids does not have it: there a second use looks like a repetition,
+// and a warning says so. The notes name every repetition.
+func checkLoggedConsumptions(ctx context.Context, ver *evidence.Verified, logDir, trustRoot string, v *evidence.Verifier) (notes, warnings []string, err error) {
+	actions := map[string]bool{}
+	for _, d := range ver.Decisions {
+		if d.Statement.PredicateType != approval.PredicateRequest {
+			continue
+		}
+		var r approval.Request
+		if err := d.Statement.DecodePredicate(&r); err != nil {
+			return nil, nil, err
+		}
+		if r.Kind == approval.KindAction {
+			actions[evidence.DigestOf(d.Envelope.Payload)] = true
+		}
+	}
+	if len(actions) == 0 {
+		return nil, nil, nil
+	}
+	found, err := verify.LoggedConsumptions(ctx, logFiles{os.DirFS(logDir)}, ver)
+	if err != nil {
+		return nil, nil, fmt.Errorf("searching the log for consumptions: %w", err)
+	}
+	in, err := decisionInput(ver, trustRoot, v)
+	if err != nil {
+		return nil, nil, err
+	}
+	payloads := map[string]string{} // of the first record per request
+	uses := map[string]string{}     // use id to request
+	legacy := map[string]bool{}
+	records := map[string]int{}
+	var requests []string // in log order
+	var again error
+	for _, c := range found { // in log order
+		if !actions[c.RequestDigest] {
+			continue
+		}
+		records[c.RequestDigest]++
+		if c.UseID == "" {
+			legacy[c.RequestDigest] = true
+		} else if other, ok := uses[c.UseID]; ok && other != c.RequestDigest {
+			if again == nil {
+				again = loggedDecisionError{c.RequestDigest, verify.ErrMultipleConsumptions}
+			}
+		} else {
+			uses[c.UseID] = c.RequestDigest
+		}
+		payload := evidence.DigestOf(c.Envelope.Payload)
+		if first, ok := payloads[c.RequestDigest]; ok {
+			if payload != first && again == nil {
+				again = loggedDecisionError{c.RequestDigest, verify.ErrMultipleConsumptions}
+			}
+			continue
+		}
+		payloads[c.RequestDigest] = payload
+		requests = append(requests, c.RequestDigest)
+		ok, err := approval.ApprovedBefore(in, c.RequestDigest, c.Index)
+		if err != nil {
+			return nil, nil, err
+		}
+		if !ok {
+			return nil, nil, loggedDecisionError{c.RequestDigest, verify.ErrConsumedBeforeApproval}
+		}
+	}
+	if again != nil {
+		return nil, nil, again
+	}
+	for _, r := range requests {
+		n := records[r]
+		switch {
+		case n > 1 && legacy[r]:
+			notes = append(notes, fmt.Sprintf("the consumption is logged %d times with the same statement and counts once; the log does not show whether the approval was used again (request %s)", n, shortDigest(r)))
+		case n > 1:
+			notes = append(notes, fmt.Sprintf("the consumption is logged %d times with the same statement and use id and counts once (request %s)", n, shortDigest(r)))
+		}
+		if legacy[r] {
+			warnings = append(warnings, fmt.Sprintf("%s: a second use of the approval would look like a repeated record (request %s)", verify.WarnLegacyConsumption, shortDigest(r)))
+		}
+	}
+	return notes, warnings, nil
+}
+
+// checkLoggedRevocations searches the log up to the bundle checkpoint for a
+// revocation the bundle leaves out. Only a revocation that the packaged trust
+// file proves powerless is passed over (review-F4-4 O1). One that it cannot
+// judge, for example because it names a later trust version, counts: leaving
+// it out of the bundle must not make the decision valid.
+func checkLoggedRevocations(ctx context.Context, ver *evidence.Verified, logDir, trustRoot string, v *evidence.Verifier) error {
+	if len(ver.Decisions) == 0 {
+		return nil
+	}
+	left, err := verify.LoggedRevocations(ctx, logFiles{os.DirFS(logDir)}, ver)
+	if err != nil {
+		return fmt.Errorf("searching the log for revocations: %w", err)
+	}
+	if len(left) == 0 {
+		return nil
+	}
+	in, err := decisionInput(ver, trustRoot, v)
+	if err != nil {
+		return err
+	}
+	requests := make(map[string]*evidence.Envelope, len(in.Requests))
+	for _, r := range in.Requests {
+		requests[evidence.DigestOf(r.Payload)] = r
+	}
+	shown := map[string]bool{}
+	for _, env := range in.Revocations {
+		digest, powerless := judgeRevocation(in, requests, env)
+		shown[digest] = shown[digest] || !powerless
+	}
+	for _, env := range left {
+		digest, powerless := judgeRevocation(in, requests, env)
+		if !powerless && !shown[digest] {
+			return loggedDecisionError{digest, verify.ErrRevokedInLog}
+		}
+	}
+	return nil
+}
+
+// judgeRevocation returns the request digest env names and whether the trust
+// file proves that its signer may not revoke that request.
+func judgeRevocation(in approval.Input, requests map[string]*evidence.Envelope, env *evidence.Envelope) (string, bool) {
+	st, err := evidence.ParseStatement(env.Payload)
+	if err != nil {
+		return "", false
+	}
+	var r approval.Revocation
+	if err := st.DecodePredicate(&r); err != nil {
+		return "", false
+	}
+	may, err := approval.MayRevoke(in.Trust, requests[r.RequestDigest], env)
+	return r.RequestDigest, err == nil && !may && r.TrustDigest == in.TrustDigest
+}
+
+// decisionInput builds the Evaluate input of a verified bundle. Time is the
+// earliest cosignature by a trusted witness, or zero without one; Evaluate
+// accepts nothing at the zero time. checkDecisionSet compares it with the
+// report's own evidence time.
 func decisionInput(ver *evidence.Verified, trustRoot string, v *evidence.Verifier) (approval.Input, error) {
 	doc, digest, err := trustFrom(ver.Trust, trustRoot, v.Origin(), v.CheckpointVerifierKey())
 	if err != nil {
@@ -500,50 +738,13 @@ func decisionInput(ver *evidence.Verified, trustRoot string, v *evidence.Verifie
 	if err != nil {
 		return approval.Input{}, err
 	}
-	when, err := recordedEvidenceTime(ver)
-	if err != nil {
-		return approval.Input{}, err
-	}
 	return approval.Input{
-		Trust: doc, TrustDigest: digest, Time: when, Log: v,
+		Trust: doc, TrustDigest: digest, Time: ver.Checkpoint.EarliestTime(), Log: v,
 		Requests: req, Approvals: appr, Revocations: rev, Consumptions: cons,
+		ConsumptionTimes:   ver.ConsumptionTimes(),
+		ApprovalIndexes:    ver.DecisionIndexes(approval.PredicateApproval),
+		ConsumptionIndexes: ver.DecisionIndexes(approval.PredicateConsumption),
 	}, nil
-}
-
-// recordedEvidenceTime is the T stored in the signed report predicate.
-// The parse is verify.RecordedEvidenceTime, which the WASM verifier uses too.
-// It is not the newest witness time on the bundle checkpoint: that checkpoint
-// is cosigned again after the report is rendered, and the later time can fall
-// on the next UTC day.
-func recordedEvidenceTime(ver *evidence.Verified) (time.Time, error) {
-	t, err := verify.RecordedEvidenceTime(ver)
-	if err == nil {
-		return t, nil
-	}
-	switch {
-	case errors.Is(err, verify.ErrNoReport):
-		return time.Time{}, errors.New("decisions: no report statement")
-	case errors.Is(err, verify.ErrNoEvidenceTime):
-		return time.Time{}, errors.New("decisions: report records no evidence time")
-	case errors.Is(err, verify.ErrBadEvidenceTime):
-		return time.Time{}, fmt.Errorf("decisions: evidence time %q is not UTC RFC3339", quotedEvidenceTime(err))
-	default:
-		return time.Time{}, err
-	}
-}
-
-// quotedEvidenceTime is the time text wrapped beside ErrBadEvidenceTime.
-func quotedEvidenceTime(err error) string {
-	s := err.Error()
-	i := strings.LastIndex(s, ": ")
-	if i < 0 {
-		return ""
-	}
-	raw, unqErr := strconv.Unquote(s[i+2:])
-	if unqErr != nil {
-		return s[i+2:]
-	}
-	return raw
 }
 
 // prepareDecisions checks the trust file and the logged envelopes, asks the
@@ -584,13 +785,99 @@ func prepareDecisions(ctx context.Context, a *Artifacts, cfg scanConfig, signer 
 		return nil, err
 	}
 	data := reportData(a, cfg)
-	if err := applyDecisions(&data, keys, approval.Input{
+	dated, err := dateConsumptions(logDir, v, size, envs, idxs)
+	if err != nil {
+		return nil, err
+	}
+	in := approval.Input{
 		Trust: doc, TrustDigest: digest, Time: when, Log: v,
 		Requests: req, Approvals: appr, Revocations: rev, Consumptions: cons,
-	}, warn); err != nil {
+		ConsumptionTimes: dated.times, ApprovalIndexes: dated.approvals, ConsumptionIndexes: dated.consumptions,
+	}
+	if err := applyDecisions(&data, keys, in, warn); err != nil {
 		return nil, err
 	}
 	a.Report = report.Render(data)
 	a.ReportDigest = sha256Digest(a.Report)
-	return &decisionSet{doc: doc, digest: digest, rawTrust: raws, envs: envs, indexes: idxs, when: when}, nil
+	return &decisionSet{doc: doc, digest: digest, rawTrust: raws, envs: envs, indexes: idxs, older: dated.older, when: when, keys: keys, input: in}, nil
+}
+
+// datedDecisions says when and in which order decisions were logged.
+type datedDecisions struct {
+	older                   [][]byte    // per envelope, set for a dated consumption
+	times                   []time.Time // per consumption
+	approvals, consumptions []uint64    // log indexes
+}
+
+// dateConsumptions finds, for every consumption in envs, the first kept
+// checkpoint of the log that holds it. A consumption without one is dated by
+// the checkpoint of the new bundle.
+func dateConsumptions(logDir string, v *evidence.Verifier, size uint64, envs []*evidence.Envelope, idxs []uint64) (datedDecisions, error) {
+	var out datedDecisions
+	if len(idxs) != len(envs) {
+		return out, fmt.Errorf("%d log indexes for %d decisions", len(idxs), len(envs))
+	}
+	kept, err := evidence.WitnessedCheckpoints(logDir, v)
+	if err != nil {
+		return out, err
+	}
+	out.older = make([][]byte, len(envs))
+	for i, env := range envs {
+		idx := idxs[i]
+		st, err := evidence.ParseStatement(env.Payload)
+		if err != nil {
+			return out, err
+		}
+		if st.PredicateType == approval.PredicateApproval {
+			out.approvals = append(out.approvals, idx)
+		}
+		if st.PredicateType != approval.PredicateConsumption {
+			continue
+		}
+		out.consumptions = append(out.consumptions, idx)
+		var at time.Time
+		for _, cp := range kept {
+			if cp.Size > idx && cp.Size <= size {
+				out.older[i], at = cp.Raw, cp.EarliestTime()
+				break
+			}
+		}
+		out.times = append(out.times, at)
+	}
+	return out, nil
+}
+
+// checkNewDecisions repeats the decisions of a new bundle at the time its
+// checkpoint was cosigned. The report was rendered before that, so an
+// acceptance can end in between; such a bundle must not be handed out.
+func checkNewDecisions(d *decisionSet, ver *evidence.Verified, maxSkew time.Duration) error {
+	at, err := verify.DecisionTime(ver, maxSkew)
+	if err != nil {
+		return err
+	}
+	in := d.input
+	if in.Findings, err = findingRefs(d.keys); err != nil {
+		return err
+	}
+	before, err := approval.Evaluate(in)
+	if err != nil {
+		return err
+	}
+	in.Time = at
+	after, err := approval.Evaluate(in)
+	if err != nil {
+		return err
+	}
+	if len(before) != len(after) {
+		return errors.New("the number of decisions changed")
+	}
+	// Every kind is compared, not only what the report shows: an action that
+	// expires in between leaves the report text as it was (review-A0 R1-M1).
+	for i := range before {
+		if before[i].RequestDigest != after[i].RequestDigest || before[i].Status != after[i].Status {
+			return fmt.Errorf("request %s was %s at the report time %s and is %s at the witness time %s; scan again",
+				shortDigest(after[i].RequestDigest), before[i].Status, d.when.UTC().Format(time.RFC3339), after[i].Status, at.Format(time.RFC3339))
+		}
+	}
+	return nil
 }

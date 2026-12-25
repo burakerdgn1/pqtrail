@@ -204,6 +204,13 @@ describe("package", () => {
     expect(sealState(verifiedForPackage(text, wasmOk))).not.toBe("verified");
   });
 
+  it("keeps the verifier's own failure for the corrupted signature sample", () => {
+    const sample = readFileSync(join(here, "../../../demo/wasm-verify/corrupt-signature.json"), "utf8");
+    expect(packageBodiesReadable(sample)).toBe(false);
+    const failure = { ok: false as const, code: "evidence: signature verification failed", error: "Ed25519" };
+    expect(verifiedForPackage(sample, failure)).toEqual(failure);
+  });
+
   it("accepts a readable F4 package", () => {
     expect(packageBodiesReadable(pkg)).toBe(true);
   });

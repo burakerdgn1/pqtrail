@@ -5,10 +5,9 @@ import (
 	"time"
 )
 
-// RecordedEvidenceTime is the T stored in the signed report predicate.
-// It is not Verified.Time, the newest witness time on the bundle checkpoint:
-// that checkpoint is cosigned again after the report is rendered, and the
-// later time can fall on the next UTC day.
+// RecordedEvidenceTime is the time the producer wrote into the signed report
+// predicate. It is the log key holder's own claim, so it does not date a
+// decision by itself: DecisionTime checks it against the witness time.
 func RecordedEvidenceTime(v *Verified) (time.Time, error) {
 	if v == nil || v.Statements[EntryReport] == nil {
 		return time.Time{}, ErrNoReport

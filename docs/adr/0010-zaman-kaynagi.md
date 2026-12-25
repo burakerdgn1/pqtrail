@@ -22,3 +22,14 @@ Durum: kabul, uygulandı (F4-1). Tarih: 17.12.2026. ADR 0009'un "süre yerel saa
 - Tanık isteklerde kimlik doğrulamaz (protokol gereği); yalnız günlük imzalarını denetler. Varsayılan dinleme 127.0.0.1.
 - T'den sonraki iptal ya da kayıt çevrimdışı görülemez.
 - Durum dosyasını silip `--init` ile başlatmak ya da eski kopyayı geri koymak tanığın korumasını sıfırlar; dosya tanık işletenin sorumluluğundadır.
+
+## Uygulama notu (2026-12)
+
+Denetim bulgusu İ1-01 üzerine karar günü kuralı daraltıldı. Yukarıdaki karar 1'de T "en yenisi" diye yazılıdır; paketteki kararlar için artık aşağıdaki kural geçerlidir.
+
+- **T = en erken güvenilen tanık imzası.** Paket checkpoint'i üzerindeki, doğrulayanın güvendiği tanık anahtarlarına ait geçerli imzaların en erkenidir. CLI ve WASM'da güven `--witness` ya da isteğin tanık listesidir; sunucu içe aktarımında güven dosyasının `timeSources` listesidir. Sonradan eklenen imza T'yi değiştirmez.
+- Raporun `evidenceTime` alanını günlük anahtarının sahibi yazar. T'den sonra olamaz (`evidence time after witness time`) ve T'den en çok `--max-evidence-skew` kadar önce olabilir (`evidence time older than max skew`). Varsayılan 1 saattir; WASM ve sunucu aynı varsayılanı kullanır.
+- Karar günü T'nin UTC günüdür. Güvenilen tanık imzası yoksa karar taşıyan paket `decision time not witnessed` ile düşer. Karar taşımayan paketler etkilenmez.
+- `scan`, rapor zamanı ile T arasında bir kararın durumu değişirse çıktı yazmaz ve sıfırdan farklı kodla biter. Tarama yeniden çalıştırılır. İmzalanan yapraklar günlükte kalır; günlük yalnız ekleme alır.
+- En yeni tanık zamanı (`Verified.Time`) checkpoint'in güncelliğini gösterir ve `--max-age` için kullanılmaya devam eder.
+- **Tüketilmiş eylem (24.12.2026, Burak'ın kararı).** Tüketilmiş bir eylem kararı T'de değil, tüketim anında (T_c) yargılanır: onay T_c'de geçerliyse sonradan dolan süre kararı düşürmez. T_c, tüketim kaydını içeren ve pakette bulunan checkpoint'ler üzerindeki en erken güvenilen tanık imzasıdır. Sunucu günlüğe yazdığı her karardan sonra ve açılırken günlüğü tanığa imzalatır ve checkpoint'i `<log>/witnessed/` altında saklar; `scan` onu v0.3 paketin isteğe bağlı `entry_checkpoints` alanına koyar. Saklanan checkpoint yoksa T_c = T'dir. Hiç güvenilen imza yoksa sonuç `consumption time not witnessed` ile düşer. T_c bir üst sınırdır: tüketim daha önce yazılmış olabilir. Yalnız günlükte tüketimden önce duran onaylar sayılır; sonradan verilen onay, tarihler uysa da tüketimi onaylamaz. `scan` tek `--witness` aldığı için yalnız o tanığın sakladığı checkpoint'leri kullanır. İptal kuralı değişmez; paketteki geçerli iptal kararı `revoked` yapar.

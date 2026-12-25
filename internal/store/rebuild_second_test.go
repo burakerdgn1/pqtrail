@@ -71,7 +71,7 @@ func TestRebuildSecondSignatureSameDigest(t *testing.T) {
 	}
 	putTrust(t, ctx, fresh, fix)
 	leaf := []byte("consumption-both-signatures")
-	if err := fresh.Rebuild(ctx, []Entry{
+	if _, err := fresh.Rebuild(ctx, []Entry{
 		{Index: 1, Leaf: first, Kind: KindApprovalRequest},
 		{Index: 2, Leaf: second, Kind: KindApprovalRequest},
 		{Index: 3, Leaf: leaf, Kind: KindConsumption, RequestID: digest},
@@ -166,7 +166,7 @@ func TestRebuildSecondSignatureKeepsApprovalAndLateRequest(t *testing.T) {
 				t.Fatal(err)
 			}
 			putTrust(t, ctx, st, fix)
-			if err := st.Rebuild(ctx, tc.entries); err != nil {
+			if _, err := st.Rebuild(ctx, tc.entries); err != nil {
 				t.Fatal(err)
 			}
 			if n := countQuery(t, ctx, st, `SELECT count(*) FROM approval_requests`); n != 2 {

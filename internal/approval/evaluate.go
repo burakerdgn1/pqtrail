@@ -2,6 +2,7 @@ package approval
 
 import (
 	"fmt"
+	"slices"
 	"time"
 
 	"pqtrail/internal/evidence"
@@ -21,6 +22,7 @@ type verifiedApproval struct {
 	maxSeverity   string
 	edID          string
 	mlID          string
+	index         uint64 // first log index, if the input has them
 }
 
 type verifiedRevocation struct {
@@ -33,6 +35,8 @@ type verifiedConsumption struct {
 	requestDigest string
 	canonical     string
 	params        string
+	at            time.Time // earliest witness time known, or zero
+	index         uint64    // first log index
 }
 
 // Evaluate verifies every envelope and returns one outcome per request.
@@ -48,6 +52,15 @@ func Evaluate(in Input) ([]Outcome, error) {
 	}
 	if len(in.Consumptions) > 0 && in.Log == nil {
 		return nil, fmt.Errorf("%w: nil log verifier", ErrMalformed)
+	}
+	if in.ConsumptionTimes != nil && len(in.ConsumptionTimes) != len(in.Consumptions) {
+		return nil, fmt.Errorf("%w: %d consumption times for %d consumptions", ErrMalformed, len(in.ConsumptionTimes), len(in.Consumptions))
+	}
+	if in.ApprovalIndexes != nil && len(in.ApprovalIndexes) != len(in.Approvals) {
+		return nil, fmt.Errorf("%w: %d log indexes for %d approvals", ErrMalformed, len(in.ApprovalIndexes), len(in.Approvals))
+	}
+	if len(in.Consumptions) > 0 && (len(in.ConsumptionIndexes) != len(in.Consumptions) || len(in.ApprovalIndexes) != len(in.Approvals)) {
+		return nil, fmt.Errorf("%w: a consumption needs the log index of every approval and consumption", ErrMalformed)
 	}
 	findings, err := indexFindings(in.Findings)
 	if err != nil {
@@ -171,7 +184,7 @@ func collectRequests(in Input, roster []signerKey) ([]verifiedRequest, map[strin
 func collectApprovals(in Input, roster []signerKey, reqs map[string]verifiedRequest) (map[string][]verifiedApproval, error) {
 	grouped := make(map[string][]verifiedApproval)
 	keys := make(map[string]Identity)
-	for _, env := range in.Approvals {
+	for i, env := range in.Approvals {
 		st, sk, err := verifyHuman(env, roster)
 		if err != nil {
 			return nil, err
@@ -197,6 +210,9 @@ func collectApprovals(in Input, roster []signerKey, reqs map[string]verifiedRequ
 		va := verifiedApproval{
 			requestDigest: pred.RequestDigest, canonical: canon, identity: pred.Approver,
 			maxSeverity: sk.maxSeverity, edID: sk.edID, mlID: sk.mlID,
+		}
+		if len(in.ApprovalIndexes) > 0 {
+			va.index = in.ApprovalIndexes[i]
 		}
 		// The requester's own approval is not an error and is not counted.
 		// Dropping the whole set here would erase a valid acceptance, and a
@@ -251,15 +267,16 @@ func isRequesterApproval(va verifiedApproval, req verifiedRequest) bool {
 }
 
 func dedupeApprovals(list []verifiedApproval) ([]verifiedApproval, error) {
-	seenBytes := make(map[string]struct{}, len(list))
+	seenBytes := make(map[string]int, len(list)) // index in uniq
 	seenEd := make(map[string]struct{}, len(list))
 	seenMl := make(map[string]struct{}, len(list))
 	uniq := make([]verifiedApproval, 0, len(list))
 	for _, va := range list {
-		if _, ok := seenBytes[va.canonical]; ok {
+		if at, ok := seenBytes[va.canonical]; ok {
+			uniq[at].index = min(uniq[at].index, va.index)
 			continue
 		}
-		seenBytes[va.canonical] = struct{}{}
+		seenBytes[va.canonical] = len(uniq)
 		if _, ok := seenEd[va.edID]; ok {
 			return nil, fmt.Errorf("%w: ed25519", ErrReplay)
 		}
@@ -334,7 +351,8 @@ func revokerAllowed(sk signerKey, req verifiedRequest) bool {
 func collectConsumptions(in Input, reqs map[string]verifiedRequest) (map[string]verifiedConsumption, error) {
 	out := make(map[string]verifiedConsumption)
 	seen := make(map[string]string)
-	for _, env := range in.Consumptions {
+	uses := make(map[string]string) // use id to request
+	for i, env := range in.Consumptions {
 		st, err := verifyConsumption(env, in.Log)
 		if err != nil {
 			return nil, err
@@ -356,29 +374,55 @@ func collectConsumptions(in Input, reqs map[string]verifiedRequest) (map[string]
 		if pred.ParametersDigest != req.pred.Action.ParametersDigest {
 			return nil, fmt.Errorf("%w: consumption", ErrParameters)
 		}
+		if pred.UseID != "" {
+			if other, ok := uses[pred.UseID]; ok && other != pred.RequestDigest {
+				return nil, fmt.Errorf("%w: use id %s for two requests", ErrTwoConsumptions, pred.UseID)
+			}
+			uses[pred.UseID] = pred.RequestDigest
+		}
 		canon, err := canonicalEnvelope(env)
 		if err != nil {
 			return nil, err
 		}
+		at := in.Time
+		if in.ConsumptionTimes != nil {
+			at = earlier(at, in.ConsumptionTimes[i])
+		}
+		// Two envelopes with one payload are one consumption, logged twice.
+		// The payload holds the use id, so a second use differs. Records from
+		// before use ids cannot be told apart.
+		payload := evidence.DigestOf(env.Payload)
 		if prev, ok := seen[pred.RequestDigest]; ok {
-			if prev != canon {
+			if prev != payload {
 				return nil, fmt.Errorf("%w: %s", ErrTwoConsumptions, pred.RequestDigest)
 			}
+			same := out[pred.RequestDigest]
+			same.at = earlier(same.at, at)
+			same.index = min(same.index, in.ConsumptionIndexes[i])
+			out[pred.RequestDigest] = same
 			continue
 		}
-		seen[pred.RequestDigest] = canon
+		seen[pred.RequestDigest] = payload
 		out[pred.RequestDigest] = verifiedConsumption{
-			requestDigest: pred.RequestDigest, canonical: canon, params: pred.ParametersDigest,
+			requestDigest: pred.RequestDigest, canonical: canon, params: pred.ParametersDigest, at: at, index: in.ConsumptionIndexes[i],
 		}
 	}
 	return out, nil
+}
+
+// earlier returns the earlier known time. Zero is unknown.
+func earlier(a, b time.Time) time.Time {
+	if a.IsZero() || !b.IsZero() && b.Before(a) {
+		return b
+	}
+	return a
 }
 
 func decide(in Input, req verifiedRequest, findings map[string]FindingRef, approvals []verifiedApproval, revocations []verifiedRevocation, consumption verifiedConsumption) (Outcome, error) {
 	base := Outcome{
 		Kind: req.pred.Kind, Fingerprint: req.pred.Fingerprint, RequestDigest: req.digest,
 		Severity: req.pred.Severity, Expires: req.pred.Expires, Requester: req.pred.Requester,
-		Reason: req.pred.Reason,
+		Reason: req.pred.Reason, Revoked: firstRevoker(revocations) != nil,
 	}
 	if req.pred.Kind == KindRiskAcceptance {
 		f, ok := findings[req.pred.Fingerprint]
@@ -393,13 +437,17 @@ func decide(in Input, req verifiedRequest, findings map[string]FindingRef, appro
 			return Outcome{}, err
 		}
 		base.CurrentSeverity = f.Severity
-		return finish(in, base, req, f.Severity, approvals, revocations, false)
+		return finish(in, base, req, f.Severity, approvals, revocations, nil)
 	}
 	if err := deadlines(req.pred, ""); err != nil {
 		return Outcome{}, err
 	}
 	base.CurrentSeverity = req.pred.Severity
-	return finish(in, base, req, req.pred.Severity, approvals, revocations, consumption.canonical != "")
+	var consumed *verifiedConsumption
+	if consumption.canonical != "" {
+		consumed = &consumption
+	}
+	return finish(in, base, req, req.pred.Severity, approvals, revocations, consumed)
 }
 
 func deadlines(r Request, findingDeadline string) error {
@@ -412,12 +460,22 @@ func deadlines(r Request, findingDeadline string) error {
 	return nil
 }
 
-func finish(in Input, base Outcome, req verifiedRequest, severity string, approvals []verifiedApproval, revocations []verifiedRevocation, consumed bool) (Outcome, error) {
+// finish assigns the status. consumed is nil if the action was not consumed.
+// Otherwise the approvals must have been logged before the consumption, and the
+// window has to hold at its time only: an action that was applied under a valid
+// approval does not become unapproved when the approval ends.
+func finish(in Input, base Outcome, req verifiedRequest, severity string, approvals []verifiedApproval, revocations []verifiedRevocation, consumed *verifiedConsumption) (Outcome, error) {
+	if consumed != nil {
+		approvals = loggedBefore(approvals, consumed.index)
+	}
 	counted := countApprovers(approvals, severity)
 	base.Approvers = counted
 	enough := len(counted) >= approversNeeded(in.Trust.Policy, severity)
-	if consumed {
-		if !approvedNow(in.Time, req.pred, enough) {
+	if consumed != nil {
+		if enough && consumed.at.IsZero() {
+			return Outcome{}, fmt.Errorf("%w: %s", ErrConsumptionNotWitnessed, req.digest)
+		}
+		if !approvedAt(consumed.at, req.pred, enough) {
 			return Outcome{}, fmt.Errorf("%w: %s", ErrUnapprovedConsumption, req.digest)
 		}
 		base.Status = StatusConsumed
@@ -448,6 +506,41 @@ func finish(in Input, base Outcome, req verifiedRequest, severity string, approv
 	}
 	base.Status = StatusAccepted
 	return base, nil
+}
+
+func loggedBefore(approvals []verifiedApproval, index uint64) []verifiedApproval {
+	return slices.DeleteFunc(slices.Clone(approvals), func(a verifiedApproval) bool { return a.index >= index })
+}
+
+// ApprovedBefore reports whether the approvals of an action in in that were
+// logged before index are enough for it. It is the order check that Evaluate
+// makes for a consumption in in.Consumptions, for one that is only in the log.
+// It says nothing about the validity window.
+func ApprovedBefore(in Input, requestDigest string, index uint64) (bool, error) {
+	if in.Trust == nil {
+		return false, fmt.Errorf("%w: nil trust", ErrMalformed)
+	}
+	if len(in.ApprovalIndexes) != len(in.Approvals) {
+		return false, fmt.Errorf("%w: %d log indexes for %d approvals", ErrMalformed, len(in.ApprovalIndexes), len(in.Approvals))
+	}
+	roster, err := loadRoster(in.Trust)
+	if err != nil {
+		return false, err
+	}
+	_, reqs, err := collectRequests(in, roster)
+	if err != nil {
+		return false, err
+	}
+	req, ok := reqs[requestDigest]
+	if !ok {
+		return false, fmt.Errorf("%w: unknown request %s", ErrMalformed, requestDigest)
+	}
+	approvals, err := collectApprovals(in, roster, reqs)
+	if err != nil {
+		return false, err
+	}
+	counted := countApprovers(loggedBefore(approvals[requestDigest], index), req.pred.Severity)
+	return len(counted) >= approversNeeded(in.Trust.Policy, req.pred.Severity), nil
 }
 
 func approversNeeded(p trust.Policy, severity string) int {
@@ -489,7 +582,7 @@ func countApprovers(list []verifiedApproval, severity string) []Identity {
 	return out
 }
 
-func approvedNow(t time.Time, r Request, enough bool) bool {
+func approvedAt(t time.Time, r Request, enough bool) bool {
 	if t.IsZero() || !enough {
 		return false
 	}

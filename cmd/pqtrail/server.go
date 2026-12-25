@@ -159,6 +159,11 @@ func cmdServerServe(ctx context.Context, args []string, stdout io.Writer) error 
 		if err := reconcileOpenLog(ctx, st, consumption.lg); err != nil {
 			return err
 		}
+		// Shows the witness what it has not seen yet: the server stopped before
+		// a cosignature, the witness was away, or an older version logged it.
+		if err := consumption.keepAtStart(ctx, stdout); err != nil {
+			return err
+		}
 		defer func() {
 			shut, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
@@ -177,9 +182,7 @@ func cmdServerServe(ctx context.Context, args []string, stdout io.Writer) error 
 		Keys:      keys,
 	}
 	if consumption != nil {
-		cfg.SignConsumption = consumption.SignConsumption
-		cfg.AppendSigned = consumption.AppendSigned
-		cfg.WitnessTime = consumption.WitnessTime
+		consumption.configure(&cfg, stdout)
 	}
 	api, err := httpapi.New(cfg)
 	if err != nil {
@@ -194,7 +197,7 @@ func cmdServerServe(ctx context.Context, args []string, stdout io.Writer) error 
 		Handler:           api.Handler(),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       60 * time.Second,
-		WriteTimeout:      60 * time.Second,
+		WriteTimeout:      serverWriteTimeout,
 		IdleTimeout:       60 * time.Second,
 		MaxHeaderBytes:    1 << 20,
 	}
@@ -260,10 +263,11 @@ func cmdServerRebuild(ctx context.Context, args []string, stdout io.Writer) erro
 		return err
 	}
 	defer st.Close()
-	if err := st.Rebuild(ctx, entries); err != nil {
+	applied, err := st.Rebuild(ctx, entries)
+	if err != nil {
 		return err
 	}
-	fmt.Fprintf(stdout, "rebuilt %d\n", len(entries))
+	fmt.Fprintf(stdout, "rebuilt %d\n  counted as applied: %d consumed patch approvals; migrate apply refuses them\n", len(entries), applied)
 	return nil
 }
 

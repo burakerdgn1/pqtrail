@@ -66,3 +66,33 @@ Bir kez apache.org'a gövdesi atılan durum kodu isteği yapıldı (F0), dosya a
 | 19.12.2026 | GoReleaser | 2.20.6 | github.com/goreleaser/goreleaser resmi yayın `goreleaser_Darwin_arm64.tar.gz` | arşiv sha256 `461c96edf8f158459abb0bdcbdbb1ee68e63fd1fc211081c6a30cd9005bb3fe7` (`checksums.txt` ve GitHub asset digest ile aynı). `checksums.txt` sha256 `a54989a03321a952fa35e4905f5171e69170a3ba7b7861dc7f1ab68cf3022dea`. Kurulum `~/.local/bin/goreleaser`. F8 H3 |
 | 19.12.2026 | cosign | v3.1.7 | github.com/sigstore/cosign resmi yayın `cosign-darwin-arm64` | sha256 `b631fe3891235e5359c0564b789b958862b36cb16ef476954caac7e57c150522` (`cosign_checksums.txt` ve GitHub asset digest ile aynı). `cosign_checksums.txt` sha256 `a993a0ba9c9b2a0dbf20eef97d5a1cd29b969e606c9ba6488ba568025b553a61`. Bu sürüm `--output-signature` / `--signature` bayraklarını kaldırdığı için imzada kullanılmadı; ikili `~/.local/bin/cosign-3.1.7` |
 | 19.12.2026 | cosign | v2.6.6 | github.com/sigstore/cosign resmi yayın `cosign-darwin-arm64` | sha256 `0f2d189dcedbd5da8025072ab7ba27d76687164bf5f60ea3601050cc173363e4` (`cosign_checksums.txt` ve GitHub asset digest ile aynı). `cosign_checksums.txt` sha256 `d2a4be6a632b102ce5cf53533c4847c58f002d668344a325e5d713665e7f4173`. Kurulum `~/.local/bin/cosign`. Mevcut `sign-local.sh` / `verify-release.sh` bu CLI ile çalışır. F8 H3 |
+| 20.12.2026 | cbomkit/cbomkit kaynak arşivi 2.5.0 (yama denemesi, pqtrail ağacına girmedi) | 2.5.0 | github.com/cbomkit/cbomkit resmi etiket `2.5.0` | SHA-256 `5a12e526e2b9db1801bdfa71f0d692716f777a18233817af5f148843937452cd` (önceki kayıtla aynı). Klon `~/Code/cbomkit-upstream/2.5.0`, commit `36b507227e15e95e2ec0573ca8140bd466535ebd` |
+| 20.12.2026 | cbomkit/cbomkit kaynak arşivi main (yama denemesi, pqtrail ağacına girmedi) | main `f35e45d6449814d71632ec8d109d7a7b2c396841` | github.com/cbomkit/cbomkit varsayılan dal `main` | tarball SHA-256 `5e73b8281761eedf8a7b3025f03ab9a49ed3e207403f6a1e62f88ee72cdf2809`. Klon `~/Code/cbomkit-upstream/main` |
+| 20.12.2026 | cbomkit/cbomkit klon `2.x` (yama denemesi, pqtrail ağacına girmedi) | 2.x `dcfc43b42d1d018c840eb8c60ab4829e1b4ce911` | github.com/cbomkit/cbomkit dal `2.x` | `~/Code/cbomkit-upstream/2.x`. 2.5.0 bakım hattı; `opa/` ağacı `main` ile aynı |
+| 23.12.2026 | JS/TS tarayıcısının npm paketleri (`npm ci --ignore-scripts`; sürümler değişmedi) | `scanners/jsts/package-lock.json` (65 kayıt; typescript 6.0.3, vitest 5.1.2, @types/node 22.20.8) | registry.npmjs.org | Kilit dosyasındaki `integrity` değerleri npm tarafından denetlendi; kilit dosyası SHA-256 `80f1b82597cd5421bacb5777e0fceb3c9b0345c8238541d7921fda91557bfadd`. Neden: f7'ye kendi `node_modules` dizini (İ3-11) |
+
+## 24.12.2026 — Gerçek dünya JS/TS korpusu (A2 B1-b)
+
+Bu bölüm public kopyada yoktur: held-out korpusun paket listesini taşır (R8).
+
+## 24.12.2026 — BSI kaynakları (A0b-C, C-1)
+
+Hepsi `www.bsi.bund.de`'den. SHA-256 değerleri `docs/sources/SHA256SUMS` içindedir.
+
+| Dosya (`docs/sources/`) | Adres | Neden |
+|---|---|---|
+| `BSI-Leitlinie-Umstellung-PQC-2026-09-11-de.pdf` | `/SharedDocs/Downloads/DE/BSI/Krypto/Leitlinie-Umstellung-PQC.pdf?__blob=publicationFile&v=3` | ulusal PQC kılavuzu (BMDS, BMI, BSI) |
+| `BSI-TR-02102-Anwendungshinweise-2026-12-18-de.html` | `/DE/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr02102/tr02102_node.html` | ECC notu; yalnız web sayfası olarak var |
+| `BSI-TR-02102-Anwendungshinweise-2026-12-18-en.html` | aynı sayfanın `/EN/` sürümü | İngilizce karşılık; Almanca geçerlidir |
+
+Aynı adlı `.txt` dosyaları yerelde üretildi: PDF macOS PDFKit ile (`pdftotext` kurulu değil), HTML etiketleri silinerek.
+
+## 24.12.2026 — cdxgen karşılaştırması ve içe aktarma denemesi (B1o-M2, D)
+
+Hepsi registry.npmjs.org'dan `npm pack <paket>@<sürüm> --ignore-scripts` ile, geçici bir dizindeki ayrı önbelleğe. Sürümleri seçmek için aynı komut `--dry-run` ile çalıştı (yalnız kayıt bilgisi okur). Her arşiv npm kaydındaki `integrity` ile karşılaştırıldı; kurulum betiği çalıştırılmadı. Kurulum ağsız, arşivler açılarak yapıldı. Hiçbiri bu depoya girmedi.
+
+| Paket | Sürüm | integrity / SHA-256 | Neden |
+|---|---|---|---|
+| @cyclonedx/cdxgen | 12.9.3 | `sha512-kKJ0EnP4kdGjRXfX105jmkTYVidwdIomUPyNtKkLpyqfDruU56/iKzG+Mn203jwjkrCrg0KsVEgvdzrQouSNwg==` | karşılaştırılan araç (M2) |
+| cdxgen'in bağımlılıkları | 116 arşiv | ad, sürüm, `integrity` ve SHA-256: korpus deposunda `runs/2026-12-24/cdxgen/downloads.tsv` (SHA-256 `0834d8d0eef506b807804ba4f736509b0e3ea11cc072804ee35df761c0e6c259`; cdxgen'in kendisi de listededir) | cdxgen'i ağsız kurmak için |
+| @simplewebauthn/server | 14.2.1 | `sha512-SXV9oOVsVoS22waxI5QvOVjUSZ+n7BTIbbMkl2MoAJ2D+EoCLaTUOVm454wVScLDmu//H3SpNfvDWrwZfsM2eA==`; SHA-256 `d96fe9eb84004ff277adf61c3043c30176b7289cc961b93f7e7153800fd448c4` | gerçek dış CBOM için kaynak (D); korpusta yok |

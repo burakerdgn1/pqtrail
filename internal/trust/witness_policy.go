@@ -4,7 +4,8 @@ package trust
 // Required is 1. Eligible is every timeSources vkey, in file order.
 // No single vkey is mandatory by itself. A checkpoint is acceptable when
 // at least Required eligible witnesses cosign it. A signature from a vkey
-// outside Eligible is not eligible. ADR 0010: no quorum.
+// outside Eligible is not eligible. ADR 0010: no quorum. Migrate apply is
+// stricter and asks every one of them.
 type WitnessPolicy struct {
 	Required int
 	Eligible []string

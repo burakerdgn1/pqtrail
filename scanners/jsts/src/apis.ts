@@ -598,7 +598,7 @@ function forgeMd(names: string[]): string | undefined {
 /** A node-forge key: a binary string (one byte per character) or a byte buffer. */
 function forgeKeyBits(an: Analyzer, key: ts.Expression | undefined): number | undefined {
   const v = key && an.evaluate(key);
-  if (v?.k !== 'str') return aesBits(an, v, ['binstr', 'buffer', 'u8']);
+  if (v?.k !== 'str') return aesBits(an, v, ['binstr', 'buffer', 'u8', 'arraybuffer']);
   // eslint-disable-next-line no-control-regex
   return /^[\x00-\xff]*$/.test(v.v) && [16, 24, 32].includes(v.v.length) ? v.v.length * 8 : undefined;
 }

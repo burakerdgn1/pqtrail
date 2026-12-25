@@ -277,6 +277,53 @@ func TestOIDMustAgree(t *testing.T) {
 	}
 }
 
+// cdxgen 12.9.3 names an HMAC after its digest and gives SHA-1 an OID of
+// Novell's. The components are written by hand after its source
+// (lib/helpers/cbomutils.js, data/crypto-oid.json).
+func TestCdxgenSpellings(t *testing.T) {
+	const sha1, sha256 = "2.16.840.1.113719.1.2.8.82", "2.16.840.1.101.3.4.2.1"
+	for _, tt := range []struct {
+		name, oid string
+		uses      []string
+		want      string // "" when the name must stay
+		noted     bool
+	}{
+		{"sha-1", sha1, []string{"hash"}, "SHA-1", false},
+		{"sha-1", sha1, []string{"hmac"}, "HMAC-SHA-1", false},
+		{"sha-256", sha256, []string{"hmac"}, "HMAC-SHA-256", false},
+		{"sha-256", sha256, []string{"hash"}, "SHA-256", false},
+		{"sha-256", sha256, []string{"hash", "hmac"}, "SHA-256", true},
+		{"sha-256", sha256, []string{"algorithm"}, "SHA-256", false},
+		{"hmacWithSHA256", "1.2.840.113549.2.9", []string{"hmac"}, "", false},
+		// Contradictions stay unrecognised.
+		{"sha-256", sha1, []string{"hash"}, "", false},
+		{"sha-256", sha1, []string{"hmac"}, "", false},
+		{"sha-256", "1.2.840.113549.2.9", []string{"hmac"}, "", false},
+		{"sha-256", "1.2.3.4", []string{"hmac"}, "", false},
+	} {
+		var props []string
+		for _, u := range tt.uses {
+			props = append(props, `{"name":"cdx:crypto:primitive","value":"`+u+`"}`)
+		}
+		b, r := parse(t, doc(`,"components":[{"type":"cryptographic-asset","name":"`+tt.name+`","bom-ref":"crypto/algorithm/`+tt.name+`@`+tt.oid+`",
+		 "cryptoProperties":{"assetType":"algorithm","oid":"`+tt.oid+`"},"properties":[{"name":"SrcFile","value":"src/a.js"},`+strings.Join(props, ",")+`]}]`))
+		c := b.Components[0]
+		label := fmt.Sprintf("%s %s %v", tt.name, tt.oid, tt.uses)
+		if tt.want == "" {
+			if c.Name != tt.name || len(r.Unrecognized) != 1 {
+				t.Errorf("%s: became %q, unrecognized %+v", label, c.Name, r.Unrecognized)
+			}
+			continue
+		}
+		if c.Name != tt.want || len(r.Unrecognized) != 0 || c.Prop(propPrefix+"oid") != tt.oid {
+			t.Errorf("%s: became %q, want %q; %+v", label, c.Name, tt.want, r.Unrecognized)
+		}
+		if has(r.Changed, "/components/0/properties") != tt.noted {
+			t.Errorf("%s: note about two uses: %+v", label, r.Changed)
+		}
+	}
+}
+
 // A foreign CBOM must not be able to speak for pqtrail.
 func TestForgedProperties(t *testing.T) {
 	b, r := parse(t, doc(`,"metadata":{"properties":[{"name":"pqtrail:skipped.files","value":"0"}],
@@ -366,6 +413,136 @@ func TestReferenceCyclesBecomeDependencies(t *testing.T) {
 	}
 	if s := string(find(t, b, "d").CryptoProperties.RelatedCryptoMaterialProperties.Extra["relatedCryptographicAssets"]); !strings.Contains(s, find(t, b, "a").BOMRef) {
 		t.Errorf("reference into the cycle lost: %s", s)
+	}
+}
+
+// Two tools that differ only by a dropped member become one component.
+// tools.components has uniqueItems; the document is kept, and the merge is noted.
+func TestDroppedToolMembersMakeTheResultInvalid(t *testing.T) {
+	const merged = "merged into the earlier identical tool"
+	lic := func(name, text string) string {
+		return `{"type":"application","name":"t","licenses":[{"license":{"name":"` + name + `","text":{"content":"` + text + `"}}}]}`
+	}
+	t.Run("licenses", func(t *testing.T) {
+		b, r := parse(t, doc(`,"metadata":{"tools":{"components":[`+
+			lic("license-name-alpha", "license-text-alpha")+`,`+
+			lic("license-name-beta", "license-text-beta")+`]}}`))
+		want := []Tool{{"t", "", ""}}
+		assertTools(t, b, r, want)
+		assertGone(t, b, r, "license-name-alpha", "license-name-beta", "license-text-alpha", "license-text-beta")
+		if strings.Contains(text(t, b), `"licenses"`) {
+			t.Error("licenses member survived")
+		}
+		for _, p := range []string{"/metadata/tools/components/0/licenses", "/metadata/tools/components/1/licenses"} {
+			if !has(r.Dropped, p) {
+				t.Errorf("drop of %s not reported: %+v", p, r.Dropped)
+			}
+		}
+		if len(r.Dropped) != 2 || !hasDetail(r.Changed, "/metadata/tools/components/1", merged) || len(r.Changed) != 2 || r.Merged != 0 {
+			t.Fatalf("dropped %d changed %+v merged %d", len(r.Dropped), r.Changed, r.Merged)
+		}
+	})
+	t.Run("other dropped member", func(t *testing.T) {
+		ref := func(token string) string {
+			return `{"type":"application","name":"t","externalReferences":[{"url":"https://example.test/` + token + `","type":"website"}]}`
+		}
+		b, r := parse(t, doc(`,"metadata":{"tools":{"components":[`+ref("ref-alpha")+`,`+ref("ref-beta")+`]}}`))
+		assertTools(t, b, r, []Tool{{"t", "", ""}})
+		assertGone(t, b, r, "ref-alpha", "ref-beta")
+		for _, p := range []string{"/metadata/tools/components/0/externalReferences", "/metadata/tools/components/1/externalReferences"} {
+			if !has(r.Dropped, p) {
+				t.Errorf("drop of %s not reported: %+v", p, r.Dropped)
+			}
+		}
+		if !hasDetail(r.Changed, "/metadata/tools/components/1", merged) {
+			t.Errorf("merge not reported: %+v", r.Changed)
+		}
+	})
+	t.Run("different name", func(t *testing.T) {
+		b, r := parse(t, doc(`,"metadata":{"tools":{"components":[
+			{"type":"application","name":"t","licenses":[{"license":{"name":"license-name-alpha"}}]},
+			{"type":"application","name":"u","licenses":[{"license":{"name":"license-name-beta"}}]}
+		]}}`))
+		assertTools(t, b, r, []Tool{{"t", "", ""}, {"u", "", ""}})
+		assertGone(t, b, r, "license-name-alpha", "license-name-beta")
+		if mergedTools(r) != 0 {
+			t.Errorf("merged %+v", r.Changed)
+		}
+	})
+	t.Run("different version", func(t *testing.T) {
+		b, r := parse(t, doc(`,"metadata":{"tools":{"components":[
+			{"type":"application","name":"t","version":"1","licenses":[{"license":{"name":"license-name-alpha"}}]},
+			{"type":"application","name":"t","version":"2","licenses":[{"license":{"name":"license-name-beta"}}]}
+		]}}`))
+		assertTools(t, b, r, []Tool{{"t", "1", ""}, {"t", "2", ""}})
+		assertGone(t, b, r, "license-name-alpha", "license-name-beta")
+		if mergedTools(r) != 0 {
+			t.Errorf("merged %+v", r.Changed)
+		}
+	})
+	t.Run("two of three", func(t *testing.T) {
+		b, r := parse(t, doc(`,"metadata":{"tools":{"components":[
+			{"type":"application","name":"t","version":"1","licenses":[{"license":{"name":"license-name-alpha","text":{"content":"license-text-alpha"}}}]},
+			{"type":"application","name":"t","version":"2","licenses":[{"license":{"name":"license-name-gamma","text":{"content":"license-text-gamma"}}}]},
+			{"type":"application","name":"t","version":"1","licenses":[{"license":{"name":"license-name-beta","text":{"content":"license-text-beta"}}}]}
+		]}}`))
+		assertTools(t, b, r, []Tool{{"t", "1", ""}, {"t", "2", ""}})
+		assertGone(t, b, r, "license-name-alpha", "license-name-beta", "license-name-gamma", "license-text-alpha", "license-text-beta", "license-text-gamma")
+		for _, p := range []string{"/metadata/tools/components/0/licenses", "/metadata/tools/components/1/licenses", "/metadata/tools/components/2/licenses"} {
+			if !has(r.Dropped, p) {
+				t.Errorf("drop of %s not reported: %+v", p, r.Dropped)
+			}
+		}
+		if mergedTools(r) != 1 || !hasDetail(r.Changed, "/metadata/tools/components/2", merged) || r.Merged != 0 {
+			t.Fatalf("changed %+v merged %d", r.Changed, r.Merged)
+		}
+	})
+}
+
+func hasDetail(notes []Note, pointer, detail string) bool {
+	return slices.ContainsFunc(notes, func(n Note) bool { return n.Pointer == pointer && n.Detail == detail })
+}
+
+func mergedTools(r *Report) int {
+	n := 0
+	for _, note := range r.Changed {
+		if strings.Contains(note.Detail, "merged into") {
+			n++
+		}
+	}
+	return n
+}
+
+func assertTools(t *testing.T, b *cbom.BOM, r *Report, want []Tool) {
+	t.Helper()
+	if !reflect.DeepEqual(r.Tools, want) {
+		t.Errorf("report tools %+v", r.Tools)
+	}
+	var wrap struct {
+		Components []cbom.Component `json:"components"`
+	}
+	if b.Metadata == nil || json.Unmarshal(b.Metadata.Extra["tools"], &wrap) != nil {
+		t.Fatalf("tools: %s", text(t, b))
+	}
+	got := make([]Tool, len(wrap.Components))
+	for i, c := range wrap.Components {
+		if c.Prop(cbom.PropSource) != SourceImport {
+			t.Errorf("%s: source %q", c.Name, c.Prop(cbom.PropSource))
+		}
+		got[i] = Tool{c.Name, c.Version, ""}
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("bom tools %+v", got)
+	}
+}
+
+func assertGone(t *testing.T, b *cbom.BOM, r *Report, forbidden ...string) {
+	t.Helper()
+	blob := text(t, b) + fmt.Sprintf("%+v", r)
+	for _, s := range forbidden {
+		if strings.Contains(blob, s) {
+			t.Errorf("%q is in the result", s)
+		}
 	}
 }
 

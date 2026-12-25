@@ -492,7 +492,7 @@ func TestApprovalRebuildThenConsume(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := st.Rebuild(ctx, []Entry{{
+	if _, err := st.Rebuild(ctx, []Entry{{
 		Index: 11, Leaf: []byte("rebuilt-leaf"), Kind: KindConsumption, RequestID: reqID,
 	}}); err != nil {
 		t.Fatal(err)
@@ -531,7 +531,7 @@ func TestApprovalRebuildByStatementDigest(t *testing.T) {
 		t.Fatalf("digest %s id %s", digest, reqID)
 	}
 	leaf := []byte("consumption-from-log")
-	if err := st.Rebuild(ctx, []Entry{{
+	if _, err := st.Rebuild(ctx, []Entry{{
 		Index: 3, Leaf: leaf, Kind: KindConsumption, RequestID: digest,
 	}}); err != nil {
 		t.Fatal(err)

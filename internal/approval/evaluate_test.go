@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -208,10 +209,16 @@ func (w *world) revokeTrust(i int, req *evidence.Envelope, trustDigest string) *
 
 func (w *world) consume(req *evidence.Envelope, params, trustDigest string) *evidence.Envelope {
 	w.t.Helper()
+	return w.use(req, params, trustDigest, "")
+}
+
+func (w *world) use(req *evidence.Envelope, params, trustDigest, useID string) *evidence.Envelope {
+	w.t.Helper()
 	st, err := NewConsumption(Consumption{
 		RequestDigest:    evidence.DigestOf(req.Payload),
 		ParametersDigest: params,
 		TrustDigest:      trustDigest,
+		UseID:            useID,
 	})
 	if err != nil {
 		w.t.Fatal(err)
@@ -224,10 +231,17 @@ func (w *world) consume(req *evidence.Envelope, params, trustDigest string) *evi
 }
 
 func (w *world) in(when time.Time, findings []FindingRef, req, appr, rev, cons []*evidence.Envelope) Input {
-	return Input{
+	in := Input{
 		Trust: w.doc, TrustDigest: w.digest, Time: when, Log: w.ver,
 		Findings: findings, Requests: req, Approvals: appr, Revocations: rev, Consumptions: cons,
 	}
+	for i := range appr { // logged in this order, before the consumptions
+		in.ApprovalIndexes = append(in.ApprovalIndexes, uint64(10+i))
+	}
+	for i := range cons {
+		in.ConsumptionIndexes = append(in.ConsumptionIndexes, uint64(100+i))
+	}
+	return in
 }
 
 func (w *world) finding(sev, deadline string) FindingRef {
@@ -483,7 +497,7 @@ func TestEvaluate(t *testing.T) {
 		}
 	})
 
-	t.Run("15 two consumptions", func(t *testing.T) {
+	t.Run("15 one consumption signed twice", func(t *testing.T) {
 		req := w.signReq(cara, w.action(cara, "high"))
 		ap := w.approve(dave, req)
 		c1 := w.consume(req, w.params, w.digest)
@@ -498,6 +512,44 @@ func TestEvaluate(t *testing.T) {
 		}
 		if bytes.Equal(b1, b2) {
 			t.Fatal("expected distinct consumption envelopes")
+		}
+		mustStatus(t, w.in(inside, nil, []*evidence.Envelope{req}, []*evidence.Envelope{ap}, nil, []*evidence.Envelope{c1, c2}), StatusConsumed)
+	})
+
+	t.Run("15a use ids", func(t *testing.T) {
+		req, other := w.signReq(cara, w.action(cara, "high")), w.signReq(cara, w.action(cara, "low"))
+		aps := []*evidence.Envelope{w.approve(dave, req), w.approve(dave, other)}
+		reqs := []*evidence.Envelope{req, other}
+		use := func(r *evidence.Envelope, id string) *evidence.Envelope { return w.use(r, w.params, w.digest, id) }
+		for _, tc := range []struct {
+			name string
+			cons []*evidence.Envelope
+			ok   bool
+		}{
+			{"same use sent again", []*evidence.Envelope{use(req, useOne), use(req, useOne)}, true},
+			{"one use of each request", []*evidence.Envelope{use(req, useOne), use(other, useTwo)}, true},
+			{"second use", []*evidence.Envelope{use(req, useOne), use(req, useTwo)}, false},
+			{"old format and a use", []*evidence.Envelope{use(req, ""), use(req, useOne)}, false},
+			{"a use and the old format", []*evidence.Envelope{use(req, useOne), use(req, "")}, false},
+			{"one id for two requests", []*evidence.Envelope{use(req, useOne), use(other, useOne)}, false},
+		} {
+			out, err := Evaluate(w.in(inside, nil, reqs, aps, nil, tc.cons))
+			if tc.ok && (err != nil || len(out) != 2 || out[0].Status != StatusConsumed) {
+				t.Errorf("%s: %+v, %v", tc.name, out, err)
+			}
+			if !tc.ok && !errors.Is(err, ErrTwoConsumptions) {
+				t.Errorf("%s: %v, want %v", tc.name, err, ErrTwoConsumptions)
+			}
+		}
+	})
+
+	t.Run("15b two consumptions with different payloads", func(t *testing.T) {
+		req := w.signReq(cara, w.action(cara, "high"))
+		ap := w.approve(dave, req)
+		c1 := w.consume(req, w.params, w.digest)
+		c2, err := evidence.SignPayload(w.log, c1.PayloadType, append(bytes.Clone(c1.Payload), '\n'))
+		if err != nil {
+			t.Fatal(err)
 		}
 		mustErr(t, w.in(inside, nil, []*evidence.Envelope{req}, []*evidence.Envelope{ap}, nil, []*evidence.Envelope{c1, c2}), ErrTwoConsumptions)
 	})
@@ -851,7 +903,9 @@ func TestEvaluateRejects(t *testing.T) {
 		act := w.signReq(cara, w.action(cara, "high"))
 		cons := w.consume(act, w.params, w.digest)
 		mustErr(t, w.in(inside, nil, []*evidence.Envelope{act}, nil, nil, []*evidence.Envelope{cons}), ErrUnapprovedConsumption)
-		mustErr(t, w.in(time.Time{}, nil, []*evidence.Envelope{act}, []*evidence.Envelope{w.approve(dave, act)}, nil, []*evidence.Envelope{cons}), ErrUnapprovedConsumption)
+		mustErr(t, w.in(time.Time{}, nil, []*evidence.Envelope{act}, []*evidence.Envelope{w.approve(dave, act)}, nil, []*evidence.Envelope{cons}), ErrConsumptionNotWitnessed)
+		// Too few approvers is the reason also when the time is unknown.
+		mustErr(t, w.in(time.Time{}, nil, []*evidence.Envelope{act}, nil, nil, []*evidence.Envelope{cons}), ErrUnapprovedConsumption)
 		mustErr(t, w.in(at(t, "2026-03-02", 0, 0), nil, []*evidence.Envelope{act}, []*evidence.Envelope{w.approve(dave, act)}, nil, []*evidence.Envelope{cons}), ErrUnapprovedConsumption)
 		early := w.action(cara, "high")
 		early.Issued, early.Expires = "2026-06-02", "2026-06-20"
@@ -947,6 +1001,106 @@ func duplicateRequest(t *testing.T, w *world) []byte {
 	return []byte(payload)
 }
 
+// A consumed action is judged at the earliest time known for its consumption.
+// The approval is valid from 2026-06-01 through 2026-06-20.
+func TestConsumptionTime(t *testing.T) {
+	w := newWorld(t)
+	r := w.action(cara, "high")
+	r.Issued, r.Expires = "2026-06-01", "2026-06-20"
+	act := w.signReq(cara, r)
+	appr := []*evidence.Envelope{w.approve(dave, act)}
+	cons := w.consume(act, w.params, w.digest)
+	var unknown time.Time
+	in := func(when time.Time, times ...time.Time) Input {
+		in := w.in(when, nil, []*evidence.Envelope{act}, appr, nil, slices.Repeat([]*evidence.Envelope{cons}, max(len(times), 1)))
+		in.ConsumptionTimes = times
+		return in
+	}
+	before, first, last, after := at(t, "2026-05-31", 23, 59), at(t, "2026-06-01", 0, 0), at(t, "2026-06-20", 23, 59), at(t, "2026-06-21", 0, 0)
+	for _, tc := range []struct {
+		name string
+		in   Input
+		want error // nil: consumed
+	}{
+		{"consumed on the last day, seen later", in(after, last), nil},
+		{"consumed on the first day", in(after, first), nil},
+		{"consumed after the expiry", in(after.AddDate(0, 1, 0), after), ErrUnapprovedConsumption},
+		{"consumed before the start", in(last, before), ErrUnapprovedConsumption},
+		{"no own time, evidence in the window", in(last, unknown), nil},
+		{"no own time, evidence after the expiry", in(after, unknown), ErrUnapprovedConsumption},
+		{"nil times, evidence after the expiry", in(after), ErrUnapprovedConsumption},
+		{"own time later than the evidence", in(last, after), nil},
+		{"own time only", in(unknown, last), nil},
+		{"no time at all", in(unknown, unknown), ErrConsumptionNotWitnessed},
+		{"same consumption twice, the earlier time counts", in(after, after, last), nil},
+		{"same consumption twice, one time unknown", in(unknown, unknown, last), nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.want != nil {
+				mustErr(t, tc.in, tc.want)
+				return
+			}
+			mustStatus(t, tc.in, StatusConsumed)
+		})
+	}
+
+	bad := in(after, last)
+	bad.ConsumptionTimes = append(bad.ConsumptionTimes, last)
+	mustErr(t, bad, ErrMalformed)
+
+	// The time says nothing about who approved, and hides no revocation.
+	few := in(after, last)
+	few.Approvals, few.ApprovalIndexes = nil, nil
+	mustErr(t, few, ErrUnapprovedConsumption)
+	revoked := in(after, last)
+	revoked.Revocations = []*evidence.Envelope{w.revoke(dave, act)}
+	if out := mustStatus(t, revoked, StatusConsumed); out.Verdict() != StatusRevoked {
+		t.Errorf("verdict %s, want %s", out.Verdict(), StatusRevoked)
+	}
+	// Without a consumption the approval still ends with its window.
+	open := in(after)
+	open.Consumptions = nil
+	mustStatus(t, open, StatusExpired)
+}
+
+// Only an approval that was logged before the consumption counts (review R1-01).
+func TestConsumptionNeedsEarlierApprovals(t *testing.T) {
+	w := newWorld(t)
+	inside := at(t, "2026-02-15", 12, 0)
+	act := w.signReq(cara, w.action(cara, "high"))
+	appr, cons := w.approve(dave, act), w.consume(act, w.params, w.digest)
+	in := func(approvals, consumptions []uint64) Input {
+		in := w.in(inside, nil, []*evidence.Envelope{act}, slices.Repeat([]*evidence.Envelope{appr}, max(len(approvals), 1)), nil,
+			slices.Repeat([]*evidence.Envelope{cons}, max(len(consumptions), 1)))
+		in.ApprovalIndexes, in.ConsumptionIndexes = approvals, consumptions
+		return in
+	}
+	for _, tc := range []struct {
+		name                    string
+		approvals, consumptions []uint64
+		want                    error
+	}{
+		{"approved before", []uint64{6}, []uint64{7}, nil},
+		{"approved after", []uint64{8}, []uint64{7}, ErrUnapprovedConsumption},
+		{"approval logged again after", []uint64{8, 6}, []uint64{7}, nil},
+		{"consumption logged again after the approval", []uint64{6}, []uint64{7, 5}, ErrUnapprovedConsumption},
+		{"no approval index", nil, []uint64{7}, ErrMalformed},
+		{"no consumption index", []uint64{6}, nil, ErrMalformed},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if tc.want != nil {
+				mustErr(t, in(tc.approvals, tc.consumptions), tc.want)
+				return
+			}
+			mustStatus(t, in(tc.approvals, tc.consumptions), StatusConsumed)
+		})
+	}
+	open := in([]uint64{6, 8}, []uint64{7})
+	open.Consumptions, open.ConsumptionIndexes = nil, nil
+	open.ApprovalIndexes = open.ApprovalIndexes[:1]
+	mustErr(t, open, ErrMalformed)
+}
+
 func TestDuplicateRequestCountsOnce(t *testing.T) {
 	w := newWorld(t)
 	req := w.signReq(0, w.risk(0, w.fp, "high"))
@@ -990,5 +1144,21 @@ func TestRememberKey(t *testing.T) {
 	}
 	if err := rememberKey(m, "", a); !errors.Is(err, ErrBadSignature) {
 		t.Fatalf("%v", err)
+	}
+}
+
+// Only three statuses pass. A new or misspelled status must fail.
+func TestStatusPassesIsAnAllowlist(t *testing.T) {
+	for status, want := range map[Status]bool{
+		StatusAccepted: true, StatusConsumed: true, StatusUnmatched: true,
+		StatusExpired: false, StatusRevoked: false, StatusInsufficient: false, StatusNotYet: false, StatusNoTime: false,
+		"superseded": false, "Accepted": false, "": false,
+	} {
+		if got := status.Passes(); got != want {
+			t.Errorf("%q passes: %v, want %v", status, got, want)
+		}
+		if note := status.Note(); note != "" && !want {
+			t.Errorf("%q fails but has the note %q", status, note)
+		}
 	}
 }

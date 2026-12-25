@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+
+	"pqtrail/internal/policy"
 )
 
 // Hybrid finding states. "observed" means X25519MLKEM768 was negotiated.
@@ -50,11 +52,16 @@ type HybridCheck struct {
 }
 
 // HybridPolicyRules maps a live hybrid check onto policy rule IDs that already
-// exist in the packs. It does not add a new threshold.
-func HybridPolicyRules(h HybridCheck) []string {
+// exist in the packs. It does not add a new threshold. The version of
+// tr-02102-2 decides about the hybrid group: 2026-01 does not list it, later
+// ones follow BSI's web page of 2026-12-18.
+func HybridPolicyRules(h HybridCheck, tlsPolicy policy.Ref) []string {
 	var ids []string
 	if h.HybridFinding == HybridFindingObserved {
-		return []string{"TR02102-2-GROUP-NOT-LISTED"}
+		if tlsPolicy.Version == "2026-01" {
+			return []string{"TR02102-2-GROUP-NOT-LISTED"}
+		}
+		return []string{"TR02102-2-GROUP-HYBRID-USABLE"}
 	}
 	if h.ClassicalStatus != hybridStatusOK {
 		return ids
@@ -72,6 +79,10 @@ func hybridSources() []HybridSource {
 		{
 			Document: "BSI TR-02102-2", Version: "2026-01", Section: "3.1.3, 3.4.2",
 			Note: "TLS key-agreement groups; BSI intends to recommend hybrid groups after the corresponding standards are adopted. X25519MLKEM768 is not named in Table 10.",
+		},
+		{
+			Document: "BSI TR-02102 Anwendungshinweise (web page)", Version: "2026-12-18", Section: "BSI TR-02102-2, note on TLS 1.3",
+			Note: "X25519MLKEM768 can also be used in TLS 1.3, in addition to SecP256r1MLKEM768 and SecP384r1MLKEM1024",
 		},
 	}
 }

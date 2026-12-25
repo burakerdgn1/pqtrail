@@ -120,7 +120,7 @@ func TestVerifyJSONMarksBrokenInclusion(t *testing.T) {
 }
 
 func TestVerifyJSONWitnessTimeUncheckedWithoutWitness(t *testing.T) {
-	in := demoRequest(t, "valid-package.json", false)
+	in := demoRequest(t, "unwitnessed-package.json", false)
 	out := VerifyJSON(in)
 	got := decodeChecks(t, out)
 	if !got.OK {

@@ -15,6 +15,7 @@ const maxReasonRunes = 500
 var (
 	idRE     = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
 	digestRE = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
+	useIDRE  = regexp.MustCompile(`^[0-9a-f]{32}$`)
 )
 
 type validateOpts struct {
@@ -229,8 +230,20 @@ func validateConsumption(c *Consumption, opt validateOpts) error {
 	}
 	if opt.fillVersion && c.Version == "" {
 		c.Version = VersionConsumption
+		if c.UseID != "" {
+			c.Version = VersionConsumptionV02
+		}
 	}
-	if c.Version != VersionConsumption {
+	switch c.Version {
+	case VersionConsumption:
+		if c.UseID != "" {
+			return fmt.Errorf("%w: useID in %s", ErrMalformed, c.Version)
+		}
+	case VersionConsumptionV02:
+		if !useIDRE.MatchString(c.UseID) {
+			return fmt.Errorf("%w: useID", ErrMalformed)
+		}
+	default:
 		return fmt.Errorf("%w: version", ErrMalformed)
 	}
 	if !digestRE.MatchString(c.RequestDigest) || !digestRE.MatchString(c.ParametersDigest) || !digestRE.MatchString(c.TrustDigest) {

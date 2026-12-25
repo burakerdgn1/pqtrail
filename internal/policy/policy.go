@@ -69,18 +69,41 @@ type Bundle struct {
 	Dir    string
 	Digest string // "sha256:" + hex(sha256(JCS manifest {relpath: sha256hex}))
 
+	// MoscaAllAssets asks for Mosca's inequality also on certificates, key
+	// material and protocols, not only on algorithms
+	// (data.json: pqtrail.policy.moscaAllAssets).
+	MoscaAllAssets bool
+
 	files map[string][]byte // bundle-relative, "/"-separated path -> content
 	query string            // findings query declared in data.json
 }
 
-// Load reads the bundle policyRoot/<ref.Name>, computes its digest over all
+// Dir returns where ref is, or would be, below policyRoot. The version
+// published first is in <name>, every other one in <name>@<version>, so that a
+// new version leaves the published ones as they are. Load checks that the
+// directory holds the version.
+func Dir(policyRoot string, ref Ref) string {
+	return versionDir(policyRoot, ref.Name, ref.Version)
+}
+
+func versionDir(parent, name, version string) string {
+	if version != "" {
+		dir := filepath.Join(parent, name+"@"+version)
+		if _, err := os.Lstat(dir); !errors.Is(err, fs.ErrNotExist) {
+			return dir
+		}
+	}
+	return filepath.Join(parent, name)
+}
+
+// Load reads the bundle at Dir(policyRoot, ref), computes its digest over all
 // regular files and checks that data.json declares the requested name and
 // version. Symbolic links and non-regular files are rejected.
 func Load(policyRoot string, ref Ref) (*Bundle, error) {
 	if !refNameRe.MatchString(ref.Name) || !refVersionRe.MatchString(ref.Version) {
 		return nil, fmt.Errorf("policy: invalid ref %q", ref.String())
 	}
-	dir := filepath.Join(policyRoot, ref.Name)
+	dir := Dir(policyRoot, ref)
 	fi, err := os.Lstat(dir)
 	if err != nil {
 		return nil, fmt.Errorf("policy %s: %w", ref, err)
@@ -96,7 +119,7 @@ func Load(policyRoot string, ref Ref) (*Bundle, error) {
 	if err != nil {
 		return nil, fmt.Errorf("policy %s: %w", ref, err)
 	}
-	query, err := checkMetadata(files, ref)
+	meta, err := checkMetadata(files, ref)
 	if err != nil {
 		return nil, fmt.Errorf("policy %s: %w", ref, err)
 	}
@@ -104,7 +127,7 @@ func Load(policyRoot string, ref Ref) (*Bundle, error) {
 	if err != nil {
 		return nil, fmt.Errorf("policy %s: %w", ref, err)
 	}
-	return &Bundle{Ref: ref, Dir: dir, Digest: digest, files: files, query: query}, nil
+	return &Bundle{Ref: ref, Dir: dir, Digest: digest, MoscaAllAssets: meta.MoscaAllAssets, files: files, query: meta.Query}, nil
 }
 
 // Files returns a copy of the files Load read, keyed by bundle-relative path.
@@ -197,35 +220,37 @@ func readRegularFile(path string) ([]byte, error) {
 
 type metadataDoc struct {
 	Pqtrail struct {
-		Policy struct {
-			Name    string `json:"name"`
-			Version string `json:"version"`
-			Query   string `json:"query"`
-		} `json:"policy"`
+		Policy metadata `json:"policy"`
 	} `json:"pqtrail"`
 }
 
-// checkMetadata validates data.json against ref and returns the declared
-// findings query.
-func checkMetadata(files map[string][]byte, ref Ref) (string, error) {
+type metadata struct {
+	Name           string `json:"name"`
+	Version        string `json:"version"`
+	Query          string `json:"query"`
+	MoscaAllAssets bool   `json:"moscaAllAssets"`
+}
+
+// checkMetadata validates data.json against ref and returns what it declares.
+func checkMetadata(files map[string][]byte, ref Ref) (metadata, error) {
 	raw, ok := files[dataFile]
 	if !ok {
-		return "", fmt.Errorf("missing %s", dataFile)
+		return metadata{}, fmt.Errorf("missing %s", dataFile)
 	}
 	var md metadataDoc
 	if err := json.Unmarshal(raw, &md); err != nil {
-		return "", fmt.Errorf("%s: %w", dataFile, err)
+		return metadata{}, fmt.Errorf("%s: %w", dataFile, err)
 	}
 	if md.Pqtrail.Policy.Name != ref.Name {
-		return "", fmt.Errorf("%s declares policy name %q, want %q", dataFile, md.Pqtrail.Policy.Name, ref.Name)
+		return metadata{}, fmt.Errorf("%s declares policy name %q, want %q", dataFile, md.Pqtrail.Policy.Name, ref.Name)
 	}
 	if md.Pqtrail.Policy.Version != ref.Version {
-		return "", fmt.Errorf("%s declares policy version %q, want %q", dataFile, md.Pqtrail.Policy.Version, ref.Version)
+		return metadata{}, fmt.Errorf("%s declares policy version %q, want %q", dataFile, md.Pqtrail.Policy.Version, ref.Version)
 	}
 	if !queryRe.MatchString(md.Pqtrail.Policy.Query) {
-		return "", fmt.Errorf("%s: invalid query %q, want data.pqtrail.<package>.findings", dataFile, md.Pqtrail.Policy.Query)
+		return metadata{}, fmt.Errorf("%s: invalid query %q, want data.pqtrail.<package>.findings", dataFile, md.Pqtrail.Policy.Query)
 	}
-	return md.Pqtrail.Policy.Query, nil
+	return md.Pqtrail.Policy, nil
 }
 
 // manifestDigest returns "sha256:"+hex(sha256(M)) where M is the JCS form of

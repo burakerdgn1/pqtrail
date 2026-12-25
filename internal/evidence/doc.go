@@ -69,7 +69,10 @@
 // envelopes. Decision entries are logged like the others but signed by
 // approver keys; VerifyBundle does not check those signatures with the log
 // key. The report predicate's decisionsDigest must match DecisionsDigest of
-// the decision leaf hashes. Trust blobs are not parsed as envelopes.
+// the decision leaf hashes. A v0.3 bundle may carry entry_checkpoints: older
+// cosigned checkpoints that show when a consumption was in the log at the
+// latest. A verifier from before they existed rejects such a bundle. v0.4 is
+// v0.3 with a consumption that has a use id; older verifiers reject it. Trust blobs are not parsed as envelopes.
 // Verified lists the verified statements, digests, artifacts and both
 // checkpoints. Parse/verification failures wrap an Err* sentinel from errors.go.
 package evidence

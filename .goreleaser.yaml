@@ -27,12 +27,24 @@ archives:
   - id: pqtrail
     formats: [tar.gz]
     name_template: "pqtrail_{{ .Os }}_{{ .Arch }}"
+    # scripts/snapshot-local.sh reads this list; keep one plain path or glob per
+    # line (FILE, DIR/*, DIR/*.EXT, DIR/**/*). DIR/**/* does not match the files
+    # directly in DIR, hence typescript/* as well. The JS/TS scanner needs its
+    # package.json ("type": "module") and its only runtime dependency,
+    # typescript, with that package's LICENSE.txt and ThirdPartyNoticeText.txt.
+    # No dev dependencies. THIRD_PARTY_LICENSES holds the license files of the
+    # Go modules in the binary (go run ./cmd/releaseartifact licenses ...; a
+    # test fails when it is stale).
     files:
       - README.md
       - LICENSE
+      - THIRD_PARTY_LICENSES
       - SECURITY.md
       - policy/**/*
+      - scanners/jsts/package.json
       - scanners/jsts/dist/*.js
+      - scanners/jsts/node_modules/typescript/*
+      - scanners/jsts/node_modules/typescript/**/*
 
 checksum:
   name_template: checksums.txt

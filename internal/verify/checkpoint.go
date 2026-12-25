@@ -31,11 +31,14 @@ type Checkpoint struct {
 // WitnessStamp is one verified witness cosignature (C2SP cosignature/v1).
 type WitnessStamp struct {
 	Name string
+	// VKey is the trusted key that verified the line, as the caller gave it.
+	VKey string
 	Time time.Time
 }
 
 // Time returns the newest trusted witness time, or the zero time if no
-// trusted witness cosigned the checkpoint.
+// trusted witness cosigned the checkpoint. It says how recent the checkpoint
+// is; decisions are evaluated at DecisionTime, the earliest one.
 func (c *Checkpoint) Time() time.Time {
 	var t time.Time
 	for _, w := range c.Witnesses {
@@ -44,6 +47,13 @@ func (c *Checkpoint) Time() time.Time {
 		}
 	}
 	return t
+}
+
+// witnessKey is a trusted witness with the vkey text it was configured by. The
+// note key hash is only 32 bits, so the vkey is what identifies the witness.
+type witnessKey struct {
+	note.Verifier
+	vkey string
 }
 
 // checkpointPolicy says which signature lines a checkpoint must and may carry.
@@ -148,7 +158,11 @@ func parseCheckpoint(raw []byte, p checkpointPolicy) (*Checkpoint, error) {
 		if err != nil || t.Unix() <= 0 || t.Unix() >= maxWitnessTime {
 			return nil, fmt.Errorf("%w: witness %s: unusable timestamp", ErrMalformedCheckpoint, w.Name())
 		}
-		cp.Witnesses = append(cp.Witnesses, WitnessStamp{Name: w.Name(), Time: t.UTC()})
+		stamp := WitnessStamp{Name: w.Name(), Time: t.UTC()}
+		if k, ok := w.(witnessKey); ok {
+			stamp.VKey = k.vkey
+		}
+		cp.Witnesses = append(cp.Witnesses, stamp)
 	}
 	return cp, nil
 }

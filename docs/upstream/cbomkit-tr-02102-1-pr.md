@@ -4,6 +4,12 @@ Status: **submitted**. Pull request: https://github.com/cbomkit/cbomkit/pull/467
 The pull request is open. Base: `2.x`. On 20.12.2026 the maintainer asked
 to replay the policy commit onto `2.x`; that rebase and base change are done.
 
+On 23.12.2026 the maintainer requested changes. The bundle and the patch in
+this directory are now `tr-02102-1@2026-01.2` at `2026-12-25`; the pull request
+still shows the bundle of `tr-02102-1@2026-01` at `2026-12-19` that the text
+below describes. Reproductions: `docs/upstream/cbomkit-pr467-repro.md`. The
+update is not pushed.
+
 Target: [cbomkit/cbomkit](https://github.com/cbomkit/cbomkit).
 Default branch: `main`. Last stable release: 2.5.0. The 2.5.0 maintenance
 line is branch `2.x`. Tags `3.0.0-beta.1`, `3.0.0-beta.2` and

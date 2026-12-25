@@ -1,0 +1,12 @@
+{
+  "name": "de-finance",
+  "version": "2027-01",
+  "policies": [
+    "bafin-am-11-2026@2026-12-07.2",
+    "bsi-ecc-hinweis@2026-12-18.1",
+    "ietf-tls-baseline@2022-11",
+    "pqc-leitlinie-de@2026-09-11.1",
+    "tr-02102-1@2026-01.2",
+    "tr-02102-2@2026-01.1"
+  ]
+}

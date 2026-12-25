@@ -1,0 +1,39 @@
+{
+  "pqtrail": {
+    "policy": {
+      "name": "tr-02102-1",
+      "version": "2026-01.1",
+      "query": "data.pqtrail.tr02102_1.findings",
+      "sources": [
+        {
+          "document": "BSI TR-02102-1",
+          "version": "2026-01",
+          "published": "2026-01-23",
+          "file": "docs/sources/BSI-TR-02102-1-en.pdf",
+          "sha256": "f601cdf25c000b431573a307a3c125f3c51d301897089e7e63dde0449367a62a"
+        },
+        {
+          "document": "BSI TR-02102-2",
+          "version": "2026-01",
+          "published": "2026-01-27",
+          "file": "docs/sources/BSI-TR-02102-2-en.pdf",
+          "sha256": "a7f55c3403d45719287415d2698bf51e629aafe841e2e9867e8afe8749d238e5"
+        },
+        {
+          "document": "BSI Hinweise Classic McEliece",
+          "version": "2026-09-29",
+          "published": "2026-09-29",
+          "file": "docs/sources/BSI-Notes-Classic-McEliece-2026-09-29-en.pdf",
+          "sha256": "2cde870a80059ca747391fec90e26be97c3ce81f23e16d15c60bdd349bc9ef89"
+        },
+        {
+          "document": "pqtrail policy tr-02102-1",
+          "version": "2026-01.1",
+          "published": "",
+          "file": "policy/tr-02102-1@2026-01.1/README.md",
+          "sha256": ""
+        }
+      ]
+    }
+  }
+}

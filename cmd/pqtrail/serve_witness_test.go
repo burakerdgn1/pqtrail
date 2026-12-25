@@ -10,17 +10,24 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"math/big"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
+	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 	"github.com/transparency-dev/tessera/api/layout"
 
@@ -222,15 +229,21 @@ func appDatabase(t *testing.T, ctx context.Context) string {
 		postgres.WithUsername("postgres"),
 		postgres.WithPassword("pqtrail-test"),
 		postgres.WithDatabase("pqtrail"),
+		onHostPort(),
 	)
-	if err != nil {
-		t.Fatal(err)
-	}
+	// Before the error check: a container that started but never got ready
+	// is returned together with the error.
 	t.Cleanup(func() {
+		if ctr == nil {
+			return
+		}
 		cctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		_ = ctr.Terminate(cctx)
 	})
+	if err != nil {
+		t.Fatal(err)
+	}
 	admin, err := ctr.ConnectionString(ctx, "sslmode=disable")
 	if err != nil {
 		t.Fatal(err)
@@ -251,7 +264,46 @@ func appDatabase(t *testing.T, ctx context.Context) string {
 		t.Fatal(err)
 	}
 	u.User = url.UserPassword("pqtrail_app", "pqtrail-test")
-	return u.String()
+	app := u.String()
+	t.Cleanup(func() { migrateTrustByApp.Delete(app) })
+	return app
+}
+
+// onHostPort publishes Postgres on a loopback port that is free on the host.
+// The Docker daemon's own choice does not look at the host. The port lies
+// below the ephemeral ranges of macOS (49152) and Linux (32768), so the kernel
+// does not hand it to another socket before Docker binds it.
+func onHostPort() testcontainers.CustomizeRequestOption {
+	return func(req *testcontainers.GenericContainerRequest) error {
+		port, err := freeHostPort()
+		if err != nil {
+			return err
+		}
+		return testcontainers.WithHostConfigModifier(func(hc *container.HostConfig) {
+			hc.PortBindings = network.PortMap{network.MustParsePort("5432/tcp"): {{
+				HostIP: netip.MustParseAddr("127.0.0.1"), HostPort: strconv.Itoa(port),
+			}}}
+		})(req)
+	}
+}
+
+// freeHostPort walks the range from a random start and returns the first port
+// this host can bind. The random start keeps parallel test binaries apart.
+func freeHostPort() (int, error) {
+	const first, count = 20000, 12000
+	n, err := rand.Int(rand.Reader, big.NewInt(count))
+	if err != nil {
+		return 0, err
+	}
+	for i := range count {
+		port := first + (int(n.Int64())+i)%count
+		l, err := net.Listen("tcp4", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)))
+		if err != nil {
+			continue
+		}
+		return port, l.Close()
+	}
+	return 0, errors.New("no free host port")
 }
 
 func serveForUpload(t *testing.T, st *store.Store, keys httpapi.ScanKeys) (api, issuer, token string) {

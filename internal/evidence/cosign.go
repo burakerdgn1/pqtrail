@@ -5,6 +5,7 @@ package evidence
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -63,38 +64,51 @@ func WitnessTime(ctx context.Context, l *Log, v *Verifier, cosigners ...Cosigner
 // WitnessTimePolicy cosigns the log checkpoint under an explicit policy.
 // required is how many distinct eligible witnesses must succeed. eligible is
 // the vkeys that count. A cosign or transport error on one attempt does not
-// fail the call when other eligible attempts already satisfy required.
+// fail the call when other eligible attempts already satisfy required; when
+// they do not, the returned error wraps the attempts' errors.
 // A signature line whose key is not in eligible is not counted. On success
 // the result is the newest trusted witness time on the accepted lines, using
 // the same ParseCheckpoint path as WitnessTime. v must already trust those
 // vkeys; the caller adds them. required less than 1 is an error.
 func WitnessTimePolicy(ctx context.Context, l *Log, v *Verifier, required int, eligible []string, attempts ...WitnessAttempt) (time.Time, error) {
+	cp, err := WitnessCheckpointPolicy(ctx, l, v, required, eligible, attempts...)
+	if err != nil {
+		return time.Time{}, err
+	}
+	return cp.Time(), nil
+}
+
+// WitnessCheckpointPolicy is WitnessTimePolicy for a caller that also needs
+// the log size and root which the witnesses cosigned.
+func WitnessCheckpointPolicy(ctx context.Context, l *Log, v *Verifier, required int, eligible []string, attempts ...WitnessAttempt) (*Checkpoint, error) {
 	if required <= 0 {
-		return time.Time{}, fmt.Errorf("witness policy: required %d", required)
+		return nil, fmt.Errorf("witness policy: required %d", required)
 	}
 	if l == nil {
-		return time.Time{}, errNilLog
+		return nil, errNilLog
 	}
 	if v == nil {
-		return time.Time{}, fmt.Errorf("%w: no witness configured", ErrNoWitness)
+		return nil, fmt.Errorf("%w: no witness configured", ErrNoWitness)
 	}
 	cp, err := l.Checkpoint(ctx)
 	if err != nil {
-		return time.Time{}, err
+		return nil, err
 	}
 	size, proof, err := checkpointProof(client.FileFetcher{Root: l.dir}, cp)
 	if err != nil {
-		return time.Time{}, err
+		return nil, err
 	}
 	known := eligibleVerifiers(eligible)
 	accepted := make([][]byte, 0, required)
 	seen := make(map[string]struct{}, len(known))
+	var failed error
 	for _, attempt := range attempts {
 		if attempt.Cosigner == nil {
 			continue
 		}
 		line, err := attempt.Cosigner.Cosign(ctx, cp, size, proof)
 		if err != nil {
+			failed = errors.Join(failed, err)
 			continue
 		}
 		vkey, signed, ok := eligibleLine(cp, line, known)
@@ -109,9 +123,13 @@ func WitnessTimePolicy(ctx context.Context, l *Log, v *Verifier, required int, e
 	}
 	if len(accepted) < required {
 		if err := ctx.Err(); err != nil {
-			return time.Time{}, err
+			return nil, err
 		}
-		return time.Time{}, fmt.Errorf("witness policy: required %d, %d eligible vkeys, got %d", required, len(eligible), len(accepted))
+		err := fmt.Errorf("witness policy: required %d, %d eligible vkeys, got %d", required, len(eligible), len(accepted))
+		if failed != nil {
+			return nil, fmt.Errorf("%w: %w", err, failed)
+		}
+		return nil, err
 	}
 	out := bytes.Clone(cp)
 	for _, line := range accepted {
@@ -119,12 +137,12 @@ func WitnessTimePolicy(ctx context.Context, l *Log, v *Verifier, required int, e
 	}
 	parsed, err := ParseCheckpoint(out, v)
 	if err != nil {
-		return time.Time{}, err
+		return nil, err
 	}
 	if parsed.Time().IsZero() {
-		return time.Time{}, fmt.Errorf("%w", ErrNoWitness)
+		return nil, fmt.Errorf("%w", ErrNoWitness)
 	}
-	return parsed.Time(), nil
+	return parsed, nil
 }
 
 func cosign(ctx context.Context, f client.FileFetcher, cp []byte, cosigners []Cosigner) ([]byte, error) {

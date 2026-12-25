@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"net/http/httptest"
 	"os"
@@ -97,6 +98,36 @@ func TestPolicyContentMismatchSameCode(t *testing.T) {
 	cliStderr(t, cli, pkg, fingerprint.ErrPolicyContent.Error())
 }
 
+// Both verifiers take the pack version that the evaluation records, not the one
+// published first.
+func TestDecisionOnALaterPackVersion(t *testing.T) {
+	native, wasm := verifierBins(t)
+	cli := buildPQTrail(t)
+	w := newScenario(t)
+	w.issued, w.expires, w.evidenceAt = "2026-06-01", "2026-06-20", "2026-06-10T08:00:00Z"
+	w.packRef = "tr-02102-1@2026-01.1"
+	req := w.requestFor(t, w.cara, w.useCriticalMD5(t), "critical")
+	pkg, vkeys := decisionPackage(t, w, req, w.approve(t, w.ada, req), w.approve(t, w.bela, req))
+	raw, _ := assertSameCode(t, native, wasm, pkg.request, "", true)
+	wantWASMDecision(t, raw, true, "")
+	if note := decodeOut(t, raw).DecisionResults[0].Note; note != "" {
+		t.Errorf("note %q: the finding was not found", note)
+	}
+	if code, out, errs := cliVerify(t, cli, pkg, vkeys); code != 0 || !strings.Contains(out, "check decision-validity passed") {
+		t.Errorf("CLI exit %d\n%s\n%s", code, errs, out)
+	}
+}
+
+func TestMissingPackVersionHasTheContentCode(t *testing.T) {
+	_, err := findingRefs(&verify.Verified{Artifacts: map[string][]byte{
+		verify.EntryCBOM:       readFile(t, filepath.Join(moduleRoot(t), "cmd/pqtrail/testdata/fake.cbom.json")),
+		verify.EntryEvaluation: []byte(`{"results":[{"policy":"tr-02102-1","policyVersion":"2099-01","policyDigest":"sha256:00","findings":[]}]}`),
+	}})
+	if got := failureCode(err); got != fingerprint.ErrPolicyContent.Error() {
+		t.Errorf("code %q for %v", got, err)
+	}
+}
+
 func TestUnknownFingerprintStaysUnmatched(t *testing.T) {
 	w := newScenario(t)
 	native, wasm := verifierBins(t)
@@ -107,8 +138,12 @@ func TestUnknownFingerprintStaysUnmatched(t *testing.T) {
 	pkg := w.pack(t, []*evidence.Envelope{req, low}, cos, vkey)
 	nativeOut, wasmOut := assertSameCode(t, native, wasm, pkg.request, "", true)
 	got := decodeOut(t, nativeOut)
-	if len(got.DecisionResults) != 1 || got.DecisionResults[0].Valid || got.DecisionResults[0].Reason != string(approval.StatusUnmatched) {
+	if len(got.DecisionResults) != 1 || !got.DecisionResults[0].Valid || got.DecisionResults[0].Reason != "" ||
+		got.DecisionResults[0].Note != approval.StatusUnmatched.Note() {
 		t.Fatalf("unmatched result: %+v\n%s", got, nativeOut)
+	}
+	if c := checkByName(t, got, verify.CheckDecisionValidity); c.Result != verify.CheckPassed {
+		t.Fatalf("check %+v, want passed", c)
 	}
 	if !bytes.Equal(nativeOut, wasmOut) {
 		t.Fatal("native and wasm differ")
@@ -123,7 +158,7 @@ type scenario struct {
 	verifier   *evidence.Verifier
 	keyDir     string
 	ada, bela  testApprover
-	cara       testApprover
+	cara, dora testApprover
 	issued     string
 	expires    string
 	evidenceAt string
@@ -136,6 +171,16 @@ type scenario struct {
 	evalEnv    *evidence.Envelope
 	evalPred   evidence.EvaluationPredicate
 	policyRoot string
+	// unpackaged is appended to the log after the decisions and before the
+	// scan, and stays out of the bundle.
+	unpackaged []*evidence.Envelope
+	// afterFirst is logged right after the first decision, also left out.
+	afterFirst []*evidence.Envelope
+	// packRef is the pack useCriticalMD5 evaluates, tr-02102-1@2026-01 if empty.
+	packRef string
+	// consumedStamp cosigns the log right after a consumption; the result is
+	// its entry checkpoint.
+	consumedStamp func(*testing.T, *evidence.Log) []byte
 }
 
 type testApprover struct {
@@ -171,7 +216,7 @@ func newScenario(t *testing.T) *scenario {
 	w := &scenario{
 		t: t, root: root, signer: signer, verifier: signer.Verifier(), keyDir: keyDir,
 		ada: newTestApprover(t, "ada", "critical"), bela: newTestApprover(t, "bela", "critical"),
-		cara: newTestApprover(t, "cara", "low"), policyRoot: filepath.Join(moduleRoot(t), "policy"),
+		cara: newTestApprover(t, "cara", "low"), dora: newTestApprover(t, "dora", "low"), policyRoot: filepath.Join(moduleRoot(t), "policy"),
 		reportArt: []byte("# report\n"),
 	}
 	w.trustRaw, w.trustRoot = w.signTrust()
@@ -202,6 +247,7 @@ func (w *scenario) signTrust() ([]byte, string) {
 			w.ada.sign.Approver(w.ada.id, w.ada.identity().Issuer, w.ada.id, w.ada.sev),
 			w.bela.sign.Approver(w.bela.id, w.bela.identity().Issuer, w.bela.id, w.bela.sev),
 			w.cara.sign.Approver(w.cara.id, w.cara.identity().Issuer, w.cara.id, w.cara.sev),
+			w.dora.sign.Approver(w.dora.id, w.dora.identity().Issuer, w.dora.id, w.dora.sev),
 		},
 		Policy: trust.Policy{CriticalApprovers: 2, MaxDays: 30},
 	}
@@ -210,7 +256,7 @@ func (w *scenario) signTrust() ([]byte, string) {
 		w.t.Fatal(err)
 	}
 	raw := payload
-	for _, a := range []testApprover{w.ada, w.bela, w.cara} {
+	for _, a := range []testApprover{w.ada, w.bela, w.cara, w.dora} {
 		raw, err = trust.Sign(raw, a.sign)
 		if err != nil {
 			w.t.Fatal(err)
@@ -338,7 +384,7 @@ func (w *scenario) useCriticalMD5(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	refs, err := evalset.ParseRefs([]string{"tr-02102-1@2026-01"})
+	refs, err := evalset.ParseRefs([]string{cmp.Or(w.packRef, "tr-02102-1@2026-01")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -478,6 +524,16 @@ func dropMLDSA(t *testing.T, env *evidence.Envelope) *evidence.Envelope {
 
 func (w *scenario) pack(t *testing.T, decisions []*evidence.Envelope, cos evidence.Cosigner, witness string) packed {
 	t.Helper()
+	if cos == nil {
+		return w.packCosigned(t, decisions, nil, nil)
+	}
+	return w.packCosigned(t, decisions, []evidence.Cosigner{cos}, []string{witness})
+}
+
+// packCosigned builds the package with one cosignature line per cosigner, in
+// order. witnesses are the vkeys the request trusts.
+func (w *scenario) packCosigned(t *testing.T, decisions []*evidence.Envelope, cosigners []evidence.Cosigner, witnesses []string) packed {
+	t.Helper()
 	ctx := context.Background()
 	logDir := filepath.Join(t.TempDir(), "log")
 	log, err := evidence.OpenLog(ctx, logDir, w.signer)
@@ -497,9 +553,25 @@ func (w *scenario) pack(t *testing.T, decisions []*evidence.Envelope, cos eviden
 		if err != nil {
 			t.Fatal(err)
 		}
-		decIn = append(decIn, evidence.DecisionInput{Envelope: env, LogIndex: idx})
+		in := evidence.DecisionInput{Envelope: env, LogIndex: idx}
+		if st, err := evidence.ParseStatement(env.Payload); w.consumedStamp != nil && err == nil && st.PredicateType == evidence.PredicateConsumption {
+			in.Checkpoint = w.consumedStamp(t, log)
+		}
+		decIn = append(decIn, in)
 		decRaw = append(decRaw, raw)
 		leaves = append(leaves, verify.LeafHash(raw))
+		if len(leaves) == 1 {
+			for _, env := range w.afterFirst {
+				if _, err := log.AppendEnvelope(ctx, env); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+	}
+	for _, env := range w.unpackaged {
+		if _, err := log.AppendEnvelope(ctx, env); err != nil {
+			t.Fatal(err)
+		}
 	}
 	digest, err := evidence.DecisionsDigest(leaves)
 	if err != nil {
@@ -535,10 +607,6 @@ func (w *scenario) pack(t *testing.T, decisions []*evidence.Envelope, cos eviden
 		}
 		inputs = append(inputs, evidence.BundleInput{Name: item.name, Envelope: item.env, LogIndex: idx})
 	}
-	var cosigners []evidence.Cosigner
-	if cos != nil {
-		cosigners = []evidence.Cosigner{cos}
-	}
 	bundle, err := evidence.BuildDecisionBundle(ctx, log, inputs, map[string][]byte{
 		evidence.EntryCBOM: w.cbomArt, evidence.EntryEvaluation: w.evalArt, evidence.EntryReport: w.reportArt,
 	}, decIn, [][]byte{w.trustRaw}, cosigners...)
@@ -549,8 +617,8 @@ func (w *scenario) pack(t *testing.T, decisions []*evidence.Envelope, cos eviden
 		t.Fatal(err)
 	}
 	recVerifier := w.verifier
-	if witness != "" {
-		recVerifier, err = w.verifier.WithWitness(witness)
+	for _, vkey := range witnesses {
+		recVerifier, err = recVerifier.WithWitness(vkey)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -578,10 +646,6 @@ func (w *scenario) pack(t *testing.T, decisions []*evidence.Envelope, cos eviden
 	ed := readFile(t, filepath.Join(w.keyDir, evidence.Ed25519PubFile))
 	ml := readFile(t, filepath.Join(w.keyDir, evidence.MLDSA65PubFile))
 	vkey := readFile(t, filepath.Join(w.keyDir, evidence.CheckpointVKey))
-	var witnesses []string
-	if witness != "" {
-		witnesses = []string{witness}
-	}
 	bundlePath := filepath.Join(t.TempDir(), "bundle.json")
 	if err := os.WriteFile(bundlePath, bundle, 0o644); err != nil { // #nosec G306 -- public test bundle.
 		t.Fatal(err)
@@ -641,6 +705,9 @@ func copyPolicyTree(t *testing.T, src string) string {
 	return dst
 }
 
+// The report says 1 March, the only cosignature is on 2 March, and the
+// acceptance ended on 1 March: the witness day decides, not the report's own
+// time (İ1-01). The name is kept from the rule this replaced.
 func TestDecisionDayFollowsReportEvidenceTime(t *testing.T) {
 	w := newScenario(t)
 	w.issued = "2026-03-01"
@@ -666,8 +733,8 @@ func TestDecisionDayFollowsReportEvidenceTime(t *testing.T) {
 		t.Fatalf("counts: %+v\n%s", got, nativeOut)
 	}
 	d := got.DecisionResults[0]
-	if !d.Valid || d.Reason != "" || d.ID == "" || d.Kind != approval.KindRiskAcceptance || d.Fingerprint == "" {
-		t.Fatalf("decision %+v, want accepted on the report day", d)
+	if d.Valid || d.Reason != string(approval.StatusExpired) || d.ID == "" || d.Kind != approval.KindRiskAcceptance || d.Fingerprint == "" {
+		t.Fatalf("decision %+v, want expired on the witness day", d)
 	}
 	assertDecisionIdentity(t, nativeOut)
 }
@@ -744,8 +811,9 @@ func cliNoAcceptance(t *testing.T, bin string, pkg packed, witness string) {
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		t.Fatalf("pqtrail verify: %v\nstderr: %s\nstdout: %s", err, stderr.String(), stdout.String())
+	err := cmd.Run()
+	if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != 1 || !strings.Contains(stderr.String(), "decision-validity (insufficient)") {
+		t.Fatalf("pqtrail verify: %v, want exit 1 for an insufficient approval\nstderr: %s\nstdout: %s", err, stderr.String(), stdout.String())
 	}
 	if strings.Contains(stdout.String(), "kabul edildi") || strings.Contains(stderr.String(), "kabul edildi") {
 		t.Fatalf("lowered severity was accepted\nstdout: %s\nstderr: %s", stdout.String(), stderr.String())

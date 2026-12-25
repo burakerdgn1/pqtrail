@@ -15,12 +15,12 @@
 - Y2: `manifest.json` varken `index.json` okunmuyordu. İkisi de okunuyor, fark `image.skipped.manifestMismatch` sayacında.
 - Y3: `manifests` üyesi taşıyan manifest boş indeks sanılıyordu. Tür ile içerik çelişirse arşiv reddediliyor.
 
-**Açık (orta, sıradaki fazda ele alınmalı)**
+**Orta bulgular: O1–O3 kapandı** (A-07; kapanış `policy/tr-02102-1/rules.rego` ve `cmd/pqtrail/sources.go` içinde, testli). Rapor tarihindeki metin:
 - O1: `PRIVATE-KEY-STORAGE` kuralı imajdan gelen anahtarlarda çalışmıyor.
 - O2: aynı taban adlı iki `--image` birleşiyor; canlı anahtar "silinmiş" görünebiliyor.
 - O3: zstd/bzip2/xz katmanları yalnız sayaçta görünüyor, rapor sınırlarında yazmıyor.
-- Düşükler D1–D7 açık.
+- Düşükler D1–D7 açık (kapanış kaydı yok).
 
 **Diğer sınırlar**
 - Gerçek CBOMkit çıktısıyla ve gerçek `docker save` çıktısıyla denenmedi; testlerdeki arşivler elle kuruluyor.
-- TLS sürüm/takım eşikleri kodlanmadı (TR-02102-2 repoda yok).
+- TLS sürüm/takım eşikleri: F3 kapanışında yoktu. Bugün `policy/tr-02102-2/` ve `docs/sources/BSI-TR-02102-2*` repodadır; paket `tr-02102-2@2026-01` TLS sürümü, şifre takımı ve grup kurallarını taşır.

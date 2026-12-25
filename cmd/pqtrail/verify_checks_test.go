@@ -62,8 +62,8 @@ func TestVerifyCLIRevokedDecisionIsNotPassed(t *testing.T) {
 		"--trust-root", trustRoot,
 		"--policy-root", filepath.Join(root, "policy"),
 	)
-	if code != 0 {
-		t.Fatalf("verify revoked: %d %s %s", code, out, errs)
+	if code != 1 {
+		t.Fatalf("verify revoked: exit %d, want 1: %s %s", code, out, errs)
 	}
 	if !strings.Contains(out, "check decision-validity failed") {
 		t.Fatalf("revoked decision reported as passed:\n%s", out)

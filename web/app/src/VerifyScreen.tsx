@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import { packageDigest, type VerifyRecord } from "./evidence";
 import { t, type Lang } from "./i18n";
 import { merklePanelCopy, shortId } from "./labels";
-import { verifiedForPackage } from "./package";
+import { packageHasWitness, verifiedForPackage } from "./package";
 import { StatusMark } from "./Seal";
 import { useApp } from "./state";
-import { checkTitle, humanError, verifyPackage, type InclusionPath, type VerifyResult } from "./verify";
+import { checkTitle, humanError, noteText, verifyPackage, warningText, type InclusionPath, type VerifyResult } from "./verify";
 
 const CHECK_NAMES = [
   "ed25519",
@@ -110,23 +111,32 @@ function MerklePath({
 }
 
 export function VerifyScreen({ evidenceError }: { evidenceError: boolean }) {
-  const { lang, verified, setVerified, packageText } = useApp();
+  const { lang, verified, screen, dispatchEvidence } = useApp();
+  const packageText = screen.text;
   const [running, setRunning] = useState(false);
   const [raw, setRaw] = useState("");
-  const [local, setLocal] = useState<VerifyResult | null>(verified);
+  const [last, setLast] = useState<(VerifyRecord & { fromScreen: boolean }) | null>(null);
   const [over, setOver] = useState(false);
   const [keys, setKeys] = useState<"f4" | "sample">("f4");
-  const [usedKeys, setUsedKeys] = useState<"f4" | "sample" | "">("");
+  const [noWitness, setNoWitness] = useState(false);
   const [openStep, setOpenStep] = useState(0);
 
   async function run(text: string, keySet: "f4" | "sample" = keys) {
+    const { projectId, scanId } = screen;
+    const fromScreen = text === screen.text;
+    let digest = "";
+    // The reducer drops the record when the screen no longer shows these bytes.
+    const finish = (result: VerifyResult) => {
+      const record = { projectId, scanId, digest, result };
+      setLast({ ...record, fromScreen });
+      dispatchEvidence({ type: "verified", record });
+    };
     setRunning(true);
-    setUsedKeys(keySet);
+    setNoWitness(keySet === "sample" && !packageHasWitness(text));
     try {
+      digest = await packageDigest(text);
       const result = await verifyPackage(text, keySet);
-      const shown = verifiedForPackage(text, result) ?? result;
-      setLocal(shown);
-      setVerified(shown);
+      finish(verifiedForPackage(text, result) ?? result);
       setRaw(JSON.stringify(result, null, 2));
     } catch (err) {
       const fail: VerifyResult = {
@@ -134,14 +144,23 @@ export function VerifyScreen({ evidenceError }: { evidenceError: boolean }) {
         code: "empty",
         error: err instanceof Error ? err.message : String(err),
       };
-      setLocal(fail);
-      setVerified(fail);
+      finish(fail);
       setRaw(fail.error);
     } finally {
       setRunning(false);
     }
   }
 
+  // A result goes away with the project, the scan or the API package it was made on.
+  const shown =
+    last &&
+    last.projectId === screen.projectId &&
+    last.scanId === screen.scanId &&
+    (!last.fromScreen || last.digest === screen.digest)
+      ? last
+      : null;
+  const local = shown ? shown.result : verified;
+  const otherPackage = shown !== null && shown.digest !== screen.digest;
   const checks = local?.checks ?? [];
   const failed = checks.find((c) => c.result === "failed");
   const inclusion = local?.inclusion ?? [];
@@ -233,7 +252,8 @@ export function VerifyScreen({ evidenceError }: { evidenceError: boolean }) {
               {t(lang, "verifyCorrupt")}
             </button>
           </div>
-          {usedKeys === "sample" ? <p>{t(lang, "sampleNoWitness")}</p> : null}
+          {noWitness ? <p>{t(lang, "sampleNoWitness")}</p> : null}
+          {otherPackage ? <p>{t(lang, "otherPackage")}</p> : null}
         </div>
       </div>
       <h2 className="checks-heading">{t(lang, "checksRail")}</h2>
@@ -269,11 +289,20 @@ export function VerifyScreen({ evidenceError }: { evidenceError: boolean }) {
         </p>
       ) : null}
       {local && !local.ok && !failed ? <p>{humanError(local.code, lang)}</p> : null}
+      {local?.ok === true && local.warnings.length ? (
+        <section className="panel follow">
+          <h2>{t(lang, "warnings")}</h2>
+          {local.warnings.map((w) => (
+            <p key={w}>{warningText(w, lang)}</p>
+          ))}
+        </section>
+      ) : null}
       {inclusion.length ? <MerklePath paths={inclusion} lang={lang} merkleResult={merkleResult} /> : null}
       {decisionRows.map((d) => (
         <p key={d.id}>
           <StatusMark result={d.valid ? "passed" : "failed"} lang={lang} /> {d.kind}
-          {d.reason ? " — " + d.reason : ""}
+          {d.reason ? " — " + humanError(d.reason, lang) : ""}
+          {d.note ? " — " + noteText(d.note, lang) : ""}
         </p>
       ))}
       <details>
@@ -313,7 +342,7 @@ export function VerifyScreen({ evidenceError }: { evidenceError: boolean }) {
           </div>
         ))}
         <pre className="tech" tabIndex={0}>
-          {raw || "—"}
+          {(shown && raw) || "—"}
         </pre>
       </details>
     </div>

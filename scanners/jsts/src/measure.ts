@@ -212,5 +212,42 @@ export function main(argv: string[]): number {
   return ok ? 0 : 1;
 }
 
-const invokedDirectly = process.argv[1] !== undefined && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
-if (invokedDirectly) process.exitCode = main(process.argv.slice(2));
+/** True when argv[1] is this module's path, including a symlink to the real file. */
+function scriptPathMatches(script: string | undefined, metaUrl: string): boolean {
+  if (script === undefined || script === '' || script.startsWith('-')) return false;
+  try {
+    const resolved = path.resolve(script);
+    const candidates = [resolved];
+    try {
+      candidates.push(fs.realpathSync(resolved));
+    } catch {
+      // Keep the resolved path when the file cannot be realpath'd.
+    }
+    return candidates.some((p) => metaUrl === pathToFileURL(p).href);
+  } catch {
+    return false;
+  }
+}
+
+/** True when this module is the process entry, even if argv is missing or mangled. */
+function isCliEntry(argv: readonly string[], metaUrl: string, metaMain: boolean): boolean {
+  return metaMain || scriptPathMatches(argv[1], metaUrl);
+}
+
+/** Arguments after the script path, or after argv[0] when the script path was dropped. */
+function cliArgs(argv: readonly string[], metaUrl: string): string[] {
+  if (scriptPathMatches(argv[1], metaUrl)) return argv.slice(2);
+  return argv.slice(1).filter((a): a is string => typeof a === 'string' && a !== '');
+}
+
+if (isCliEntry(process.argv, import.meta.url, import.meta.main)) {
+  const args = cliArgs(process.argv, import.meta.url);
+  if (args.length === 0) {
+    process.stderr.write(
+      'measure: process.argv is missing or unusable\nusage: measure --corpus <dir> [--min-recall 0.90] [--min-precision 0.95] [--json out.json]\n',
+    );
+    process.exitCode = 2;
+  } else {
+    process.exitCode = main(args);
+  }
+}

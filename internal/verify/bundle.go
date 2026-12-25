@@ -3,17 +3,20 @@ package verify
 import (
 	"bytes"
 	json "encoding/json/v2"
+	"errors"
 	"fmt"
 )
 
 // Bundle versions. v0.2 checkpoints carry an ML-DSA-65 log signature next to
 // the Ed25519 one; v0.1 (before F4) has Ed25519 only and is verified only by a
 // verifier built with AllowLegacy. v0.3 adds decision entries and the raw
-// trust chain; it is not a legacy bundle.
+// trust chain; it is not a legacy bundle. v0.4 is v0.3 with at least one
+// consumption that has a use id.
 const (
 	BundleVersion          = "pqtrail-bundle/v0.2"
 	LegacyBundleVersion    = "pqtrail-bundle/v0.1"
 	BundleVersionDecisions = "pqtrail-bundle/v0.3"
+	BundleVersionUseID     = "pqtrail-bundle/v0.4"
 )
 
 // Entry names, in the order they must appear in a bundle.
@@ -53,9 +56,22 @@ type Bundle struct {
 	Checkpoint string            `json:"checkpoint"`
 	Artifacts  map[string][]byte `json:"artifacts,omitempty"`
 	// Trust is the raw DSSE bytes of the trust chain, in version order.
-	// Only v0.3 bundles carry it. The blobs are not parsed as evidence
+	// Only v0.3 and v0.4 bundles carry it. The blobs are not parsed as evidence
 	// envelopes: a trust envelope may have more than maxSignatures.
 	Trust [][]byte `json:"trust,omitempty"`
+	// EntryCheckpoints are older checkpoints of the log that date single
+	// decision entries. Only v0.3 and v0.4 bundles may carry them.
+	EntryCheckpoints []EntryCheckpoint `json:"entry_checkpoints,omitempty"`
+}
+
+// EntryCheckpoint is a cosigned checkpoint, not newer than the bundle's, that
+// already holds the consumption entry Name. It shows that the consumption was
+// logged before the witness signed. Nothing else signs it: both log signatures
+// and the witness are checked like those of the bundle checkpoint.
+type EntryCheckpoint struct {
+	Name           string   `json:"name"`
+	Checkpoint     string   `json:"checkpoint"`
+	InclusionProof [][]byte `json:"inclusion_proof"`
 }
 
 // BundleEntry is one signed, logged statement.
@@ -91,6 +107,9 @@ func EnvelopeLeafHash(e *Envelope) ([]byte, error) {
 type DecisionInput struct {
 	Envelope *Envelope
 	LogIndex uint64
+	// Checkpoint, if set, is an older cosigned checkpoint that holds the
+	// entry. It becomes an EntryCheckpoint of the bundle.
+	Checkpoint []byte
 }
 
 // ValidShape checks the bundle structure without parsing a log.
@@ -148,16 +167,53 @@ func (b *Bundle) validateShape() error {
 			return fmt.Errorf("%w: unknown artifact %q", ErrMalformedBundle, name)
 		}
 	}
+	if err := b.validateEntryCheckpoints(); err != nil {
+		return err
+	}
 	return b.validateTrust(decisions > 0)
 }
 
-// decisionCount is 0 for v0.1 and v0.2. v0.3 returns how many decision
-// entries must follow the three fixed ones.
+// validateEntryCheckpoints requires at most one checkpoint per decision entry,
+// in entry order. Verify checks that the entry is a consumption.
+func (b *Bundle) validateEntryCheckpoints() error {
+	next := len(entryOrder)
+	for _, c := range b.EntryCheckpoints {
+		for next < len(b.Entries) && b.Entries[next].Name != c.Name {
+			next++
+		}
+		if next >= len(b.Entries) {
+			return fmt.Errorf("%w: entry checkpoint %q names no further decision entry", ErrMalformedBundle, c.Name)
+		}
+		next++
+		if c.Checkpoint == "" {
+			return fmt.Errorf("%w: entry checkpoint %q is empty", ErrMalformedBundle, c.Name)
+		}
+		if err := validProof(c.InclusionProof); err != nil {
+			return fmt.Errorf("%w: entry checkpoint %q %w", ErrMalformedBundle, c.Name, err)
+		}
+	}
+	return nil
+}
+
+func validProof(hashes [][]byte) error {
+	if len(hashes) > maxProofHashes {
+		return errors.New("inclusion proof too long")
+	}
+	for _, h := range hashes {
+		if len(h) != 32 {
+			return errors.New("inclusion proof hash must be 32 bytes")
+		}
+	}
+	return nil
+}
+
+// decisionCount is 0 for v0.1 and v0.2. For v0.3 and v0.4 it is how many
+// decision entries must follow the three fixed ones.
 func (b *Bundle) decisionCount() (int, error) {
 	switch b.Version {
 	case BundleVersion, LegacyBundleVersion:
 		return 0, nil
-	case BundleVersionDecisions:
+	case BundleVersionDecisions, BundleVersionUseID:
 		n := len(b.Entries) - len(entryOrder)
 		if n < 1 || n > maxDecisionEntries {
 			return 0, fmt.Errorf("%w: need %d..%d entries, got %d", ErrMalformedBundle, len(entryOrder)+1, len(entryOrder)+maxDecisionEntries, len(b.Entries))
@@ -195,13 +251,8 @@ func (b *Bundle) validateEntryList(decisions int) error {
 		if len(e.LeafHash) != 32 {
 			return fmt.Errorf("%w: entry %q leaf_hash must be 32 bytes", ErrMalformedBundle, e.Name)
 		}
-		if len(e.InclusionProof) > maxProofHashes {
-			return fmt.Errorf("%w: entry %q inclusion proof too long", ErrMalformedBundle, e.Name)
-		}
-		for _, h := range e.InclusionProof {
-			if len(h) != 32 {
-				return fmt.Errorf("%w: entry %q inclusion proof hash must be 32 bytes", ErrMalformedBundle, e.Name)
-			}
+		if err := validProof(e.InclusionProof); err != nil {
+			return fmt.Errorf("%w: entry %q %w", ErrMalformedBundle, e.Name, err)
 		}
 		if err := e.Envelope.validateShape(); err != nil {
 			return fmt.Errorf("entry %q: %w", e.Name, err)

@@ -180,7 +180,7 @@ func (v *Verifier) WithWitness(vkey string) (*Verifier, error) {
 		}
 	}
 	c := *v
-	c.witnesses = append(append([]note.Verifier(nil), v.witnesses...), w)
+	c.witnesses = append(append([]note.Verifier(nil), v.witnesses...), witnessKey{Verifier: w, vkey: vkey})
 	return &c, nil
 }
 

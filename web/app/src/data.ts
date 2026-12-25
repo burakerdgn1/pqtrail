@@ -276,7 +276,7 @@ export const requestCommand =
   "pqtrail request --log ./pqtrail-log --log-keys ./pqtrail-keys --keys ./requester-keys --trust ./trust.json --trust-root sha256:95b0bc918545fe7143728e82590cd520ddfbd62907bae94507d651b23f99d627 --witness-url http://127.0.0.1:8082 --witness ./witness.vkey --out ./risk-request.json --kind risk-acceptance --severity SEV --expires YYYY-MM-DD --reason TEXT --fingerprint sha256:HEX";
 
 export const revokeCommand =
-  "pqtrail revoke --log ./pqtrail-log --log-keys ./pqtrail-keys --keys ./approver-keys --trust ./trust.json --trust-root sha256:95b0bc918545fe7143728e82590cd520ddfbd62907bae94507d651b23f99d627 --request ./risk-request.json --out ./risk-revoke.json";
+  "pqtrail revoke --log ./pqtrail-log --log-keys ./pqtrail-keys --keys ./approver-keys --trust ./trust.json --trust-root sha256:95b0bc918545fe7143728e82590cd520ddfbd62907bae94507d651b23f99d627 --request ./risk-request.json --witness-url http://127.0.0.1:8082 --witness ./witness.vkey --out ./risk-revoke.json";
 
 export const approveActionCommand =
   "pqtrail approve --log ./pqtrail-log --log-keys ./pqtrail-keys --keys ./approver-keys --trust ./trust.json --trust-root sha256:95b0bc918545fe7143728e82590cd520ddfbd62907bae94507d651b23f99d627 --request ./action-request.json --out ./action-approval.json";

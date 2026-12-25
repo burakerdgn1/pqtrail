@@ -79,6 +79,50 @@ func ScanIDFromPackage(pkg []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
+// SamePolicies returns ErrOtherPolicies if the two scans were not evaluated with
+// the same policy content. A diff would then show as new or resolved what only
+// the policies changed. Diff itself does not check it, so that a statement
+// signed earlier still verifies.
+func SamePolicies(prev, next Scan) error {
+	a, err := policiesOf(prev.Evaluation)
+	if err != nil {
+		return err
+	}
+	b, err := policiesOf(next.Evaluation)
+	if err != nil {
+		return err
+	}
+	if !slices.Equal(a, b) {
+		return fmt.Errorf("%w: previous scan %s; new scan %s", ErrOtherPolicies, strings.Join(a, ", "), strings.Join(b, ", "))
+	}
+	return nil
+}
+
+// policiesOf lists name, version and content digest of the evaluated policies.
+func policiesOf(evaluation []byte) ([]string, error) {
+	type evaluated struct {
+		Policy        string `json:"policy"`
+		PolicyVersion string `json:"policyVersion"`
+		PolicyDigest  string `json:"policyDigest"`
+	}
+	var doc struct {
+		evaluated
+		Results []evaluated `json:"results"`
+	}
+	if err := json.Unmarshal(evaluation, &doc); err != nil {
+		return nil, fmt.Errorf("%w: evaluation: %w", ErrMalformed, err)
+	}
+	if len(doc.Results) == 0 {
+		doc.Results = append(doc.Results, doc.evaluated)
+	}
+	var out []string
+	for _, r := range doc.Results {
+		out = append(out, fmt.Sprintf("%q@%q (%q)", r.Policy, r.PolicyVersion, r.PolicyDigest))
+	}
+	slices.Sort(out)
+	return out, nil
+}
+
 // Diff classifies findings of next against prev. Findings are keyed by
 // fingerprint, not by line number. A finding missing from an incomplete
 // new scan is unverified, never resolved.

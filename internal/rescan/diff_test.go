@@ -60,6 +60,35 @@ func TestDiffKeysByFingerprintNotLineNumber(t *testing.T) {
 	}
 }
 
+// With other policies the diff would call resolved what only the rules changed.
+func TestSamePolicies(t *testing.T) {
+	set := func(policies ...string) Scan {
+		var results []string
+		for _, p := range policies {
+			f := strings.Split(p, " ")
+			results = append(results, `{"policy":"`+f[0]+`","policyVersion":"`+f[1]+`","policyDigest":"`+f[2]+`","findings":[]}`)
+		}
+		return Scan{Evaluation: []byte(`{"version":"x","results":[` + strings.Join(results, ",") + `]}`)}
+	}
+	single := Scan{Evaluation: []byte(`{"policy":"p","policyVersion":"1","policyDigest":"d1","findings":[]}`)}
+	for _, tc := range []struct {
+		name       string
+		prev, next Scan
+		want       error
+	}{
+		{"same", set("p 1 d1", "q 1 d2"), set("q 1 d2", "p 1 d1"), nil},
+		{"single result and set", single, set("p 1 d1"), nil},
+		{"other version", set("p 1 d1"), set("p 2 d3"), ErrOtherPolicies},
+		{"other content", set("p 1 d1"), set("p 1 d3"), ErrOtherPolicies},
+		{"one more", set("p 1 d1"), set("p 1 d1", "q 1 d2"), ErrOtherPolicies},
+		{"no JSON", set("p 1 d1"), Scan{Evaluation: []byte("{")}, ErrMalformed},
+	} {
+		if err := SamePolicies(tc.prev, tc.next); !errors.Is(err, tc.want) {
+			t.Errorf("%s: %v, want %v", tc.name, err, tc.want)
+		}
+	}
+}
+
 func TestDiffIncompleteMissingFindingIsUnverified(t *testing.T) {
 	prev := scan(t, "scan-a", true, findingSpec{ruleMD5, "crypto:md5", "a.js", 10, "critical"})
 	next := scan(t, "scan-b", false, findingSpec{ruleSHA1, "crypto:sha1", "b.js", 2, "high"})

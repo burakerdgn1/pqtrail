@@ -238,6 +238,7 @@ h2 {
   margin: var(--space-5) 0 var(--space-3);
 }
 .muted { color: var(--muted); }
+.server-data { color: var(--unverified); font-size: var(--step-0); }
 .mono { font-family: var(--font-mono); font-size: var(--step-0); word-break: break-all; }
 .grid-2 {
   display: grid;

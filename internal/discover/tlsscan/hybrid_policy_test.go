@@ -1,13 +1,18 @@
 package tlsscan
 
-import "testing"
+import (
+	"testing"
+
+	"pqtrail/internal/policy"
+)
 
 func TestHybridCheckMapsToExistingPolicyRules(t *testing.T) {
+	january := policy.Ref{Name: "tr-02102-2", Version: "2026-01"}
 	open := newHybridCheck("127.0.0.1:1")
 	open.ClassicalStatus = hybridStatusOK
 	open.NegotiatedClassical = classicalGroupName
 	open.finish()
-	ids := HybridPolicyRules(open)
+	ids := HybridPolicyRules(open, january)
 	if !containsID(ids, "TR02102-1-CLASSIC-KA") {
 		t.Fatalf("open hybrid finding missing classical KA rule: %v", ids)
 	}
@@ -19,7 +24,7 @@ func TestHybridCheckMapsToExistingPolicyRules(t *testing.T) {
 	observed.HybridStatus = hybridStatusOK
 	observed.NegotiatedHybrid = hybridGroupName
 	observed.finish()
-	ids = HybridPolicyRules(observed)
+	ids = HybridPolicyRules(observed, january)
 	if containsID(ids, "TR02102-1-CLASSIC-KA") {
 		t.Fatalf("observed hybrid still reported sole classical KA: %v", ids)
 	}
@@ -31,7 +36,7 @@ func TestHybridCheckMapsToExistingPolicyRules(t *testing.T) {
 	refused.HybridStatus = hybridStatusNo
 	refused.ClassicalStatus = hybridStatusNo
 	refused.finish()
-	if ids = HybridPolicyRules(refused); len(ids) != 0 {
+	if ids = HybridPolicyRules(refused, DefaultTLSPolicy); len(ids) != 0 {
 		t.Fatalf("unnegotiated probes mapped rules: %v", ids)
 	}
 }

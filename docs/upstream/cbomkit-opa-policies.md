@@ -3,8 +3,10 @@
 Status: **draft, not submitted**. Nothing in this document has been sent to or
 discussed with the CBOMkit maintainers.
 
-Target: [PQCA/cbomkit](https://github.com/PQCA/cbomkit), version 2.5.0
-(`docs/OPA_COMPLIANCE.md`, `opa/`, `com.ibm.infrastructure.compliance.service.opa`).
+Target: [cbomkit/cbomkit](https://github.com/cbomkit/cbomkit), last stable
+release 2.5.0 (`docs/OPA_COMPLIANCE.md`, `opa/`,
+`com.ibm.infrastructure.compliance.service.opa`). Default branch `main`
+still carries that interface as of 20.12.2026. Branch `3.x` does not.
 
 ## Motivation
 

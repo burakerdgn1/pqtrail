@@ -84,12 +84,40 @@ func TestF4DemoPackage(t *testing.T) {
 	}
 }
 
+// The page's first sample: a test witness dates it and the decision is valid.
+// Its corrupted copy fails with the same witness key.
+func TestWitnessedDemoSamples(t *testing.T) {
+	native, wasm := verifierBins(t)
+	dir := filepath.Join(moduleRoot(t), "demo", "wasm-verify")
+	keys := demoKeys(t, dir)
+	root := strings.TrimSpace(string(readFile(t, filepath.Join(dir, "trust-root"))))
+	witness := strings.TrimSpace(string(readFile(t, filepath.Join(dir, "witness.vkey"))))
+	pkg := string(readFile(t, filepath.Join(dir, "valid-package.json")))
+	valid, _ := assertSameCode(t, native, wasm, demoRequest(t, pkg, keys, root, []string{witness}), "", true)
+	assertSevenChecks(t, valid, true)
+	wantWASMDecision(t, valid, true, "")
+	// Without the witness key the package is rejected: its checkpoint carries a
+	// line by an unknown signer (ADR 0010).
+	if got := decodeOut(t, runJSON(t, native, demoRequest(t, pkg, keys, root, nil))); got.OK {
+		t.Fatalf("witnessed package accepted without its witness key: %+v", got)
+	}
+
+	in := demoRequest(t, string(readFile(t, filepath.Join(dir, "corrupt-package.json"))), keys, root, []string{witness})
+	bad := runJSON(t, native, in)
+	if !bytes.Equal(bad, runJSON(t, wasm, in)) {
+		t.Fatalf("native and wasm differ on %s", bad)
+	}
+	if got := decodeOut(t, bad); got.OK || got.Code != verify.ErrArtifactDigest.Error() {
+		t.Fatalf("corrupt package: %s", bad)
+	}
+}
+
 func TestValidSampleHasNoWitnessTime(t *testing.T) {
 	native, wasm := verifierBins(t)
 	dir := filepath.Join(moduleRoot(t), "demo", "wasm-verify")
 	keys := demoKeys(t, dir)
 	root := strings.TrimSpace(string(readFile(t, filepath.Join(dir, "trust-root"))))
-	pkg := readFile(t, filepath.Join(dir, "valid-package.json"))
+	pkg := readFile(t, filepath.Join(dir, "unwitnessed-package.json"))
 	in := demoRequest(t, string(pkg), keys, root, nil)
 	nativeOut := runJSON(t, native, in)
 	wasmOut := runJSON(t, wasm, in)
@@ -102,8 +130,8 @@ func TestValidSampleHasNoWitnessTime(t *testing.T) {
 	}
 	assertDecisionIdentity(t, nativeOut)
 	for _, d := range got.DecisionResults {
-		if d.Valid || d.Reason != noTimeReason {
-			t.Fatalf("decision %+v, want valid false and %q", d, noTimeReason)
+		if d.Valid || d.Reason != verify.ErrDecisionNotWitnessed.Error() {
+			t.Fatalf("decision %+v, want valid false and %q", d, verify.ErrDecisionNotWitnessed)
 		}
 	}
 	assertCheckResult(t, nativeOut, verify.CheckWitnessTime, verify.CheckUnchecked)
@@ -164,6 +192,7 @@ type wasmOut struct {
 		Fingerprint string `json:"fingerprint"`
 		Valid       bool   `json:"valid"`
 		Reason      string `json:"reason"`
+		Note        string `json:"note"`
 	} `json:"decisionResults"`
 	Checks []verify.Check `json:"checks"`
 }

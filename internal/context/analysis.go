@@ -58,6 +58,19 @@ type resolved struct {
 // Analyze applies f to b (see Annotate) and reports how it applied. A nil or
 // invalid f is Default().
 func Analyze(f *File, b *cbom.BOM, evaluationYear int) *Analysis {
+	return analyze(f, b, evaluationYear, mosca.Vulnerable)
+}
+
+// AnalyzeAllAssets is Analyze with Mosca's inequality also for assets that are
+// no algorithms, such as certificates and key files
+// (mosca.VulnerableNonAlgorithm).
+func AnalyzeAllAssets(f *File, b *cbom.BOM, evaluationYear int) *Analysis {
+	return analyze(f, b, evaluationYear, func(c *cbom.Component) bool {
+		return mosca.Vulnerable(c) || mosca.VulnerableNonAlgorithm(c)
+	})
+}
+
+func analyze(f *File, b *cbom.BOM, evaluationYear int, isVulnerable func(*cbom.Component) bool) *Analysis {
 	n, err := normalized(f)
 	if err != nil {
 		n = Default()
@@ -90,7 +103,7 @@ func Analyze(f *File, b *cbom.BOM, evaluationYear int) *Analysis {
 			occs = c.Evidence.Occurrences
 		}
 		ac, seen := a.Assets[c.BOMRef]
-		vulnerable := ac.Mosca != nil || mosca.Vulnerable(&c)
+		vulnerable := ac.Mosca != nil || isVulnerable(&c)
 		why := a.None[c.BOMRef]
 		for i, o := range occs {
 			r := byLoc[o.Location]

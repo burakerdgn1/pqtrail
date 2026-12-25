@@ -28,7 +28,9 @@ pqtrail verify demo/npm-2026-12-17/out/bundle.json --log demo/npm-2026-12-17/log
 
 Bu demo F4 öncesi biçimdedir (`pqtrail-bundle/v0.1`, yalnız Ed25519 checkpoint imzası); bu yüzden `--allow-legacy` gerekir (ADR 0010). `verify.txt` o günkü ikilinin çıktısıdır.
 
-Sonuç: 21 varlık; high 23, medium 17, low 17, info 7; `verify` ve `verify --reevaluate` geçiyor.
+Sonuç: 21 varlık; high 23, medium 17, low 17, info 7; `verify` ve `verify --reevaluate` o günkü paketle geçti.
+
+Not (24.12.2026): `--reevaluate` bugün geçmez. `tr-02102-1@2026-01` bu demodan sonra sürümü değişmeden düzenlendi; kanıttaki özet `3330642f…`, bugünkü `b359804f…`. `--reevaluate` olmadan imza ve günlük doğrulaması sürer. Paket içerikleri 24.12.2026'dan beri testle sabittir.
 
 ## Sınırlar
 

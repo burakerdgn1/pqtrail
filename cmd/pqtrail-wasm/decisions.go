@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"fmt"
-	"time"
 
 	json "encoding/json/v2"
 
@@ -15,8 +14,9 @@ import (
 	"pqtrail/policy"
 )
 
-// noTimeReason is the decision result when the package has no witness time.
-// Package integrity (ok) stays true; this is a separate field.
+// noTimeReason is the decision result when the witnessed package's report
+// records no usable evidence time. Package integrity (ok) stays true; this is
+// a separate field.
 const noTimeReason = "geçersiz: kanıt zamanı yok"
 
 // decisionResult is one approval.Evaluate outcome.
@@ -27,6 +27,8 @@ type decisionResult struct {
 	Fingerprint string `json:"fingerprint"`
 	Valid       bool   `json:"valid"`
 	Reason      string `json:"reason"`
+	// Note is set for a valid decision that accepts no finding of this package.
+	Note string `json:"note,omitempty"`
 }
 
 type integrityBody struct {
@@ -43,6 +45,7 @@ type integrityBody struct {
 	Checks          []verify.Check         `json:"checks"`
 	Inclusion       []verify.InclusionPath `json:"inclusion"`
 	Witnesses       []verify.WitnessView   `json:"witnesses"`
+	Warnings        []string               `json:"warnings"`
 }
 
 type errBody struct {
@@ -124,11 +127,10 @@ func decide(input []byte) ([]decisionResult, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	when, whenErr := verify.RecordedEvidenceTime(verified)
-	if whenErr != nil {
-		// No usable signed evidence time. Do not substitute the checkpoint time.
-		when = time.Time{}
-	}
+	// The decision day is the earliest cosignature by a witness the request
+	// trusts, or zero without one. When whenErr is set no decision is valid.
+	when := verified.Checkpoint.EarliestTime()
+	_, whenErr := verify.DecisionTime(verified, verify.DefaultMaxEvidenceSkew)
 	outcomes, err := approval.Evaluate(approval.Input{
 		Trust:        doc,
 		TrustDigest:  digest,
@@ -139,11 +141,15 @@ func decide(input []byte) ([]decisionResult, string, error) {
 		Approvals:    appr,
 		Revocations:  rev,
 		Consumptions: cons,
+
+		ConsumptionTimes:   verified.ConsumptionTimes(),
+		ApprovalIndexes:    verified.DecisionIndexes(approval.PredicateApproval),
+		ConsumptionIndexes: verified.DecisionIndexes(approval.PredicateConsumption),
 	})
 	if err != nil {
 		return nil, "", err
 	}
-	return viewOutcomes(when, outcomes)
+	return viewOutcomes(whenErr, outcomes)
 }
 
 func trustDocument(raws [][]byte, root string, v *verify.Verifier) (*trust.Document, string, error) {
@@ -221,9 +227,10 @@ func findingRefs(v *verify.Verified) ([]approval.FindingRef, error) {
 	}
 	var doc struct {
 		Results []struct {
-			Policy       string `json:"policy"`
-			PolicyDigest string `json:"policyDigest"`
-			Findings     []struct {
+			Policy        string `json:"policy"`
+			PolicyVersion string `json:"policyVersion"`
+			PolicyDigest  string `json:"policyDigest"`
+			Findings      []struct {
 				RuleID   string `json:"ruleId"`
 				Severity string `json:"severity"`
 				Deadline string `json:"deadline"`
@@ -234,10 +241,15 @@ func findingRefs(v *verify.Verified) ([]approval.FindingRef, error) {
 	if err := json.Unmarshal(evalRaw, &doc); err != nil {
 		return nil, fmt.Errorf("%w: evaluation: %w", approval.ErrMalformed, err)
 	}
+	versions := map[string]string{}
 	for _, r := range doc.Results {
-		files, err := policydata.Files(r.Policy)
+		if v, ok := versions[r.Policy]; ok && v != r.PolicyVersion {
+			return nil, fmt.Errorf("%w: evaluation: two versions of policy %s", approval.ErrMalformed, r.Policy)
+		}
+		versions[r.Policy] = r.PolicyVersion
+		files, err := policydata.Files(r.Policy, r.PolicyVersion)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("%w: %w", fingerprint.ErrPolicyContent, err)
 		}
 		if err := fingerprint.MatchPolicy(r.Policy, files, r.PolicyDigest); err != nil {
 			return nil, err
@@ -251,7 +263,9 @@ func findingRefs(v *verify.Verified) ([]approval.FindingRef, error) {
 			})
 		}
 	}
-	keys, err := fingerprint.Keys(bom, findings, policydata.Files)
+	keys, err := fingerprint.Keys(bom, findings, func(name string) (map[string][]byte, error) {
+		return policydata.Files(name, versions[name])
+	})
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", approval.ErrMalformed, err)
 	}
@@ -274,20 +288,32 @@ func findingRefs(v *verify.Verified) ([]approval.FindingRef, error) {
 	return out, nil
 }
 
-func viewOutcomes(when time.Time, outcomes []approval.Outcome) ([]decisionResult, string, error) {
+// timeReason is the text shown for a decision without a usable time.
+func timeReason(err error) string {
+	for _, s := range []error{verify.ErrDecisionNotWitnessed, verify.ErrEvidenceAfterWitness, verify.ErrEvidenceTooOld} {
+		if errors.Is(err, s) {
+			return s.Error()
+		}
+	}
+	return noTimeReason
+}
+
+func viewOutcomes(whenErr error, outcomes []approval.Outcome) ([]decisionResult, string, error) {
 	code := ""
 	out := make([]decisionResult, 0, len(outcomes))
 	for _, o := range outcomes {
+		verdict := o.Verdict()
 		item := decisionResult{
 			ID: o.RequestDigest, Kind: o.Kind, Fingerprint: o.Fingerprint,
-			Valid: false, Reason: string(o.Status),
+			Valid: false, Reason: string(verdict),
 		}
 		switch {
-		case when.IsZero() || o.Status == approval.StatusNoTime:
-			item.Reason = noTimeReason
-		case o.Status == approval.StatusAccepted:
+		case whenErr != nil || o.Status == approval.StatusNoTime:
+			item.Reason = timeReason(whenErr)
+		case verdict.Passes():
 			item.Valid = true
 			item.Reason = ""
+			item.Note = verdict.Note()
 		case o.Status == approval.StatusInsufficient:
 			item.Reason = string(approval.StatusInsufficient)
 			code = string(approval.StatusInsufficient)
@@ -415,6 +441,7 @@ func failureCode(err error) string {
 		approval.ErrConsumptionKind,
 		approval.ErrParameters,
 		approval.ErrUnapprovedConsumption,
+		approval.ErrConsumptionNotWitnessed,
 		approval.ErrDeadline,
 		trust.ErrBadSignature,
 		trust.ErrMissingSignature,
@@ -426,6 +453,9 @@ func failureCode(err error) string {
 		verify.ErrMalformedStatement,
 		verify.ErrMalformedPredicate,
 		verify.ErrMalformedBundle,
+		verify.ErrDecisionNotWitnessed,
+		verify.ErrEvidenceAfterWitness,
+		verify.ErrEvidenceTooOld,
 	} {
 		if errors.Is(err, s) {
 			return s.Error()

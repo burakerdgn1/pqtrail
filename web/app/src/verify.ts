@@ -1,3 +1,6 @@
+import { t } from "./i18n";
+import { packageHasWitness } from "./package";
+
 export type Check = {
   name: string;
   result: "passed" | "failed" | "unchecked" | string;
@@ -20,12 +23,19 @@ export type WitnessView = {
   time: string;
 };
 
+/** The texts of Status.Note in internal/approval/types.go. */
+const NOTES = ["consumed: action already applied", "unmatched: finding not in this scan"] as const;
+
+export type DecisionNote = (typeof NOTES)[number];
+
 export type DecisionResult = {
   id: string;
   kind: string;
   fingerprint: string;
   valid: boolean;
   reason: string;
+  /** Set when the decision passes but accepts no finding of this package. */
+  note?: DecisionNote;
 };
 
 export type VerifyOk = {
@@ -41,6 +51,7 @@ export type VerifyOk = {
   checks: Check[];
   inclusion: InclusionPath[];
   witnesses: WitnessView[];
+  warnings: string[];
 };
 
 export type VerifyFail = {
@@ -137,9 +148,22 @@ async function fetchText(url: string): Promise<string> {
   return res.text();
 }
 
-export async function verifyPackage(
+let lastRun: Promise<unknown> = Promise.resolve();
+
+/** One run at a time: armIO replaces the global stdin and stdout. */
+export function verifyPackage(
   packageText: string,
   keys: "f4" | "sample" = "f4",
+  wasmBytes?: ArrayBuffer,
+): Promise<VerifyResult> {
+  const run = lastRun.then(() => runVerifier(packageText, keys, wasmBytes));
+  lastRun = run.catch(() => undefined);
+  return run;
+}
+
+async function runVerifier(
+  packageText: string,
+  keys: "f4" | "sample",
   wasmBytes?: ArrayBuffer,
 ): Promise<VerifyResult> {
   await ensureRuntime();
@@ -150,7 +174,8 @@ export async function verifyPackage(
     ed25519: await fetchText(prefix + "ed25519.pub"),
     mldsa65: await fetchText(prefix + "mldsa65.pub"),
     checkpoint: (await fetchText(prefix + "checkpoint.vkey")).trim(),
-    witnesses: keys === "f4" ? [(await fetchText("/demo/f4-witness.vkey")).trim()] : [],
+    // The verifier rejects a witness key without a witness line, and the reverse.
+    witnesses: keys === "f4" || packageHasWitness(packageText) ? [(await fetchText(prefix + "witness.vkey")).trim()] : [],
     trustRoot: (await fetchText(keys === "f4" ? "/demo/f4-trust-root" : "/demo/trust-root")).trim(),
     allowLegacy: false,
   });
@@ -194,11 +219,20 @@ export function parseVerifyOutput(line: string): VerifyResult {
     const decisionResults = parseDecisionResults(obj.decisionResults);
     const inclusion = obj.inclusion === undefined ? [] : parseInclusion(obj.inclusion);
     const witnesses = obj.witnesses === undefined ? [] : parseWitnesses(obj.witnesses);
-    if (!checks || !decisionResults || !inclusion || !witnesses || !sevenChecks(checks)) {
+    const warnings = obj.warnings === undefined ? [] : parseWarnings(obj.warnings);
+    if (
+      !checks ||
+      !decisionResults ||
+      !inclusion ||
+      !witnesses ||
+      !warnings ||
+      !sevenChecks(checks) ||
+      !consistentOk(obj, checks, decisionResults)
+    ) {
       return {
         ok: false,
         code: "schema",
-        error: "verifier output is missing checks or decisionResults",
+        error: "verifier output has missing, malformed or contradicting fields",
         checks: checks ?? undefined,
       };
     }
@@ -215,6 +249,7 @@ export function parseVerifyOutput(line: string): VerifyResult {
       checks,
       inclusion,
       witnesses,
+      warnings,
     };
   }
   return {
@@ -241,6 +276,20 @@ function sevenChecks(checks: Check[]): boolean {
   return CHECK_NAMES.every((name, i) => checks[i]?.name === name);
 }
 
+/**
+ * An ok result never has an error. Its only code is "insufficient", for a decision
+ * with too few approvals. One invalid decision fails decision-validity. Only a valid
+ * decision has a note.
+ * See annotate in cmd/pqtrail-wasm/decisions.go.
+ */
+function consistentOk(obj: Record<string, unknown>, checks: Check[], decisions: DecisionResult[]): boolean {
+  const texts = [obj.time, obj.cbom, obj.result, obj.report, obj.code, obj.error];
+  if (texts.some((v) => v !== undefined && typeof v !== "string") || obj.error) return false;
+  if (obj.code && !(obj.code === "insufficient" && decisions.some((d) => !d.valid && d.reason === obj.code))) return false;
+  if (decisions.some((d) => (d.valid ? d.reason !== "" : d.note !== undefined))) return false;
+  return decisions.every((d) => d.valid) || checks.some((c) => c.name === "decision-validity" && c.result === "failed");
+}
+
 function parseChecks(value: unknown): Check[] | null {
   if (!Array.isArray(value)) return null;
   const out: Check[] = [];
@@ -265,12 +314,16 @@ function parseDecisionResults(value: unknown): DecisionResult[] | null {
       return null;
     }
     if (typeof row.valid !== "boolean" || typeof row.reason !== "string") return null;
+    // An unknown note is a state this page cannot name, so the result is rejected.
+    const note = NOTES.find((n) => n === row.note);
+    if (row.note !== undefined && !note) return null;
     out.push({
       id: row.id,
       kind: row.kind,
       fingerprint: row.fingerprint,
       valid: row.valid,
       reason: row.reason,
+      ...(note ? { note } : {}),
     });
   }
   return out;
@@ -311,6 +364,10 @@ function parseWitnesses(value: unknown): WitnessView[] | null {
     out.push({ name: row.name, time: row.time });
   }
   return out;
+}
+
+function parseWarnings(value: unknown): string[] | null {
+  return Array.isArray(value) && value.every((item) => typeof item === "string") ? value : null;
 }
 
 export function checkByName(result: VerifyResult | null, name: string): Check | undefined {
@@ -361,6 +418,26 @@ export function humanError(code: string, lang: "en" | "de", check = ""): string 
     "geçersiz: kanıt zamanı yok": {
       en: "The decision is invalid because the signed report has no evidence time.",
       de: "Die Entscheidung ist ungültig, weil der signierte Bericht keine Nachweiszeit trägt.",
+    },
+    "decision time not witnessed": {
+      en: "The decision is invalid because no trusted witness confirms its evidence time.",
+      de: "Die Entscheidung ist ungültig, weil kein vertrauenswürdiger Zeuge ihre Nachweiszeit bestätigt.",
+    },
+    "consumption time not witnessed": {
+      en: "No trusted witness confirms when the approval was used, so it is not known whether it was still valid then.",
+      de: "Kein vertrauenswürdiger Zeuge bestätigt, wann die Freigabe verwendet wurde; ob sie dann noch gültig war, ist nicht bekannt.",
+    },
+    "evidence time after witness time": {
+      en: "The decision is invalid because the evidence time is later than the witness time.",
+      de: "Die Entscheidung ist ungültig, weil die Nachweiszeit nach der Zeugenzeit liegt.",
+    },
+    "evidence time older than max skew": {
+      en: "The decision is invalid because the evidence time is further before the witness time than allowed.",
+      de: "Die Entscheidung ist ungültig, weil die Nachweiszeit weiter als erlaubt vor der Zeugenzeit liegt.",
+    },
+    "revoked in log": {
+      en: "The decision is invalid because the transparency log contains its revocation.",
+      de: "Die Entscheidung ist ungültig, weil das Transparenzlog ihren Widerruf enthält.",
     },
     schema: {
       en: "The verifier output did not match the expected schema.",
@@ -538,7 +615,7 @@ export function humanError(code: string, lang: "en" | "de", check = ""): string 
       en: "The log origin name is invalid.",
       de: "Der Log-Ursprungsname ist ungültig.",
     },
-    "approval: two consumptions": {
+    "approval: multiple consumptions": {
       en: "An approval was consumed twice.",
       de: "Eine Freigabe wurde zweimal verbraucht.",
     },
@@ -610,6 +687,57 @@ export function humanError(code: string, lang: "en" | "de", check = ""): string 
     return lang === "de" ? "Prüfung fehlgeschlagen: " + code : "Verification failed: " + code;
   }
   return lang === "de" ? "Prüfung fehlgeschlagen." : "Verification failed.";
+}
+
+export function noteText(note: DecisionNote, lang: "en" | "de"): string {
+  return t(lang, note === "consumed: action already applied" ? "noteConsumed" : "noteUnmatched");
+}
+
+// What the verifier did not check, for lack of the log, or could not tell.
+const WARNINGS: Record<string, Record<"note" | "text", { en: string; de: string }>> = {
+  "revocation not checked: no log": {
+    note: { en: "Revocations not checked", de: "Widerrufe nicht geprüft" },
+    text: {
+      en: "Revocations were not checked: this verification had no access to the log. A later revocation would not show here.",
+      de: "Widerrufe wurden nicht geprüft: Diese Prüfung hatte keinen Zugriff auf das Log. Ein späterer Widerruf würde hier nicht erscheinen.",
+    },
+  },
+  "consumption history not checked: no log": {
+    note: { en: "Earlier uses not checked", de: "Frühere Verwendungen nicht geprüft" },
+    text: {
+      en: "The use of the approval was not checked against the log: this verification had no access to it. An earlier use, or a second one, would not show here.",
+      de: "Die Verwendung der Genehmigung wurde nicht mit dem Log abgeglichen: Diese Prüfung hatte keinen Zugriff darauf. Eine frühere Verwendung oder eine zweite würde hier nicht erscheinen.",
+    },
+  },
+  "legacy consumption without useID": {
+    note: { en: "Use of the approval has no id", de: "Verwendung der Genehmigung ohne Kennung" },
+    text: {
+      en: "The record that the approval was used is of the old format, without an id of the use. A second use would look like the same record logged again.",
+      de: "Der Eintrag über die Verwendung der Genehmigung hat das alte Format ohne Kennung der Verwendung. Eine zweite Verwendung sähe aus wie derselbe Eintrag, noch einmal protokolliert.",
+    },
+  },
+};
+
+const REPEATED = /^consumption repeated in the package: ([0-9]+) records count once$/;
+
+function warningIn(kind: "note" | "text", warning: string, lang: "en" | "de"): string {
+  if (Object.hasOwn(WARNINGS, warning)) return WARNINGS[warning][kind][lang];
+  const n = REPEATED.exec(warning)?.[1];
+  if (n === undefined) return warning;
+  if (kind === "note") return lang === "de" ? `Verwendung ${n}-mal im Paket` : `Use recorded ${n} times`;
+  return lang === "de"
+    ? `Das Paket enthält ${n} Einträge über dieselbe Verwendung der Genehmigung. Sie zählen einmal.`
+    : `The package holds ${n} records of the same use of the approval. They count once.`;
+}
+
+export function warningText(warning: string, lang: "en" | "de"): string {
+  return warningIn("text", warning, lang);
+}
+
+/** " · Revocations not checked", for places that say verified or valid. */
+export function warningNote(result: VerifyResult | null, lang: "en" | "de"): string {
+  if (result?.ok !== true) return "";
+  return result.warnings.map((w) => " · " + warningIn("note", w, lang)).join("");
 }
 
 export function checkTitle(name: string, lang: "en" | "de"): string {

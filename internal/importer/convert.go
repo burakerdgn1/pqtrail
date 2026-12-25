@@ -231,7 +231,8 @@ func (c *converter) tlsProtocol(it *item) {
 // algorithm maps an algorithm to its canonical form, if that is certain.
 func (c *converter) algorithm(it *item) {
 	x := &it.c
-	a, moved, err := canonicalAlgorithm(x.Name, x.CryptoProperties)
+	uses := cdxgenPrimitives(x.Properties)
+	a, moved, err := canonicalAlgorithm(x.Name, x.CryptoProperties, uses)
 	if err != nil {
 		c.rep.Unrecognized = append(c.rep.Unrecognized, Unrecognized{it.ptr, x.Name, err.Error()})
 		x.Properties = append(x.Properties, cbom.Property{Name: propUnrecognized, Value: err.Error()})
@@ -241,6 +242,9 @@ func (c *converter) algorithm(it *item) {
 		c.rep.Renamed = append(c.rep.Renamed, Renamed{it.ptr, x.Name, a.name})
 		x.Properties = append(x.Properties, cbom.Property{Name: propName, Value: x.Name})
 		x.Name = a.name
+	}
+	if len(uses) > 1 && slices.Contains(uses, "hmac") && a.props.Primitive == "hash" {
+		c.rep.change(it.ptr+"/properties", "the component is a digest and an HMAC at once ("+propCdxgenPrimitive+"); it is evaluated as the digest "+a.name)
 	}
 	ptr := it.ptr + "/cryptoProperties"
 	for _, k := range sortedKeys(moved) {
@@ -596,6 +600,7 @@ func (c *converter) tools(ptr string, raw json.RawMessage) ([]cbom.Component, er
 		}
 	}
 	var out []cbom.Component
+	var at []string
 	for i := range obj.Components {
 		t := obj.Components[i]
 		p := ptr + "/components/" + strconv.Itoa(i)
@@ -618,6 +623,7 @@ func (c *converter) tools(ptr string, raw json.RawMessage) ([]cbom.Component, er
 			c.rep.drop(p+"/evidence", "member of a tool is not imported")
 		}
 		out = append(out, n)
+		at = append(at, p)
 	}
 	base := ptr
 	if len(raw) > 0 && raw[0] != '[' {
@@ -653,12 +659,38 @@ func (c *converter) tools(ptr string, raw json.RawMessage) ([]cbom.Component, er
 			}
 		}
 		out = append(out, n)
+		at = append(at, p)
 	}
 	for i := range out {
 		if out[i].Name == "" {
 			out[i].Name = unnamed
 			c.rep.change(ptr, "tool without a name became "+unnamed)
 		}
+	}
+	return c.mergeIdenticalTools(out, at)
+}
+
+// mergeIdenticalTools keeps the earlier tool when two are the same after
+// unimported members are removed. metadata.tools.components has uniqueItems,
+// so leaving both would make the result invalid.
+func (c *converter) mergeIdenticalTools(tools []cbom.Component, ptrs []string) ([]cbom.Component, error) {
+	if len(tools) < 2 {
+		return tools, nil
+	}
+	seen := make(map[string]struct{}, len(tools))
+	out := make([]cbom.Component, 0, len(tools))
+	for i, tool := range tools {
+		raw, err := json.Marshal(tool)
+		if err != nil {
+			return nil, err
+		}
+		key := string(raw)
+		if _, ok := seen[key]; ok {
+			c.rep.change(ptrs[i], "merged into the earlier identical tool")
+			continue
+		}
+		seen[key] = struct{}{}
+		out = append(out, tool)
 	}
 	return out, nil
 }

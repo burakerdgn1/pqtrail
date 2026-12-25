@@ -271,6 +271,142 @@ func TestApproval(t *testing.T) {
 	})
 }
 
+// The consumption is logged, so the witness has to see it even if the client is
+// gone.
+// A refused one is not in the log.
+func TestConsumedHook(t *testing.T) {
+	fix := newTrustFix(t)
+	h := newApprovalHarness(t, fix)
+	h.dir.set("ada", []rbac.Binding{{ProjectID: "p", Role: rbac.RoleExecutor}})
+	h.res.approvals["ap-1"] = "p"
+	body := approvalBody(t, map[string]string{"parametersDigest": fix.params})
+	calls := 0
+	var hookErr error
+	ctx, hangUp := context.WithCancel(t.Context())
+	h.logged = func(ctx context.Context) {
+		calls++
+		hangUp()
+		hookErr = ctx.Err()
+	}
+	h.rebuild()
+	h.armConsume(fix)
+	h.ctx = ctx
+	if status, resp := h.do(http.MethodPost, "/v1/approvals/ap-1/consume", "ada", "hook-1", body); status != http.StatusAccepted || calls != 1 || hookErr != nil {
+		t.Fatalf("status %d, %d calls, context %v: %s", status, calls, hookErr, resp)
+	}
+	h.ctx = nil
+	h.store.reset()
+	if status, _ := h.do(http.MethodPost, "/v1/approvals/ap-1/consume", "ada", "hook-2", body); status == http.StatusAccepted || calls != 1 {
+		t.Fatalf("refused consumption: status %d, %d calls", status, calls)
+	}
+}
+
+// The witness must learn of every entry that is in the log, or it would cosign
+// an older copy of the log without it. This holds for each route that appends.
+func TestLoggedHook(t *testing.T) {
+	fix := newTrustFix(t)
+	h := newApprovalHarness(t, fix)
+	h.dir.set("ada", []rbac.Binding{{ProjectID: "p", Role: rbac.RoleRequester}, {ProjectID: "p", Role: rbac.RoleExecutor}})
+	h.res.approvals["ap-1"] = "p"
+
+	keys := 0
+	viaGate := func(ctx context.Context, path string, fields map[string]string) int {
+		keys++
+		h.ctx = ctx
+		defer func() { h.ctx = nil }()
+		status, _ := h.do(http.MethodPost, path, "ada", fmt.Sprintf("logged-%d", keys), approvalBody(t, fields))
+		return status
+	}
+	// The approver's issuer in the trust document is not the test issuer.
+	asApprover := func(ctx context.Context, revoke bool, handle func(http.ResponseWriter, *http.Request)) int {
+		body := approvalBody(t, map[string]string{"envelope": string(fix.humanEnvelope(t, revoke))})
+		req := httptest.NewRequest(http.MethodPost, "/", bytes.NewReader(body))
+		rec := httptest.NewRecorder()
+		handle(rec, req.WithContext(withPrincipal(ctx, oidc.Principal{Issuer: fix.id.Issuer, Subject: fix.id.Subject})))
+		return rec.Code
+	}
+	routes := map[string]func(ctx context.Context) int{
+		"request": func(ctx context.Context) int {
+			return viaGate(ctx, "/v1/approval-requests", map[string]string{
+				"projectID": "p", "kind": "action", "reason": "because", "envelope": string(fix.requestEnvelope(t, "")),
+			})
+		},
+		"approval": func(ctx context.Context) int {
+			return asApprover(ctx, false, func(w http.ResponseWriter, r *http.Request) { h.srv.postApproval(w, r, "req-1") })
+		},
+		"consumption": func(ctx context.Context) int {
+			return viaGate(ctx, "/v1/approvals/ap-1/consume", map[string]string{"parametersDigest": fix.params})
+		},
+		"revocation": func(ctx context.Context) int {
+			return asApprover(ctx, true, func(w http.ResponseWriter, r *http.Request) { h.srv.postRevocation(w, r, "ap-1") })
+		},
+	}
+	for name, post := range routes {
+		t.Run(name, func(t *testing.T) {
+			var calls, appendsAtCall, unknown int
+			h.logUnknown = func(context.Context) { unknown++ }
+			start := func() {
+				h.appendErr, h.onAppend = nil, nil
+				h.logged = func(context.Context) { calls++; appendsAtCall = len(h.appended) }
+				h.rebuild()
+				h.armConsume(fix)
+				calls, appendsAtCall, unknown = 0, 0, 0
+			}
+
+			start()
+			if status := post(t.Context()); status != http.StatusAccepted || calls != 1 || appendsAtCall != 1 {
+				t.Errorf("logged: status %d, %d calls after %d appends, want 202 and one after one", status, calls, appendsAtCall)
+			}
+
+			start()
+			h.store.commitErr = errors.New("commit failed")
+			if status := post(t.Context()); status != http.StatusInternalServerError || calls != 1 || appendsAtCall != 1 {
+				t.Errorf("commit failed after the append: status %d, %d calls after %d appends, want 500 and one after one", status, calls, appendsAtCall)
+			}
+
+			start()
+			h.store.inLog = true
+			if status := post(t.Context()); status != http.StatusAccepted || calls != 1 || len(h.appended) != 0 {
+				t.Errorf("in the log already: status %d, %d calls, %d appends, want 202, one and none", status, calls, len(h.appended))
+			}
+
+			start()
+			h.store.pending = []byte("earlier-envelope")
+			if status := post(t.Context()); status != http.StatusAccepted || calls != 1 || len(h.appended) != 1 || !bytes.Equal(h.appended[0], h.store.pending) {
+				t.Errorf("pending from an earlier attempt: status %d, %d calls, appended %q, want 202, one and the pending envelope", status, calls, h.appended)
+			}
+			if unknown != 0 {
+				t.Errorf("%d reports of an unknown outcome, want none", unknown)
+			}
+
+			start()
+			h.appendErr = errors.New("log closed")
+			if status := post(t.Context()); status != http.StatusInternalServerError || calls != 0 || unknown != 1 {
+				t.Errorf("append failed: status %d, %d calls, %d reports of an unknown outcome, want 500, none and one", status, calls, unknown)
+			}
+
+			start()
+			h.srv.logged = nil
+			if status := post(t.Context()); status != http.StatusAccepted {
+				t.Errorf("no hook: status %d", status)
+			}
+
+			// The client is gone while the entry is appended: the append is not
+			// cut off, and the witness still learns of the entry.
+			start()
+			ctx, hangUp := context.WithCancel(t.Context())
+			defer hangUp()
+			appendErr, hookErr := errors.New("not called"), errors.New("not called")
+			h.onAppend = func(ctx context.Context) { hangUp(); appendErr = ctx.Err() }
+			h.srv.logged = func(ctx context.Context) { hookErr = ctx.Err() }
+			post(ctx)
+			if appendErr != nil || hookErr != nil {
+				t.Errorf("client gone: append %v, hook %v, want both to go on", appendErr, hookErr)
+			}
+		})
+	}
+}
+
 func TestConsume(t *testing.T) {
 	fix := newTrustFix(t)
 	h := newApprovalHarness(t, fix)
@@ -419,6 +555,22 @@ func TestConsume(t *testing.T) {
 		status, resp := h.do(http.MethodPost, "/v1/approvals/ap-1/consume", "ada", "c-none", body)
 		if status != http.StatusForbidden || problemDetail(t, resp) != "approval not accepted" || h.store.consumeN != 0 || len(h.signed) != 0 {
 			t.Fatalf("status %d consumes %d signs %d body %s", status, h.store.consumeN, len(h.signed), resp)
+		}
+	})
+
+	// The decision saw no revocation; the store finds a committed one under
+	// its lock. TestConsumeRevocationRace covers that interleaving on Postgres.
+	t.Run("revoked after the decision", func(t *testing.T) {
+		h.armConsume(fix)
+		h.store.consumeErr = fmt.Errorf("wrapped: %w", store.ErrRevoked)
+		h.witness = func(context.Context) (time.Time, error) { return h.now, nil }
+		h.rebuild()
+		status, resp := h.do(http.MethodPost, "/v1/approvals/ap-1/consume", "ada", "c-late-revoked", body)
+		if status != http.StatusConflict || problemDetail(t, resp) != "approval revoked" {
+			t.Fatalf("status %d body %s", status, resp)
+		}
+		if h.store.consumeN != 1 || len(h.appended) != 0 {
+			t.Fatalf("consumes %d appends %d", h.store.consumeN, len(h.appended))
 		}
 	})
 
@@ -695,7 +847,12 @@ type approvalHarness struct {
 	store       *fakeApprovals
 	tokens      map[string]string
 	witness     func(context.Context) (time.Time, error)
+	logged      func(context.Context)
+	logUnknown  func(context.Context)
+	ctx         context.Context // of the requests, or nil
 	blockAppend bool
+	appendErr   error
+	onAppend    func(context.Context) // after a successful append, or nil
 	signed      []signArgs
 	appended    [][]byte
 	trustRoot   string
@@ -765,6 +922,8 @@ func (h *approvalHarness) rebuild() {
 		AppendSigned:    appendFn,
 		WitnessTime:     h.witness,
 		MaxWitnessAge:   h.age,
+		Logged:          h.logged,
+		LogUnknown:      h.logUnknown,
 	})
 	if err != nil {
 		h.t.Fatal(err)
@@ -777,8 +936,14 @@ func (h *approvalHarness) sign(requestDigest, parametersDigest, trustDigest stri
 	return []byte("signed-leaf"), nil
 }
 
-func (h *approvalHarness) append(_ context.Context, envelope []byte) (uint64, error) {
+func (h *approvalHarness) append(ctx context.Context, envelope []byte) (uint64, error) {
+	if h.appendErr != nil {
+		return 0, h.appendErr
+	}
 	h.appended = append(h.appended, bytes.Clone(envelope))
+	if h.onAppend != nil {
+		h.onAppend(ctx)
+	}
 	return 7, nil
 }
 
@@ -836,6 +1001,9 @@ func (h *approvalHarness) token(sub string) string {
 func (h *approvalHarness) do(method, path, sub, key string, body []byte) (int, []byte) {
 	h.t.Helper()
 	req := httptest.NewRequest(method, path, bytes.NewReader(body))
+	if h.ctx != nil {
+		req = req.WithContext(h.ctx)
+	}
 	if sub != "" {
 		req.Header.Set("Authorization", "Bearer "+h.token(sub))
 	}
@@ -909,6 +1077,26 @@ type fakeApprovals struct {
 	root          string
 	trustPut      []byte
 	putTrustN     int
+	pending       []byte // of an earlier attempt: any other envelope is refused with it
+	inLog         bool   // the entry is in the log already: succeed without append
+	commitErr     error  // of the write that follows the append
+}
+
+// log is what every store write does after its checks: append, then commit.
+func (f *fakeApprovals) log(ctx context.Context, envelope []byte, appendFn func(context.Context) (uint64, error)) error {
+	if f.pending != nil && !bytes.Equal(f.pending, envelope) {
+		return fmt.Errorf("wrapped: %w", &store.PendingEnvelope{Envelope: f.pending})
+	}
+	if f.inLog {
+		return nil
+	}
+	if appendFn == nil {
+		return errors.New("nil append")
+	}
+	if _, err := appendFn(ctx); err != nil {
+		return err
+	}
+	return f.commitErr
 }
 
 func (f *fakeApprovals) reset() {
@@ -919,10 +1107,7 @@ func (f *fakeApprovals) PutRequest(ctx context.Context, projectID string, envelo
 	f.putReqN++
 	f.projectID = projectID
 	f.reqEnv = bytes.Clone(envelope)
-	if appendFn == nil {
-		return "", errors.New("nil append")
-	}
-	if _, err := appendFn(ctx); err != nil {
+	if err := f.log(ctx, envelope, appendFn); err != nil {
 		return "", err
 	}
 	if f.reqID == "" {
@@ -934,10 +1119,7 @@ func (f *fakeApprovals) PutRequest(ctx context.Context, projectID string, envelo
 func (f *fakeApprovals) PutApproval(ctx context.Context, _ string, envelope []byte, appendFn func(context.Context) (uint64, error)) (string, error) {
 	f.putApprN++
 	f.apprEnv = bytes.Clone(envelope)
-	if appendFn == nil {
-		return "", errors.New("nil append")
-	}
-	if _, err := appendFn(ctx); err != nil {
+	if err := f.log(ctx, envelope, appendFn); err != nil {
 		return "", err
 	}
 	return "stored-ap", nil
@@ -946,11 +1128,7 @@ func (f *fakeApprovals) PutApproval(ctx context.Context, _ string, envelope []by
 func (f *fakeApprovals) PutRevocation(ctx context.Context, _ string, envelope []byte, appendFn func(context.Context) (uint64, error)) error {
 	f.putRevN++
 	f.revEnv = bytes.Clone(envelope)
-	if appendFn == nil {
-		return errors.New("nil append")
-	}
-	_, err := appendFn(ctx)
-	return err
+	return f.log(ctx, envelope, appendFn)
 }
 
 func (f *fakeApprovals) DecisionInputs(context.Context, string) ([]byte, [][]byte, []byte, bool, error) {
@@ -1002,11 +1180,7 @@ func (f *fakeApprovals) Consume(ctx context.Context, requestID string, leaf []by
 	if f.consumeErr != nil {
 		return f.consumeErr
 	}
-	if appendFn == nil {
-		return errors.New("nil append")
-	}
-	_, err := appendFn(ctx)
-	return err
+	return f.log(ctx, leaf, appendFn)
 }
 
 func (f *fakeApprovals) ProjectForApprovalRequest(context.Context, string) (string, bool, error) {

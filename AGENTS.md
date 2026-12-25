@@ -19,7 +19,7 @@ It is an independent portfolio project, built to professional standards. Owner a
 | What | Where |
 |---|---|
 | Overall plan and phases F0–F8 | `docs/PLAN.md` |
-| Work packages per phase | `docs/plan/F<n>.md` (current: `docs/plan/F4.md`) |
+| Work packages per phase | `docs/plan/F<n>.md` (active plan: `docs/notes/sonraki-adim.md` and the relevant `docs/plan/F<n>.md`) |
 | Architecture decisions | `docs/adr/0001…0010` (approvals: 0009, trusted time: 0010) |
 | Small decisions made while building | `docs/decisions.md` (one line each, newest at the bottom) |
 | Progress log | `docs/notes/defter.md` (2–3 lines per work package) |
@@ -41,18 +41,18 @@ Language: code, identifiers and commit messages in English; notes and docs in `d
 
 ## 3. Current state
 
-The current state lives in the repository, not here: read the last 20 lines of `docs/notes/defter.md` and the session order in `docs/plan/F4.md` §8 (or the plan of the active phase). Frozen facts:
+The current state lives in the repository, not here: read the last 20 lines of `docs/notes/defter.md` and the active plan: `docs/notes/sonraki-adim.md` and the relevant `docs/plan/F<n>.md`. Frozen facts:
 
-- Work happens on branch `f4` (local only, never pushed).
+- Work happens on branch `f7` (local only, never pushed).
 - First independent external measurement of the JS/TS scanner (frozen): precision 0.933, recall 0.833 (`docs/notes/olcum-dis-korpus.md`). Do not change these numbers.
 - Docker Hub permission exists only for official `postgres:17` and `testcontainers/ryuk`, pinned by digest. Docker Desktop must be running for Testcontainers tests.
 
 ## 4. How a session works
 
-1. Read: this file, the relevant section of `docs/plan/F4.md`, the ADRs it references, the last 20 lines of `docs/notes/defter.md`. Open other files only when needed; prefer grep over reading whole files.
+1. Read: this file, the relevant section of the active plan (`docs/notes/sonraki-adim.md` and the relevant `docs/plan/F<n>.md`), the ADRs it references, the last 20 lines of `docs/notes/defter.md`. Open other files only when needed; prefer grep over reading whole files.
 2. Confirm the baseline: `git status` clean, `make check` green. If not green, fix that first and record why.
-3. For each work package: write failing tests first, see them fail, implement, see them pass. Run only the relevant tests while working; run `make check` once before each commit.
-4. Commit small, meaningful steps on branch `f4`. After each work package add 2–3 lines to `docs/notes/defter.md`.
+3. For each work package: write failing tests first, see them fail, implement, see them pass. Run only the relevant tests while working. Commit only with `scripts/commit-checked.sh`, which runs `make check`. Never commit after a red run. One green run may cover several commits only if it ran on the tree of the last one.
+4. Commit small, meaningful steps on branch `f7`. After each work package add 2–3 lines to `docs/notes/defter.md`.
 5. When the requested work packages are done: stop and print the **session report** (section 9).
 
 Work autonomously. Do not ask Burak questions mid-session. If a choice is open, take the smallest sensible option, write it to `docs/decisions.md` (date, decision, reason, rejected alternative) and continue. If something needs a human, or a rule below blocks you, do not do it and do not ask: write it to `docs/notes/insan-gerekli.md` and move on to the next task.
@@ -75,7 +75,7 @@ Work autonomously. Do not ask Burak questions mid-session. If a choice is open, 
 - **R5 No secrets.** No real keys, tokens or passwords in files, commits, logs or output. `pqtrail-keys/` and key files are gitignored; never print or commit their contents. Test keys are generated at test time or clearly marked test-only under `testdata/`. Scanners never write private key values to output.
 - **R6 Never weaken tests.** No deleting assertions, lowering thresholds (e.g. corpus `--min-precision 0.95 --min-recall 0.90`), removing timeouts, or skipping tests to get green. Testcontainers tests fail (not skip) when Docker is missing.
 - **R7 Network scanning** only against local test servers started by the tests themselves, or targets explicitly allowlisted by the user. Keep the existing allowlist and private-address protections.
-- **R8 Measurement isolation.** Any agent that changes scanner code must not read `~/Code/pqtrail-corpus-ext/`, `tools/extcorpus/`, or `docs/notes/olcum-*.md`. New corpus samples and expected outputs are written by a different agent than the one changing the scanner, and committed before the scanner change. Never edit the external corpus.
+- **R8 Measurement isolation.** Any agent that changes scanner code must not read `~/Code/pqtrail-corpus-ext/`, the held-out corpus repository, `tools/extcorpus/`, the test fixtures and run outputs of `tools/cbommatch/`, or `docs/notes/olcum-*.md` (including `docs/notes/olcum-korpus-rw-manifest.md`). New corpus samples and expected outputs are written by a different agent than the one changing the scanner, and committed before the scanner change. Never edit the external corpus. An agent that changes scanner code also does not open the history of `docs/notes/olcum-*`, `docs/notes/insan-gerekli.md` or the corpus with `git log -p` or `git show`.
 - **R9 Sources.** Policy rules cite the source document and section. Never encode a threshold you could not verify in the primary source; write it to the pack's `UNVERIFIED.md` instead.
 - **R10 Honesty.** README and reports state what works, what does not, and how each number was measured. No marketing language.
 

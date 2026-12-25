@@ -1,0 +1,294 @@
+
+BSI  -  BSI TR-02102 Kryptographische Verfahren: Empfehlungen und Schlüssellängen
+Navigation und Service
+Springe direkt zu:
+ Inhalt
+ Hauptmenü
+ Suche
+Menü
+ Menü
+Servicemenü
+Servicemenue
+        Kon­takt
+    English
+        Ge­bär­den­spra­che
+        Leich­te Spra­che
+        Nut­zungs­be­din­gun­gen
+        Log­in
+Hauptmenü
+          Das BSI
+              Das BSI
+          Cy­ber­na­ti­on Deutsch­land
+          Auf­trag
+          Or­ga­ni­sa­ti­on und Auf­bau
+          Leit­bild
+          Zeit­strahl
+          BSI Stand­orte
+          Um­welt­er­klä­rung
+          The­men
+              Alle Themen
+          Staat und Ver­wal­tung
+Unsere Top-Themen
+          Na­tio­na­les IT-La­ge­zen­trum
+          CERT-Bund
+          Zu­sam­men­ar­beit mit Bund und Län­dern
+          Si­cher­heits­be­ra­tung
+          Min­dest­stan­dards Bund
+                       Alle Themen
+          Un­ter­neh­men und Or­ga­ni­sa­tio­nen
+Unsere Top-Themen
+          Cy­ber Re­si­li­ence Act
+          Grund­schutz in der In­for­ma­ti­ons­si­cher­heit
+          Thre­at In­tel­li­gence
+          IT-Si­cher­heits­kenn­zei­chen
+          Zer­tif­zie­rung, Kenn­zeich­nung und An­er­ken­nung
+                       Alle Themen
+          Ver­brau­che­rin­nen und Ver­brau­cher
+Unsere Top-Themen
+          Si­cher­heit beim On­li­neshop­ping
+          On­line-Ac­count ab­si­chern
+          Be­dro­hun­gen durch Cy­ber-Kri­mi­nel­le
+          E-Mail, So­ci­al Me­dia, Mes­sen­ger und Co.
+          Smart Me­te­ring & Ladein­fra­struk­tur
+                       Alle Themen
+          Re­gu­lier­te Wirt­schaft
+Unsere Top-Themen
+          NIS-2-re­gu­lier­te Un­ter­neh­men
+          Kri­ti­sche In­fra­struk­tu­ren (KRI­TIS)
+          KRI­TIS-FAQ
+                       Alle Themen
+          IT-Si­cher­heits­vor­fall
+              IT-Sicherheitsvorfall
+          Ver­brau­che­rin­nen und Ver­brau­cher
+          Un­ter­neh­men
+          Kri­ti­sche In­fra­struk­tu­ren und mel­de­pflich­ti­ge Un­ter­neh­men
+          CVD-Richt­li­nie des BSI
+          Kar­rie­re
+              Karriere
+          Will­kom­men im #TeamB­SI
+          Wa­rum BSI?
+          Ar­bei­ten im BSI
+          Ein­stieg
+          FAQ
+          Stel­len­an­ge­bo­te
+          Ter­mi­ne
+          Kon­takt Per­so­nal­ge­win­nung
+          Ser­vice
+              Service
+          Pres­se
+    Mediathek
+          Pu­bli­ka­tio­nen
+Newslet­ter
+ und 
+So­ci­al Me­dia
+          Ver­an­stal­tun­gen
+          Ver­ga­ben an Ex­ter­ne
+          Die E-Rech­nung im BSI
+          Kos­ten für Leis­tun­gen des 
+BSI
+          Kon­takt
+          Fra­gen & Ant­wor­ten
+      BSI-Portal
+              <abbr title="Bundesamt für Sicherheit in der Informationstechnik">BSI</abbr>-Portal
+SucheOeffnen
+Suche
+    Suche 
+              Häufig gesucht
+                        Regulierung nach NIS-2 
+                        Gefährdungen durch Ransomware
+                        Zertifizierung Produkte & Personen (FAQ)
+                        Zertifizierung Common Criteria
+                        Elektronische Identitäten
+                        Digitaler Verbraucherschutz
+                        Technische Richtlinien
+                        Kritische Infrastrukturen
+                        Künstliche Intelligenz
+Sie sind hier:
+Zur Startseite
+…
+          Standards und Zertifizierung
+          Technische Richtlinien
+        BSI TR-02102
+BSI
+TR
+-02102 Kryptographische Verfahren: Empfehlungen und Schlüssellängen
+Mit dieser Technischen Richtlinie legt das 
+BSI 
+eine Bewertung der Sicherheit ausgewählter kryptographischer Verfahren vor und ermöglicht damit eine längerfristige Orientierung bei der Wahl jeweils geeigneter Methoden. Dabei wird allerdings kein Anspruch auf Vollständigkeit erhoben, d. h. nicht aufgeführte Verfahren werden vom 
+BSI
+ nicht unbedingt als unsicher beurteilt. Die Technische Richtlinie 
+TR
+-02102 wird jährlich überarbeitet. Aufgrund neuer mathematischer und kryptographischer Forschung kann sich die Bewertung einzelner kryptographischer Mechanismen kurzfristig ändern oder zu neuen Handlungsempfehlungen durch das 
+BSI 
+führen.
+Aktuelle Anwendungshinweise der 
+TR
+-02102 aufgrund neuer 
+KI
+-Fortschritte 
+Aufgrund jüngster  
+KI
+-gestützter Fortschritte
+ in der Mathematik und Kryptoanalyse besteht die Gefahr, dass sich die Sicherheitsreserven heute eingesetzter Verfahren schneller als bislang erwartet verringern könnten. Insbesondere die Elliptische-Kurven-Kryptographie (
+ECC
+) steht aktuell im Fokus der 
+KI
+-gestützten Kryptoanalyse. In aktuellen, 
+KI
+-generierten Veröffentlichungen werden substanzielle Verbesserungen der asymptotischen Laufzeit von Angriffen auf 
+ECC
+ behauptet. Bei einer Bestätigung der Ergebnisse und weiteren Optimierungen könnte das Sicherheitsniveau von 256-Bit-Kurven und 384-Bit-Kurven unter das in der 
+TR
+-02102-1 angestrebte Sicherheitsniveau von 120 Bit sinken. Diese Arbeiten sind noch nicht wissenschaftlich validiert und die Analyse dauert an.
+Eine akute Gefährdung ergibt sich aus den Veröffentlichungen nach derzeitiger Einschätzung nicht. Die beschriebenen Angriffe sind in ihrer jetzigen Form auch für sehr ressourcenstarke Angreifer voraussichtlich nicht praktisch durchführbar.
+Das 
+BSI 
+empfiehlt eine zügige Umstellung auf quantensichere Kryptographie. Die Empfehlungen zu den 
+PQC
+-Verfahren der aktuellen Version der 
+TR
+-02102-1 behalten ihre Gültigkeit. Ergänzend ist der Hinweis zu Classic 
+McEliece
+ auf dieser Webseite zu beachten. 
+Das 
+BSI 
+empfiehlt zudem, möglichst schnell eine Kryptoinventur, eine Risikoabschätzung und eine darauf aufbauende Priorisierung durchzuführen und mit der Umstellung der priorisierten Anwendungen zu beginnen. Umfassende und konkrete Handlungsempfehlungen zum Umstieg auf quantensichere Kryptographie stellt das 
+BSI 
+im  Leitfaden Kryptografie quantensicher gestalten
+ und in der  Leitlinie zur Umstellung auf PQC
+ zur Verfügung.
+Wenn ein direkter Umstieg auf quantensichere Kryptographie nicht zeitnah möglich ist, rät das 
+BSI
+, die Schlüssellängen klassischer asymmetrischer kryptographischer Verfahren zu erhöhen. Dabei sollte innerhalb der Empfehlungen der 
+TR
+-02102-1 die jeweils größte praktikable Schlüssellänge gewählt werden. Insbesondere sollten elliptische Kurven mit einer Schlüssellänge von 256 Bit vorsorglich durch Kurven mit einer Schlüssellänge von mindestens 384 Bit zeitnah abgelöst werden. Auch hier sollte risikobasiert priorisiert werden. Die Erhöhung der Schlüssellängen kann die Umstellung auf quantensichere Kryptographie nicht ersetzen und sollte diese auch nicht verzögern.
+Ferner gibt es Anwendungsszenarien, in denen der Einsatz vorab verteilter symmetrischer Schlüssel praktikabel ist und zusätzliche Sicherheit bieten kann. Hierbei müssen die Erzeugung, Verteilung und Speicherung der symmetrischen Langzeitschlüssel sowie deren Einbindung in die kryptographischen Protokolle sicher umgesetzt werden.
+Das 
+BSI 
+beobachtet und bewertet die Entwicklungen weiterhin und wird die Technische Richtlinie entsprechend anpassen. Die nächste reguläre Aktualisierung ist für Anfang 2027 geplant. 
+BSI
+TR
+-02102-1
+Diese Technischen Richline enthält die allgemeinen Empfehlungen des 
+BSI 
+zu kryptographischen Verfahren und Schlüssellängen. Die vorliegenden Dokumente richten sich in erster Linie an Entwickler, die die Einführung neuer kryptographischer Infrastrukturen planen.
+    BSI TR-02102-1 "Kryptographische Verfahren: Empfehlungen und Schlüssellängen" Version: 2026-01
+Hinweise zu aktuellen Entwicklungen um Classic McEliece: 
+Für das Schlüsseleinigungsverfahren Classic McEliece wurden im Jahr 2026 deutliche Fortschritte in der Kryptoanalyse gemacht. Diese werden vom 
+BSI
+ bewertet und die weitere Entwicklung beobachtet. Derzeit empfiehlt das 
+BSI
+, Classic McEliece für Neuentwicklungen sowie bei der Planung neuer kryptographischer Anwendungen nicht zu verwenden. Zwar ermöglichen die bisherigen Ergebnisse keinen praktischen Angriff auf Classic McEliece mit den in der 
+TR
+-02102-1 empfohlenen Parametersätzen. Weiterentwicklungen und Verbesserungen sind allerdings denkbar und zu erwarten.
+ Download aktueller Hinweis Classic McEliece
+BSI
+TR
+-02102-2
+Diese Richtlinie gibt Empfehlungen für den Einsatz des kryptographischen Protokolls 
+Transport Layer Security (
+TLS
+)
+. Es dient der sicheren Übertragung von Informationen in Datennetzwerken, wobei insbesondere die Vertraulichkeit, die Integrität und die Authentizität der übertragenen Informationen geschützt werden können.
+    BSI TR-02102-2 "Kryptographische Verfahren: Verwendung von Transport Layer Security (TLS)" Version: 2026-01
+Hinweis zu 
+TLS
+ 1.3: 
+ In der aktuell gültigen Version 2026-01 der 
+TR
+-02102-2 wurde angekündigt, die quantensicheren hybriden Schlüsseleinigungsverfahren SecP256r1MLKEM768 und SecP384r1MLKEM1024 nach Verabschiedung des zugehörigen RFCs zu empfehlen. Unter dem Titel "
+Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for 
+TLS
+ 1.3
+" wurde dieser nun als 
+RFC
+ 10024 als Proposed Standard veröffentlicht. Die 
+supported groups
+ SecP256r1MLKEM768 und SecP384r1MLKEM1024 aus 
+RFC
+ 10024 werden in der nächsten Version der 
+TR
+-02102-2 empfohlen und können auch ab sofort 
+TR
+-konform in 
+TLS
+ 1.3 eingesetzt werden. Zusätzlich zu diesen beiden Gruppen kann auch X25519MLKEM768 eingesetzt werden.
+BSI
+TR
+-02102-3
+Diese Technische Richtlinie (
+TR
+) gibt Empfehlungen für die Verwendung von kryptographischen Mechanismen in den Protokollen 
+IPsec
+ (
+Internet Protocol Security
+) und 
+IKE
+ (
+Internet Key Exchange
+). Sie enthält ausschließlich Empfehlungen für die Version 2 des 
+IKE
+-Protokolls (IKEv2). In dieser 
+TR
+ werden keine Aussagen zu IKEv1 getroffen; die Verwendung des neueren Protokolls IKEv2 wird für Neuentwicklungen grundsätzlich empfohlen. IKEv2 besitzt Vorteile gegenüber IKEv1, die aber hauptsächlich mit der Komplexität des Protokolls und der benötigten Bandbreite beim Aufbau einer 
+Security Association
+ (siehe auch weiter unten) zu tun haben.
+    BSI TR-02102-3 "Kryptographische Verfahren: Verwendung von Internet Protocol Security (IPsec) und Internet Key Exchange (IKEv2)" Version: 2026-01
+BSI
+TR
+-02102-4
+Diese Technische Richtlinie gibt Empfehlungen für den Einsatz des kryptographischen Protokolls 
+Secure Shell (
+SSH
+)
+. Sie enthält Empfehlungen für die zu verwendende Protokollversion und die kryptographischen Algorithmen als Konkretisierung der allgemeinen Empfehlungen in Teil 1 dieser Technischen Richtlinie.
+    BSI TR-02102-4 "Kryptographische Verfahren: Teil 4 – Verwendung von Secure Shell (SSH)" Version: 2026-01
+The Technical Guidelines of the series 
+TR
+-02102 are also available in  English
+Ähnliche Themen
+    Liste TR nach Änderungsdatum
+    TR nach Thema sortiert
+                          Zurück zu Technische Richtlinien
+Kurz-URL:
+                https://www.bsi.bund.de/dok/TR-02102
+Fußbereich
+             Seite drucken
+Unternavigation aller Website-Bereiche
+            Themen
+        Ver­brau­che­rin­nen und Ver­brau­cher
+        Un­ter­neh­men und Or­ga­ni­sa­tio­nen
+        Staat und Ver­wal­tung
+        Re­gu­lier­te Wirt­schaft
+            Das BSI
+        Leit­bild
+        Or­ga­ni­sa­ti­on und Auf­bau
+        BSI Stand­orte
+        Auf­trag
+        Kon­takt
+            Karriere
+        Ar­bei­ten im BSI
+        Stel­len­an­ge­bo­te
+        Stu­di­um und Aus­bil­dung
+            IT-Sicherheitsvorfall
+        IT-Si­cher­heits­vor­fall
+Folgen Sie uns
+Das BSI auf Bluesky
+BSI-Instagram
+Das BSI auf LinkedIn
+Das BSI auf Mastodon
+Newsletterverwaltung
+Das BSI auf YouTube
+Das BSI auf Xing
+RSS
+          Im­pres­s­um
+          Da­ten­schutz
+          Nut­zungs­be­din­gun­gen
+          Bar­rie­re­frei­heit
+              © Bundesamt für Sicherheit in der Informationstechnik
+              Top
+Top
+            Hinweis zur Verwendung von Cookies
+Das BSI speichert keine personenbezogenen Daten der Webseitenbesucher. Details in unserer  Datenschutzerklärung
+OK
+

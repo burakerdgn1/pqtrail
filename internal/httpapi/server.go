@@ -79,7 +79,8 @@ type Config struct {
 	// Approvals stores verified approval, revocation, and trust envelopes.
 	// Nil leaves those routes at 501.
 	Approvals ApprovalStore
-	// SignConsumption signs a consumption statement with the log key.
+	// SignConsumption signs a consumption statement with the log key. Each call
+	// is a new use with its own use id.
 	// Nil rejects consume.
 	SignConsumption func(requestDigest, parametersDigest, trustDigest string) ([]byte, error)
 	// AppendSigned appends a signed envelope to the transparency log.
@@ -87,6 +88,16 @@ type Config struct {
 	AppendSigned func(ctx context.Context, envelope []byte) (uint64, error)
 	// WitnessTime returns a trusted witness time. Nil or an error rejects consume.
 	WitnessTime func(ctx context.Context) (time.Time, error)
+	// Logged is called after an approval request, an approval, a consumption or
+	// a revocation is in the log, also when storing it failed afterwards, and
+	// before the client gets its answer. It lets the witness cosign the log that
+	// now holds the entry, so that the witness refuses an older copy of the log.
+	// The entry stands whatever it does. Nil does nothing.
+	Logged func(ctx context.Context)
+	// LogUnknown is called instead when AppendSigned failed. The entry may be in
+	// the log all the same, or get there later: an append that runs out of time
+	// is not taken back. Nil does nothing.
+	LogUnknown func(ctx context.Context)
 	// MaxWitnessAge is how old WitnessTime may be. Zero means five minutes.
 	MaxWitnessAge time.Duration
 }
@@ -102,6 +113,8 @@ type Server struct {
 	signConsumption func(requestDigest, parametersDigest, trustDigest string) ([]byte, error)
 	appendSigned    func(ctx context.Context, envelope []byte) (uint64, error)
 	witnessTime     func(ctx context.Context) (time.Time, error)
+	logged          func(ctx context.Context)
+	logUnknown      func(ctx context.Context)
 	maxWitnessAge   time.Duration
 	now             func() time.Time
 	idem            *idemStore
@@ -137,7 +150,7 @@ func New(cfg Config) (*Server, error) {
 	return &Server{
 		verifier: v, directory: dir, resources: res, inventory: cfg.Inventory,
 		approvals: cfg.Approvals, keys: cfg.Keys, signConsumption: cfg.SignConsumption,
-		appendSigned: cfg.AppendSigned, witnessTime: cfg.WitnessTime, maxWitnessAge: age,
+		appendSigned: cfg.AppendSigned, witnessTime: cfg.WitnessTime, logged: cfg.Logged, logUnknown: cfg.LogUnknown, maxWitnessAge: age,
 		now: now, idem: newIdemStore(now),
 	}, nil
 }

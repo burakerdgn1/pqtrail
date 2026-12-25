@@ -15,7 +15,7 @@ import {
   type Node,
 } from "@xyflow/react";
 import { useEffect, useMemo, useState } from "react";
-import { acceptanceView } from "./accept";
+import { acceptanceView, decisionState, type AcceptanceView } from "./accept";
 import {
   getEvidencePackage,
   listAssets,
@@ -26,17 +26,19 @@ import {
   type AssetItem,
   type FindingItem,
 } from "./api";
+import { assetMatches, findingMatches, listsMatch, missingAssets, missingFindings } from "./compare";
 import { approveCommand, requestCommand, revokeCommand } from "./data";
 import { graphFromAssets, graphFromCBOM, graphWindow } from "./graph";
 import { t, type Lang } from "./i18n";
 import { countAssetResolutions, findingStatusLabel, historyChangeLabel } from "./labels";
 import { milestones } from "./milestones";
 import { moscaFor } from "./mosca";
-import { cbomFromPackage, decisionsFromPackage, evaluationFromPackage, packageBodiesReadable, verifiedForPackage, type PackageDecision } from "./package";
-import { EvidenceSeal } from "./Seal";
+import { cbomFromPackage, decisionsFromPackage, evaluationFromPackage, packageBodiesReadable, type PackageDecision } from "./package";
+import { EvidenceSeal, ServerData } from "./Seal";
 import { skipToContent } from "./skip";
 import { useApp } from "./state";
 import { Timeline } from "./Timeline";
+import { humanError, warningNote, type VerifyResult } from "./verify";
 import { VerifyScreen } from "./VerifyScreen";
 
 type Severity = "critical" | "high" | "medium" | "low" | "info";
@@ -77,13 +79,14 @@ function SeverityBadge({ severity }: { severity: Severity }) {
 }
 
 function useProjectData() {
-  const { projectId, setProjectId, setPackageText } = useApp();
+  const { screen, dispatchEvidence } = useApp();
+  const { projectId } = screen;
   const projects = useQuery({ queryKey: ["projects"], queryFn: listProjects });
   useEffect(() => {
     if (!projectId && projects.data?.[0]) {
-      setProjectId(projects.data[0].id);
+      dispatchEvidence({ type: "project", projectId: projects.data[0].id });
     }
-  }, [projectId, projects.data, setProjectId]);
+  }, [projectId, projects.data, dispatchEvidence]);
   const scans = useQuery({
     queryKey: ["scans", projectId],
     queryFn: () => listScans(projectId),
@@ -111,11 +114,11 @@ function useProjectData() {
     enabled: Boolean(latest?.id),
     retry: false,
   });
+  const scanId = latest?.id ?? "";
+  const text = evidence.data ?? "";
   useEffect(() => {
-    if (evidence.data) {
-      setPackageText(evidence.data);
-    }
-  }, [evidence.data, setPackageText]);
+    dispatchEvidence({ type: "package", projectId, scanId, text });
+  }, [projectId, scanId, text, dispatchEvidence]);
   return { projects, scans, assets, findings, history, evidence, latest };
 }
 
@@ -149,9 +152,9 @@ function LoadState({ pending, error }: { pending: boolean; error: boolean }) {
 }
 
 function Shell() {
-  const { lang, setLang, theme, setTheme, verified, packageText, projectId, setProjectId } = useApp();
+  const { lang, setLang, theme, setTheme, verified, screen, dispatchEvidence } = useApp();
+  const { projectId } = screen;
   const { projects } = useProjectData();
-  const sealVerified = verifiedForPackage(packageText, verified);
   const project = projects.data?.find((p) => p.id === projectId);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -195,7 +198,7 @@ function Shell() {
             {projects.data && projects.data.length > 1 ? (
               <label className="project-select">
                 {t(lang, "selectProject")}{" "}
-                <select value={projectId} onChange={(e) => setProjectId(e.target.value)}>
+                <select value={projectId} onChange={(e) => dispatchEvidence({ type: "project", projectId: e.target.value })}>
                   {projects.data.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.name}
@@ -216,7 +219,7 @@ function Shell() {
                 </select>
               </label>
             </div>
-            <EvidenceSeal lang={lang} verified={sealVerified} compact />
+            <EvidenceSeal lang={lang} verified={verified} compact />
           </header>
           <main id="content" className="content" tabIndex={-1}>
             <Outlet />
@@ -241,8 +244,9 @@ function deadlineBoard(findings: FindingItem[]) {
   return counts;
 }
 
-function Overview() {
-  const { lang, verified, packageText } = useApp();
+export function Overview() {
+  const { lang, verified, screen, rows: packaged } = useApp();
+  const packageText = screen.text;
   const { projects, scans, assets, findings, latest, evidence } = useProjectData();
   const pending = projects.isPending || scans.isPending || assets.isPending || findings.isPending;
   const error = projects.isError || scans.isError || assets.isError || findings.isError;
@@ -252,6 +256,8 @@ function Overview() {
   for (const f of rows) sev[asSeverity(f.severity)] += 1;
   const moscaAtRisk = (assets.data ?? []).filter((a) => moscaFor(a.primitive)?.atRisk).length;
   const { resolved, unresolved } = countAssetResolutions(assets.data ?? []);
+  const listsOK = listsMatch(packaged, assets.data ?? [], rows);
+  const digestOK = verified?.ok === true && latest?.cbomDigest === verified.cbom;
   const bodiesOK = !packageText || packageBodiesReadable(packageText);
   const evalInfo = packageText && bodiesOK ? safeEval(packageText) : null;
   const next = milestones.find((m) => m.date >= (evalInfo?.evaluationDate || "2026-12-19")) ?? milestones[0];
@@ -264,6 +270,7 @@ function Overview() {
       <section className="stand">
         <h2>{t(lang, "whereWeStand")}</h2>
         <p className="muted">{t(lang, "whereNote")}</p>
+        {listsOK ? null : <p><ServerData lang={lang} /></p>}
         <div className="stand-grid">
           <div className="stand-cell">
             <div className="muted">{t(lang, "actNow")}</div>
@@ -317,16 +324,18 @@ function Overview() {
           </p>
           <p>
             {t(lang, "assets")}: <span className="n-inline">{resolved}</span> {t(lang, "resolved")},{" "}
-            <span className="n-inline">{unresolved}</span> {t(lang, "unresolved")}
+            <span className="n-inline">{unresolved}</span> {t(lang, "unresolved")}{" "}
+            {listsOK ? null : <ServerData lang={lang} />}
           </p>
           <p className="muted">{t(lang, "contextNote")}</p>
         </section>
         <section className="panel">
           <h2>{t(lang, "evidence")}</h2>
-          <EvidenceSeal lang={lang} verified={verifiedForPackage(packageText, verified)} />
+          <EvidenceSeal lang={lang} verified={verified} />
           {evidence.isError ? <p>{t(lang, "evidenceLoadError")}</p> : null}
           <p>
-            {t(lang, "cbomDigest")}: <span className="mono">{latest?.cbomDigest ?? "—"}</span>
+            {t(lang, "cbomDigest")}: <span className="mono">{latest?.cbomDigest ?? "—"}</span>{" "}
+            {digestOK ? null : <ServerData lang={lang} />}
           </p>
           <p>
             {t(lang, "resultDigest")}: <span className="mono">{evalInfo?.resultDigest || "—"}</span>
@@ -334,6 +343,7 @@ function Overview() {
         </section>
       </div>
       <h2>{t(lang, "findingsBySev")}</h2>
+      {listsOK ? null : <p><ServerData lang={lang} /></p>}
       <div className="stats">
         {(["critical", "high", "medium", "low", "info"] as Severity[]).map((s) => (
           <div className={"stat " + s} key={s}>
@@ -380,8 +390,8 @@ function TimelineRoute() {
   );
 }
 
-function Inventory() {
-  const { lang, packageText } = useApp();
+export function Inventory() {
+  const { lang, rows: packaged } = useApp();
   const { assets, latest } = useProjectData();
   const [q, setQ] = useState("");
   const [source, setSource] = useState("all");
@@ -398,10 +408,16 @@ function Inventory() {
     );
   }, [assets.data, q, source, sort]);
   const current = rows.find((a) => a.stableId === selected) ?? rows[0];
+  const missing = assets.data ? missingAssets(packaged, assets.data) : 0;
   return (
     <>
       <h1>{t(lang, "inventoryTitle")}</h1>
       <LoadState pending={assets.isPending} error={assets.isError} />
+      {missing > 0 ? (
+        <p>
+          {t(lang, "missingAssets")}: <span className="n-inline">{missing}</span>
+        </p>
+      ) : null}
       <div className="toolbar">
         <label>
           {t(lang, "search")}
@@ -444,6 +460,7 @@ function Inventory() {
                   <button type="button" className="rowlink nowrap" onClick={() => setSelected(a.stableId)}>
                     {a.name}
                   </button>
+                  {assetMatches(packaged, a, assets.data ?? []) ? null : <div><ServerData lang={lang} /></div>}
                 </td>
                 <td className="mono nowrap">{a.stableId}</td>
                 <td>{a.primitive}</td>
@@ -454,31 +471,32 @@ function Inventory() {
           </tbody>
         </table>
       </div>
-      {current ? <AssetDetail asset={current} digest={latest?.cbomDigest ?? ""} packageText={packageText} /> : null}
+      {current ? <AssetDetail asset={current} matches={assetMatches(packaged, current, assets.data ?? [])} digest={latest?.cbomDigest ?? ""} /> : null}
     </>
   );
 }
 
 function AssetDetail({
   asset,
+  matches,
   digest,
-  packageText,
 }: {
   asset: AssetItem;
+  matches: boolean;
   digest: string;
-  packageText: string;
 }) {
-  const { lang } = useApp();
-  void packageText;
+  const { lang, verified } = useApp();
+  const digestOK = verified?.ok === true && digest === verified.cbom;
   return (
     <section className="panel follow">
       <h2>{asset.name}</h2>
+      {matches ? null : <p><ServerData lang={lang} /></p>}
       <p className="mono">{asset.stableId}</p>
       <p>
         {t(lang, "resolution")}: {asset.resolution}
       </p>
       <p>
-        {t(lang, "cbom")}: <span className="mono">{digest}</span>
+        {t(lang, "cbom")}: <span className="mono">{digest}</span> {digestOK ? null : <ServerData lang={lang} />}
       </p>
       <h2>{t(lang, "occurrences")}</h2>
       {asset.occurrences.map((o) => (
@@ -500,17 +518,18 @@ function AssetDetail({
 }
 
 function GraphScreen() {
-  const { lang, packageText } = useApp();
+  const { lang, screen } = useApp();
+  const packageText = screen.text;
   const { assets, evidence } = useProjectData();
   const windowed = useMemo(() => {
     if (packageText) {
       try {
-        return graphWindow(graphFromCBOM(cbomFromPackage(packageText)), 40);
+        return { ...graphWindow(graphFromCBOM(cbomFromPackage(packageText)), 40), fromServer: false };
       } catch {
         /* fall through to assets */
       }
     }
-    return graphWindow(graphFromAssets(assets.data ?? []), 40);
+    return { ...graphWindow(graphFromAssets(assets.data ?? []), 40), fromServer: true };
   }, [packageText, assets.data]);
   const model = windowed.view;
   const nodes: Node[] = model.nodes.map((n, i) => ({
@@ -527,6 +546,7 @@ function GraphScreen() {
     <>
       <h1>{t(lang, "graphTitle")}</h1>
       <p className="muted">{t(lang, "graphNote")}</p>
+      {windowed.fromServer ? <p><ServerData lang={lang} /></p> : null}
       <LoadState pending={assets.isPending} error={assets.isError} />
       {evidence.isError ? <p>{t(lang, "evidenceLoadError")}</p> : null}
       {windowed.truncated ? <p>{t(lang, "graphWindow")}</p> : null}
@@ -551,15 +571,23 @@ function statusText(lang: Lang, status: string): string {
   return findingStatusLabel(lang, status);
 }
 
-function browserText(lang: Lang, browser: string): string {
+function browserText(lang: Lang, browser: AcceptanceView["browser"]): string {
   if (browser === "valid") return t(lang, "browserValid");
   if (browser === "invalid") return t(lang, "browserInvalid");
   if (browser === "unverified") return t(lang, "browserUnverified");
+  if (browser === "consumed") return "Browser: " + t(lang, "noteConsumed");
+  if (browser === "unmatched") return "Browser: " + t(lang, "noteUnmatched");
   return "";
 }
 
-function Findings() {
-  const { lang, verified, packageText } = useApp();
+/** The verifier warnings, for a decision that passed. */
+function passedNote(lang: Lang, browser: AcceptanceView["browser"], verified: VerifyResult | null): string {
+  return browser === "valid" || browser === "consumed" || browser === "unmatched" ? warningNote(verified, lang) : "";
+}
+
+export function Findings() {
+  const { lang, verified, screen, rows: packagedRows } = useApp();
+  const packageText = screen.text;
   const { findings, assets, evidence } = useProjectData();
   const [sev, setSev] = useState("all");
   const [selected, setSelected] = useState("");
@@ -570,6 +598,14 @@ function Findings() {
   const rows = (findings.data ?? []).filter((f) => sev === "all" || f.severity === sev);
   const current = (findings.data ?? []).find((f) => f.id === selected) ?? rows[0];
   const assetName = (id: string) => assets.data?.find((a) => a.id === id)?.name ?? id;
+  const matches = (f: FindingItem) => findingMatches(packagedRows, f, assets.data ?? [], findings.data ?? []);
+  const acceptance = (f: FindingItem) => acceptanceView(f, verified, packageAccepted(f.fingerprint), matches(f)).browser;
+  const browserNote = (f: FindingItem) => {
+    const browser = acceptance(f);
+    if (browser === "none") return "";
+    return " · " + browserText(lang, browser) + passedNote(lang, browser, verified);
+  };
+  const missing = findings.data && assets.data ? missingFindings(packagedRows, assets.data, findings.data) : 0;
   const detail = evalInfo?.findings.find((f) => f.ruleId === current?.ruleId && f.assetRef === assets.data?.find((a) => a.id === current?.assetId)?.stableId);
   return (
     <>
@@ -577,6 +613,11 @@ function Findings() {
       <LoadState pending={findings.isPending} error={findings.isError} />
       {packageText && !bodiesOK ? <p>{t(lang, "packageUnreadable")}</p> : null}
       {evidence.isError ? <p>{t(lang, "evidenceLoadError")}</p> : null}
+      {missing > 0 ? (
+        <p>
+          {t(lang, "missingFindings")}: <span className="n-inline">{missing}</span>
+        </p>
+      ) : null}
       <div className="toolbar">
         <label>
           {t(lang, "filterSeverity")}
@@ -603,7 +644,6 @@ function Findings() {
           </thead>
           <tbody>
             {rows.map((f) => {
-              const acc = acceptanceView(f, verifiedForPackage(packageText, verified), packageAccepted(f.fingerprint));
               const asset = assets.data?.find((a) => a.id === f.assetId);
               return (
                 <tr key={f.id} className={f.id === current?.id ? "selected" : undefined}>
@@ -612,7 +652,8 @@ function Findings() {
                   </td>
                   <td>
                     {t(lang, "serverSays")}: {statusText(lang, f.status)}
-                    {acc.browser !== "none" ? " · " + browserText(lang, acc.browser) : ""}
+                    {browserNote(f)}
+                    {matches(f) ? null : <div><ServerData lang={lang} /></div>}
                   </td>
                   <td>
                     <button type="button" className="rowlink nowrap" onClick={() => setSelected(f.id)}>
@@ -631,6 +672,7 @@ function Findings() {
         <section className="panel follow">
           <h2>{current.ruleId}</h2>
           <SeverityBadge severity={asSeverity(current.severity)} />
+          {matches(current) ? null : <p><ServerData lang={lang} /></p>}
           <p>
             {t(lang, "colAsset")}: {assetName(current.assetId)}
           </p>
@@ -649,10 +691,8 @@ function Findings() {
             </>
           ) : null}
           <p>
-            {t(lang, "status")}: {statusText(lang, current.status)}
-            {acceptanceView(current, verifiedForPackage(packageText, verified), packageAccepted(current.fingerprint)).browser !== "none"
-              ? " · " + browserText(lang, acceptanceView(current, verifiedForPackage(packageText, verified), packageAccepted(current.fingerprint)).browser)
-              : ""}
+            {t(lang, "serverSays")}: {statusText(lang, current.status)}
+            {browserNote(current)}
           </p>
           <p>
             {t(lang, "assetDeadline")}: {current.deadline || t(lang, "noSourceDate")}
@@ -689,46 +729,54 @@ function CopyCmd({ command }: { command: string }) {
 }
 
 function Decisions() {
-  const { lang, verified, packageText } = useApp();
+  const { lang, screen } = useApp();
   const { evidence } = useProjectData();
-  const rows = usePackageDecisions(packageText);
-  const checked = verifiedForPackage(packageText, verified);
-  const results = checked?.ok === true && Array.isArray(checked.decisionResults) ? checked.decisionResults : [];
+  const rows = usePackageDecisions(screen.text);
   return (
     <>
       <h1>{t(lang, "decisionsTitle")}</h1>
       <p className="muted">{t(lang, "noSign")}</p>
       {evidence.isError ? <p>{t(lang, "evidenceLoadError")}</p> : null}
       {rows.length === 0 && !evidence.isError ? <p>{t(lang, "noDecisions")}</p> : null}
-      {rows.map((r) => {
-        const match = results.find((d) => d.fingerprint === r.fingerprint && d.kind === r.kind);
-        const browser = !checked || checked.ok !== true ? "unverified" : match ? (match.valid ? "valid" : "invalid") : "unverified";
-        return (
-          <section className="panel follow" key={r.kind + r.fingerprint}>
-            <h2>
-              {r.kind} · {r.severity}
-            </h2>
-            <p className="mono">{r.id}</p>
-            <p>
-              {t(lang, "requester")}: {r.requester} · {t(lang, "issued")}: {r.issued} · {t(lang, "expires")}: {r.expires}
-            </p>
-            <p>
-              {t(lang, "reason")}: {r.reason}
-            </p>
-            <p>
-              {t(lang, "fourEyes")}: {r.approvals.length} {t(lang, "given")} — {r.approvals.join(", ")}
-            </p>
-            <p>{browserText(lang, browser)}</p>
-            <p className="muted">{t(lang, "requestCmd")}</p>
-            <CopyCmd command={requestCommand} />
-            <p className="muted">{t(lang, "approveCmd")}</p>
-            <CopyCmd command={approveCommand} />
-            <p className="muted">{t(lang, "revokeCmd")}</p>
-            <CopyCmd command={revokeCommand} />
-          </section>
-        );
-      })}
+      {rows.map((r) => (
+        <DecisionCard key={r.id} row={r} />
+      ))}
     </>
+  );
+}
+
+export function DecisionCard({ row: r }: { row: PackageDecision }) {
+  const { lang, verified } = useApp();
+  const results = verified?.ok === true && Array.isArray(verified.decisionResults) ? verified.decisionResults : [];
+  const match = results.find((d) => d.id === r.id && d.fingerprint === r.fingerprint && d.kind === r.kind);
+  const browser = match ? decisionState(match) : "unverified";
+  return (
+    <section className="panel follow">
+      <h2>
+        {r.kind} · {r.severity}
+      </h2>
+      <p className="mono">{r.id}</p>
+      <p>
+        {t(lang, "requester")}: {r.requester} · {t(lang, "issued")}: {r.issued} · {t(lang, "expires")}: {r.expires}
+      </p>
+      <p>
+        {t(lang, "reason")}: {r.reason}
+      </p>
+      <p>
+        {t(lang, "fourEyes")}: {r.approvals.length} {t(lang, "given")} — {r.approvals.join(", ")}
+      </p>
+      <p>
+        {browserText(lang, browser)}
+        {passedNote(lang, browser, verified)}
+        {match && !match.valid && match.reason ? " — " + humanError(match.reason, lang) : ""}
+      </p>
+      <p className="muted">{t(lang, "requestCmd")}</p>
+      <CopyCmd command={requestCommand} />
+      <p className="muted">{t(lang, "approveCmd")}</p>
+      <CopyCmd command={approveCommand} />
+      <p className="muted">{t(lang, "revokeCmd")}</p>
+      <CopyCmd command={revokeCommand} />
+    </section>
   );
 }
 
@@ -740,6 +788,7 @@ function History() {
     <>
       <h1>{t(lang, "historyTitle")}</h1>
       <p className="muted">{t(lang, "historyNote")}</p>
+      <p><ServerData lang={lang} /></p>
       <LoadState pending={scans.isPending || history.isPending} error={scans.isError || history.isError} />
       <div className="table-wrap" tabIndex={0}>
         <table>

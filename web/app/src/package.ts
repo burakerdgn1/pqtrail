@@ -82,6 +82,21 @@ export function parsePackage(text: string): {
   return { bundle, decisions, trust };
 }
 
+/**
+ * True when the bundle checkpoint has a signature line under a name other than
+ * the log's. This only picks the demo keys to try; the verifier checks the line.
+ */
+export function packageHasWitness(text: string): boolean {
+  try {
+    const { checkpoint } = parsePackage(text).bundle as { checkpoint?: unknown };
+    if (typeof checkpoint !== "string") return false;
+    const [origin, ...lines] = checkpoint.split("\n");
+    return lines.some((line) => line.startsWith("— ") && !line.startsWith("— " + origin + " "));
+  } catch {
+    return false;
+  }
+}
+
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
@@ -148,21 +163,17 @@ function parseCBOM(value: unknown): CBOMDoc {
   return doc as CBOMDoc;
 }
 
-export function evaluationFromPackage(text: string): {
-  evaluationDate: string;
-  policy: string;
-  cbomDigest: string;
-  resultDigest: string;
-  findings: {
-    ruleId: string;
-    assetRef: string;
-    severity: string;
-    deadline: string;
-    message: string;
-    source: string;
-    locations: { location: string; line: number }[];
-  }[];
-} {
+export type PackageFinding = {
+  ruleId: string;
+  assetRef: string;
+  severity: string;
+  deadline: string;
+  message: string;
+  source: string;
+  locations: { location: string; line: number }[];
+};
+
+function evaluationResults(text: string): unknown[] {
   const pkg = parsePackage(text);
   const raw = pkg.bundle.artifacts?.evaluation;
   if (!raw) {
@@ -181,15 +192,33 @@ export function evaluationFromPackage(text: string): {
   if (!Array.isArray(ev.results) || ev.results.length === 0) {
     throw new Error("package evaluation results are not a list");
   }
-  const firstRaw = ev.results[0];
-  if (!firstRaw || typeof firstRaw !== "object" || Array.isArray(firstRaw)) {
+  return ev.results;
+}
+
+function resultWithFindings(value: unknown): { row: Record<string, unknown>; findings: PackageFinding[] } {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error("package evaluation result is not an object");
   }
-  const first = firstRaw as Record<string, unknown>;
-  if (!Array.isArray(first.findings)) {
+  const row = value as Record<string, unknown>;
+  if (!Array.isArray(row.findings)) {
     throw new Error("package evaluation findings are not a list");
   }
-  const findings = first.findings.map(parseFinding);
+  return { row, findings: row.findings.map(parseFinding) };
+}
+
+/** Findings of every evaluation result, not only the first. */
+export function findingsFromPackage(text: string): PackageFinding[] {
+  return evaluationResults(text).flatMap((r) => resultWithFindings(r).findings);
+}
+
+export function evaluationFromPackage(text: string): {
+  evaluationDate: string;
+  policy: string;
+  cbomDigest: string;
+  resultDigest: string;
+  findings: PackageFinding[];
+} {
+  const { row: first, findings } = resultWithFindings(evaluationResults(text)[0]);
   const evaluationDate = optionalString(first.evaluationDate, "evaluationDate");
   const policy = optionalString(first.policy, "policy");
   const policyVersion = optionalString(first.policyVersion, "policyVersion");
@@ -202,15 +231,7 @@ export function evaluationFromPackage(text: string): {
   };
 }
 
-function parseFinding(value: unknown): {
-  ruleId: string;
-  assetRef: string;
-  severity: string;
-  deadline: string;
-  message: string;
-  source: string;
-  locations: { location: string; line: number }[];
-} {
+function parseFinding(value: unknown): PackageFinding {
   if (!value || typeof value !== "object") {
     throw new Error("package evaluation finding is not an object");
   }
@@ -280,8 +301,10 @@ export function packageBodiesReadable(text: string): boolean {
   }
 }
 
+/** Checks readability only. verifiedForScreen decides whether the result belongs to this text. */
 export function verifiedForPackage<T extends { ok: boolean }>(text: string, result: T | null): T | { ok: false; code: string; error: string } | null {
-  if (!text) return result;
+  if (!text) return null;
+  if (result && !result.ok) return result;
   if (!packageBodiesReadable(text)) {
     return { ok: false, code: "schema", error: "package unreadable" };
   }

@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/sha256"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,8 +16,12 @@ func TestSignLocalRejectsKeyInsideRepo(t *testing.T) {
 	if err := os.WriteFile(key, []byte("not-a-real-key\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	// As in TestSignLocalRejectsDotDotKey: out of the tree afterwards.
+	moved := t.TempDir()
 	t.Cleanup(func() {
-		_ = os.Rename(key, filepath.Join(root, "_to_delete", "sign-local-test-cosign.key"))
+		if err := os.Rename(key, filepath.Join(moved, "cosign.key")); err != nil {
+			t.Errorf("move the test key out of the tree: %v", err)
+		}
 	})
 	cmd := exec.Command("bash", filepath.Join(root, "scripts", "sign-local.sh"), t.TempDir(), key)
 	cmd.Dir = root
@@ -34,8 +40,13 @@ func TestSignLocalRejectsDotDotKey(t *testing.T) {
 	if err := os.WriteFile(key, []byte("not-a-real-key\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	// Moved out of the tree afterwards, also where there is no _to_delete
+	// (the public copy); a fake key left in the root fails check-public.
+	moved := t.TempDir()
 	t.Cleanup(func() {
-		_ = os.Rename(key, filepath.Join(root, "_to_delete", "sign-local-test-cosign-dotdot.key"))
+		if err := os.Rename(key, filepath.Join(moved, "cosign-dotdot.key")); err != nil {
+			t.Errorf("move the test key out of the tree: %v", err)
+		}
 	})
 	cmd := exec.Command("bash", filepath.Join(root, "scripts", "sign-local.sh"), t.TempDir(), filepath.Join(root, "docs", "..", "cosign-dotdot.key"))
 	cmd.Dir = root
@@ -100,6 +111,48 @@ func TestSignLocalOfflineRoundTrip(t *testing.T) {
 	verify.Dir = root
 	if out, err := verify.CombinedOutput(); err != nil {
 		t.Fatalf("verify-release: %v\n%s", err, out)
+	}
+
+	// A digest from outside the download pins the key inside it.
+	pub, err := os.ReadFile(prefix + ".pub")
+	if err != nil {
+		t.Fatal(err)
+	}
+	digest := fmt.Sprintf("%x", sha256.Sum256(pub))
+	for _, tc := range []struct {
+		name, pub, digest, want string
+		ok                      bool
+	}{
+		{name: "matching digest", pub: prefix + ".pub", digest: digest, ok: true},
+		{name: "matching digest in upper case", pub: prefix + ".pub", digest: strings.ToUpper(digest), ok: true},
+		{name: "wrong digest", pub: prefix + ".pub", digest: strings.Repeat("0", 64), want: "does not match"},
+		{name: "not a digest", pub: prefix + ".pub", digest: digest[:63], want: "64 hex digits"},
+		{name: "empty digest", pub: prefix + ".pub", want: "64 hex digits"},
+		{name: "digest without a key", digest: digest, want: "needs COSIGN_PUB"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			pinned := exec.Command("bash", filepath.Join(root, "scripts", "verify-release.sh"), dist, commit, tc.pub, tc.digest)
+			pinned.Dir = root
+			out, err := pinned.CombinedOutput()
+			if (err == nil) != tc.ok || !strings.Contains(string(out), tc.want) {
+				t.Fatalf("err %v, want ok=%v and %q\n%s", err, tc.ok, tc.want, out)
+			}
+			if !tc.ok && strings.Contains(string(out), "Verified OK") {
+				t.Fatalf("signatures were checked before the key was pinned:\n%s", out)
+			}
+		})
+	}
+
+	extra := exec.Command("bash", filepath.Join(root, "scripts", "verify-release.sh"), dist, commit, prefix+".pub", digest, "extra")
+	extra.Dir = root
+	if out, err := extra.CombinedOutput(); err == nil || !strings.Contains(string(out), "usage:") {
+		t.Fatalf("a fifth argument was ignored: %v\n%s", err, out)
+	}
+	// Every step must read the directory the caller named, from any cwd.
+	relative := exec.Command("bash", filepath.Join(root, "scripts", "verify-release.sh"), filepath.Base(dist), commit, prefix+".pub", digest)
+	relative.Dir = filepath.Dir(dist)
+	if out, err := relative.CombinedOutput(); err != nil {
+		t.Fatalf("relative DIST_DIR outside the repository: %v\n%s", err, out)
 	}
 
 	otherDir := t.TempDir()

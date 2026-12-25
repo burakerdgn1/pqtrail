@@ -171,6 +171,8 @@ const en = {
   browserUnverified: "Browser: not verified",
   browserValid: "Browser: valid",
   browserInvalid: "Browser: invalid",
+  noteConsumed: "consumed: action already applied",
+  noteUnmatched: "unmatched: finding not in this scan",
   sourceEnglish: "Source message in English",
   threatYear: "Threat year",
   moscaNeed: "x + y",
@@ -209,6 +211,11 @@ const en = {
   moscaAtRiskLine: "at risk",
   moscaClearLine: "not above z",
   bandLink: "Dates on the band",
+  serverData: "server data, not verified",
+  missingFindings: "Findings in the verified package that the server list does not show unchanged",
+  missingAssets: "Assets in the verified package that the server list does not show unchanged",
+  warnings: "Warnings",
+  otherPackage: "This result is for a different package than the one the other screens show. It does not set their seal.",
 };
 
 const de: typeof en = {
@@ -382,6 +389,8 @@ const de: typeof en = {
   browserUnverified: "Browser: nicht geprüft",
   browserValid: "Browser: gültig",
   browserInvalid: "Browser: ungültig",
+  noteConsumed: "verbraucht: Aktion bereits ausgeführt",
+  noteUnmatched: "nicht zugeordnet: Befund nicht in diesem Scan",
   sourceEnglish: "Quellenmitteilung auf Englisch",
   threatYear: "Bedrohungsjahr",
   moscaNeed: "x + y",
@@ -420,6 +429,11 @@ const de: typeof en = {
   moscaAtRiskLine: "gefährdet",
   moscaClearLine: "nicht über z",
   bandLink: "Termine auf dem Band",
+  serverData: "Serverdaten, nicht geprüft",
+  missingFindings: "Befunde im geprüften Paket, die die Serverliste nicht unverändert zeigt",
+  missingAssets: "Assets im geprüften Paket, die die Serverliste nicht unverändert zeigt",
+  warnings: "Warnungen",
+  otherPackage: "Dieses Ergebnis gilt für ein anderes Paket als das der übrigen Bildschirme. Es setzt deren Siegel nicht.",
 };
 
 export const dict = { en, de };

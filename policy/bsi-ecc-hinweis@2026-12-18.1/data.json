@@ -1,0 +1,25 @@
+{
+  "pqtrail": {
+    "policy": {
+      "name": "bsi-ecc-hinweis",
+      "version": "2026-12-18.1",
+      "query": "data.pqtrail.bsi_ecc_hinweis.findings",
+      "sources": [
+        {
+          "document": "BSI TR-02102 Anwendungshinweise (Webseite)",
+          "version": "2026-12-18",
+          "published": "2026-12-18",
+          "file": "docs/sources/BSI-TR-02102-Anwendungshinweise-2026-12-18-de.html",
+          "sha256": "ec1e819070b47f1fe0118ae64753c3be8fe927067b1ca82fd9ec8338995fb923"
+        },
+        {
+          "document": "pqtrail policy bsi-ecc-hinweis",
+          "version": "2026-12-18",
+          "published": "",
+          "file": "policy/bsi-ecc-hinweis/README.md",
+          "sha256": ""
+        }
+      ]
+    }
+  }
+}

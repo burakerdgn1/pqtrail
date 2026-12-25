@@ -199,10 +199,11 @@ async function seed() {
     "-d",
     "pqtrail",
     "-c",
-    `INSERT INTO projects (id, name) VALUES ('proj', 'F4 uçtan uca');
+    `INSERT INTO projects (id, name) VALUES ('proj', 'F4 uçtan uca'), ('proj2', 'empty');
      INSERT INTO principals (id, issuer, subject) VALUES ('ada', '${issuer}', 'ada');
      INSERT INTO role_bindings (id, principal_id, project_id, role_name) VALUES
        ('b-view', 'ada', 'proj', 'viewer'),
+       ('b-view2', 'ada', 'proj2', 'viewer'),
        ('b-scan', 'ada', 'proj', 'scanner');`,
   ]);
   const token = await pkceToken();
@@ -236,6 +237,114 @@ async function login(page) {
   }
 }
 
+// Anchored: "not verified in this browser" must not count as verified.
+const sealOn = /^Verified in this browser( · |$)/;
+const sealOff = /^Read from package — not verified in this browser$/;
+
+/** The header seal, which every screen shows. */
+async function sealSays(page, text) {
+  await page.locator(".seal-compact .seal-source").filter({ hasText: text }).waitFor({ timeout: 60000 });
+}
+
+async function verifyApiPackage(page) {
+  await page.getByRole("link", { name: /Evidence|Nachweis/ }).click();
+  await page.getByRole("button", { name: /Verify package from the API|Paket von der API prüfen/ }).click();
+  await sealSays(page, sealOn);
+}
+
+/** A readable package whose signed evaluation was changed. */
+function forgePackage(text) {
+  const pkg = JSON.parse(text);
+  const bundle = JSON.parse(pkg.bundle);
+  const evaluation = JSON.parse(Buffer.from(bundle.artifacts.evaluation, "base64").toString("utf8"));
+  evaluation.results[0].findings[0].severity = "low";
+  bundle.artifacts.evaluation = Buffer.from(JSON.stringify(evaluation), "utf8").toString("base64");
+  return JSON.stringify({ ...pkg, bundle: JSON.stringify(bundle) });
+}
+
+/** Waits until no API request is open, so the next mount sends a new one through page.route. */
+function apiIdle(page) {
+  const open = new Set();
+  let quietSince = Date.now();
+  const isAPI = (req) => req.url().includes("/v1/");
+  const done = (req) => {
+    if (open.delete(req)) quietSince = Date.now();
+  };
+  page.on("request", (req) => {
+    if (isAPI(req)) open.add(req);
+  });
+  page.on("requestfinished", done);
+  page.on("requestfailed", done);
+  return async () => {
+    const startAt = Date.now();
+    while (open.size > 0 || Date.now() - quietSince < 300) {
+      if (Date.now() - startAt > 30000) throw new Error("API requests did not settle");
+      await page.waitForTimeout(50);
+    }
+  };
+}
+
+async function sealBinding(page, settled) {
+  const valid = page.getByText("Browser: valid").first();
+  const open = (name) => page.getByRole("link", { name }).click();
+  const sealedFindings = async () => {
+    await open("Findings");
+    await sealSays(page, sealOn);
+    await valid.waitFor();
+  };
+
+  // Another project, and back: the result does not travel.
+  await sealedFindings();
+  await page.locator(".seal-compact").getByText("Revocations not checked").waitFor();
+  await page.locator(".project-select select").selectOption("proj2");
+  await sealSays(page, sealOff);
+  await page.locator(".project-select select").selectOption("proj");
+  await page.getByText("Browser: not verified").first().waitFor();
+  await sealSays(page, sealOff);
+  await valid.waitFor({ state: "detached" });
+
+  // Same fingerprint, other severity: the row and its lane lose their match, the seal stays.
+  await verifyApiPackage(page);
+  await open("Quantum timeline");
+  const lane = page.locator(".asset-lanes li").filter({ has: page.getByText("MD5", { exact: true }) });
+  await lane.waitFor();
+  await lane.locator(".server-data").waitFor({ state: "detached" });
+  await sealedFindings();
+  await settled();
+  const findings = "**/v1/projects/proj/findings*";
+  await page.route(findings, async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    await route.fulfill({ response, json: { ...body, items: body.items.map((f) => ({ ...f, severity: "low" })) } });
+  });
+  await open("Quantum timeline");
+  await lane.locator(".server-data").waitFor();
+  await open("Findings");
+  await page.getByText("CRIT critical").first().waitFor({ state: "detached" });
+  await valid.waitFor({ state: "detached" });
+  await page.getByText("server data, not verified").first().waitFor();
+  await sealSays(page, sealOn);
+  await settled();
+  await page.unrouteAll({ behavior: "wait" });
+
+  // The server swaps the package after verification: the seal goes out.
+  await open("Overview");
+  await sealedFindings();
+  await settled();
+  await page.route("**/evidence-package", async (route) => {
+    const response = await route.fetch();
+    const body = await response.json();
+    await route.fulfill({ response, json: { package: forgePackage(body.package) } });
+  });
+  await open("Overview");
+  await sealSays(page, sealOff);
+  await open("Findings");
+  await page.getByText("Browser: not verified").first().waitFor();
+  await valid.waitFor({ state: "detached" });
+  await settled();
+  await page.unrouteAll({ behavior: "wait" });
+}
+
 async function axeClean(page, name) {
   const results = await new AxeBuilder({ page }).analyze();
   const bad = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
@@ -257,6 +366,7 @@ async function main() {
   const browser = await chromium.launch({ channel: process.env.PQTRAIL_CHROME_CHANNEL ?? "chrome" });
   const context = await browser.newContext();
   const page = await context.newPage();
+  const settled = apiIdle(page);
   try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(ui + "/", { waitUntil: "networkidle" });
@@ -299,6 +409,7 @@ async function main() {
     await page.getByText(/Verified in this browser|In diesem Browser geprüft/).first().waitFor({ timeout: 60000 });
     await page.getByRole("link", { name: /Findings|Befunde/ }).click();
     await page.getByText(/Browser: valid|Browser: gültig/).first().waitFor();
+    await sealBinding(page, settled);
     await page.getByRole("link", { name: /Scan history|Scanverlauf/ }).click();
     await page.getByRole("heading", { name: /Scan history|Scanverlauf/ }).waitFor();
     if (await page.getByText(/This screen is specified for F5-1|Dieser Bildschirm ist für F5-1/).count()) {
@@ -339,11 +450,31 @@ async function main() {
       throw new Error("package file input is not visible");
     }
     await page.getByLabel(/Trust root|Vertrauenswurzel/).waitFor();
+
+    // The witnessed sample passes with the sample keys. It is not the package on screen, so the seal stays off.
+    await page.getByLabel(/Trust root|Vertrauenswurzel/).selectOption("sample");
+    await page.locator("input.file-input").setInputFiles(join(root, "demo/wasm-verify/valid-package.json"));
+    await page.getByText(/different package than|anderes Paket als/).waitFor({ timeout: 60000 });
+    const passed = await page.locator(".step-rail .status-passed").count();
+    if (passed !== 7) {
+      throw new Error("witnessed sample passed " + passed + " of 7 checks");
+    }
+    if (await page.getByText(/without a witness key|ohne Zeugenschlüssel/).count()) {
+      throw new Error("witnessed sample is described as unwitnessed");
+    }
+    await sealSays(page, /^Aus dem Paket gelesen — in diesem Browser nicht geprüft$/);
+
     await page.getByRole("button", { name: /beschädigte|Verify corrupted|Beschädigte/ }).click();
     await page.getByText(/without a witness key|ohne Zeugenschlüssel/).waitFor();
-    await page.getByText(/Failed|Abgelehnt|fehlgeschlagen|Verification failed|Prüfung fehlgeschlagen/).first().waitFor({
-      timeout: 60000,
-    });
+    await page.locator(".step-rail .step-failed").filter({ hasText: "Ed25519" }).waitFor({ timeout: 60000 });
+    try {
+      await page.getByText(/Failed|Abgelehnt|fehlgeschlagen|Verification failed|Prüfung fehlgeschlagen/).first().waitFor({
+        timeout: 60000,
+      });
+    } catch (err) {
+      console.error("corrupt body", (await page.locator("body").innerText()).slice(0, 3000));
+      throw err;
+    }
   } finally {
     await browser.close();
     preview.kill("SIGTERM");

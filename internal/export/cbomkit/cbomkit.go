@@ -14,11 +14,19 @@
 //   - pqtrail_cbomkit/<name>.rego: package pqtrail_cbomkit.<name>, the
 //     translation (evaluation date, asset classification, limitations);
 //   - .manifest with the three package paths as roots and the pqtrail policy
-//     digest as revision.
+//     digest as revision;
+//   - README.md: origin, pinned revision, licence, export and check commands.
+//
+// The policy names assets by bom-ref. The translation gives every
+// cryptographic asset without a bom-ref of its own (missing, empty, not a
+// string, used twice) its location in the CBOM as bom-ref before it evaluates
+// the policy, and puts the original one back into the findings.
 //
 // CBOMkit's result answers "is this asset quantum-safe?", so it is derived
 // from the asset, using the policy's own classification predicates, and not
-// from a table of rule ids: new rules need no change here.
+// from a table of rule ids: new rules need no change here. The one exception is
+// the coverage notice, a rule id ending in -NOT-COVERED (see coverage_notice in
+// adapterTemplate).
 package cbomkit
 
 import (
@@ -56,6 +64,9 @@ var limitations = []string{
 	"Deadlines: CBOMkit findings have no deadline field. Deadline, severity and source citation are only text in the finding's value and do not influence CBOMkit's overall status.",
 	"Context: criticality, data shelf life, migration time, Mosca risk and protection need are not available. Every asset is evaluated with the policy's defaults, so stricter deadlines that depend on context never appear.",
 	"Result: CBOMkit only distinguishes quantum-safe, quantum-vulnerable, unknown and na. A symmetric algorithm or hash with a finding above info (for example MD5, SHA-1, ECB, 3DES or RC4) is quantum-vulnerable, which CBOMkit treats as uncompliant. A recommended symmetric algorithm or hash with only info findings stays na.",
+	"Hash without primitive: na needs a symmetric primitive in the CBOM or a policy that recognizes the hash by itself (optional predicate is_hash_function). Otherwise the hash is unknown.",
+	"Not covered: an asset without any objection but with a coverage notice (rule id ending in -NOT-COVERED) is unknown, not quantum-vulnerable. CBOMkit treats unknown as uncompliant too.",
+	"Identity: an asset without a usable bom-ref is reported under its location in the CBOM (for example pqtrail-location:/components/3). CBOMkit counts that finding but cannot show it at the component. Assets that share a bom-ref are evaluated separately and reported under the shared bom-ref.",
 	"Severity: the severity in a finding's value is pqtrail's own judgement, not a rating by the authority whose document the finding cites.",
 	"Classification: quantum-safe rests on the names and fields in the CBOM alone. If they contradict each other the result is unknown or quantum-vulnerable, never quantum-safe.",
 	"Detail: finding messages and source locations are not transferred; findings that differ only in those are merged.",
@@ -71,6 +82,9 @@ func Name(policyName string) string { return strings.ReplaceAll(policyName, "-",
 // ManifestPath is the bundle path of the OPA bundle manifest.
 const ManifestPath = ".manifest"
 
+// ReadmePath is the bundle path of the README. OPA ignores the file.
+const ReadmePath = "README.md"
+
 const dataFile = "data.json"
 
 // FindingsPath returns the bundle path of the module CBOMkit queries.
@@ -83,36 +97,52 @@ var (
 	bundlePathRe = regexp.MustCompile(`^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$`)
 	queryRe      = regexp.MustCompile(`^data\.pqtrail\.([a-z][a-z0-9_]*)\.findings$`)
 	nameRe       = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
+	commitRe     = regexp.MustCompile(`^[0-9a-f]{40}$`)
 )
 
+// Options are the values Export fixes in the bundle.
+type Options struct {
+	// EvaluationDate (YYYY-MM-DD) is what deadlines are compared with. CBOMkit
+	// sends only the CBOM, so deadline escalation (severity "critical" after a
+	// passed deadline) is relative to this date, not to the day CBOMkit runs.
+	EvaluationDate string
+	// SourceCommit is the pqtrail commit the README names as pinned revision,
+	// 40 lower-case hexadecimal digits. Export cannot check that it runs from
+	// that commit. Empty: the README names the policy digest only.
+	SourceCommit string
+}
+
 // Export builds the CBOMkit OPA bundle for the pqtrail policy ref under
-// policyRoot. evaluationDate (YYYY-MM-DD) is written into the bundle: CBOMkit
-// sends only the CBOM, so deadline escalation (severity "critical" after a
-// passed deadline) is relative to this date, not to the day CBOMkit runs.
+// policyRoot.
 //
 // The policy must define the set crypto_assets and the predicates
 // unresolved(a), is_pq(a), conflicting(a) and either quantum_vulnerable(a) or
 // both is_classical_ka(a) and is_classical_sig(a);
 // Export fails otherwise, and also if the resulting bundle does not compile.
+// It may define is_hash_function(a) for hash functions the CBOM lists without
+// a primitive.
 //
 // The result maps bundle-relative, "/"-separated paths to file contents; use
 // WriteDir to store it. Export is deterministic.
-func Export(policyRoot string, ref policy.Ref, evaluationDate string) (map[string][]byte, error) {
-	if t, err := time.Parse(time.DateOnly, evaluationDate); err != nil || t.Format(time.DateOnly) != evaluationDate {
-		return nil, fmt.Errorf("cbomkit: evaluation date %q is not YYYY-MM-DD", evaluationDate)
+func Export(policyRoot string, ref policy.Ref, opts Options) (map[string][]byte, error) {
+	if t, err := time.Parse(time.DateOnly, opts.EvaluationDate); err != nil || t.Format(time.DateOnly) != opts.EvaluationDate {
+		return nil, fmt.Errorf("cbomkit: evaluation date %q is not YYYY-MM-DD", opts.EvaluationDate)
+	}
+	if opts.SourceCommit != "" && !commitRe.MatchString(opts.SourceCommit) {
+		return nil, fmt.Errorf("cbomkit: source commit %q is not a full commit hash (40 lower-case hexadecimal digits)", opts.SourceCommit)
 	}
 	b, err := policy.Load(policyRoot, ref)
 	if err != nil {
 		return nil, fmt.Errorf("cbomkit: %w", err)
 	}
-	out, err := export(b, evaluationDate)
+	out, err := export(b, opts)
 	if err != nil {
 		return nil, fmt.Errorf("cbomkit: policy %s: %w", ref, err)
 	}
 	return out, nil
 }
 
-func export(b *policy.Bundle, evaluationDate string) (map[string][]byte, error) {
+func export(b *policy.Bundle, opts Options) (map[string][]byte, error) {
 	name := Name(b.Ref.Name)
 	if !nameRe.MatchString(name) {
 		return nil, fmt.Errorf("name %q is not usable as a Rego package name", name)
@@ -148,14 +178,14 @@ func export(b *policy.Bundle, evaluationDate string) (map[string][]byte, error) 
 		out[dst] = src[p]
 		modules[dst] = mod
 	}
-	vulnerable, err := classifiers(modules)
+	preds, err := classifiers(modules)
 	if err != nil {
 		return nil, err
 	}
 
 	for p, content := range map[string][]byte{
 		FindingsPath(b.Ref.Name): findingsModule(name, pkg),
-		AdapterPath(b.Ref.Name):  adapterModule(b, name, pkg, evaluationDate, vulnerable),
+		AdapterPath(b.Ref.Name):  adapterModule(b, name, pkg, opts.EvaluationDate, preds),
 	} {
 		if modules[p], err = parse(p, content); err != nil {
 			return nil, err
@@ -169,6 +199,7 @@ func export(b *policy.Bundle, evaluationDate string) (map[string][]byte, error) 
 	if out[ManifestPath], err = manifestJSON(b, name, pkg); err != nil {
 		return nil, err
 	}
+	out[ReadmePath] = readme(b, name, opts)
 	return out, nil
 }
 
@@ -202,9 +233,15 @@ func checkSelfContained(name string, mod *ast.Module, pkg string) error {
 	return bad
 }
 
-// classifiers checks that the policy defines the predicates the adapter calls
-// and returns those that identify classical asymmetric mechanisms.
-func classifiers(modules map[string]*ast.Module) ([]string, error) {
+// predicates are the policy's classification predicates that differ between
+// policies.
+type predicates struct {
+	vulnerable []string // identify classical asymmetric mechanisms
+	hash       bool     // is_hash_function(a) is defined
+}
+
+// classifiers checks that the policy defines the predicates the adapter calls.
+func classifiers(modules map[string]*ast.Module) (predicates, error) {
 	have := map[string]bool{}
 	assets := false
 	for _, m := range modules {
@@ -218,20 +255,20 @@ func classifiers(modules map[string]*ast.Module) ([]string, error) {
 		}
 	}
 	if !assets {
-		return nil, errors.New("set crypto_assets not defined")
+		return predicates{}, errors.New("set crypto_assets not defined")
 	}
 	for _, n := range []string{"unresolved", "is_pq", "conflicting"} {
 		if !have[n] {
-			return nil, fmt.Errorf("classification predicate %s(a) not defined", n)
+			return predicates{}, fmt.Errorf("classification predicate %s(a) not defined", n)
 		}
 	}
 	switch {
 	case have["quantum_vulnerable"]:
-		return []string{"quantum_vulnerable"}, nil
+		return predicates{[]string{"quantum_vulnerable"}, have["is_hash_function"]}, nil
 	case have["is_classical_ka"] && have["is_classical_sig"]:
-		return []string{"is_classical_ka", "is_classical_sig"}, nil
+		return predicates{[]string{"is_classical_ka", "is_classical_sig"}, have["is_hash_function"]}, nil
 	}
-	return nil, errors.New("classification predicates quantum_vulnerable(a) or is_classical_ka(a) and is_classical_sig(a) not defined")
+	return predicates{}, errors.New("classification predicates quantum_vulnerable(a) or is_classical_ka(a) and is_classical_sig(a) not defined")
 }
 
 // WriteDir writes an exported bundle to dir, which must not exist or be
@@ -351,10 +388,9 @@ package policies.@NAME@
 import data.pqtrail_cbomkit.@NAME@ as adapter
 
 findings contains finding if {
-	request := adapter.request
-	some f in data.pqtrail.@PKG@.findings with input as request
+	some f in adapter.evaluation.findings
 	finding := {
-		"bom-ref": f.asset_ref,
+		"bom-ref": adapter.bom_ref(f),
 		"result": adapter.result(f),
 		"rule": f.rule_id,
 		"property": "severity",
@@ -375,6 +411,8 @@ const adapterTemplate = `# Code generated by pqtrail (internal/export/cbomkit). 
 @LIMITS_COMMENT@
 package pqtrail_cbomkit.@NAME@
 
+import data.pqtrail.@PKG@ as policy
+
 info := {
 	"policy": @REF_JSON@,
 	"policy_digest": @DIGEST_JSON@,
@@ -384,36 +422,101 @@ info := {
 	],
 }
 
-# The pqtrail policy input, built from the CBOM that CBOMkit sends as input.
-request := {"bom": input, "evaluation_date": info.evaluation_date}
-
-# crypto_assets: the same assets, at any depth, that the policy evaluates.
-crypto_assets contains a if {
-	req := request
-	some a in data.pqtrail.@PKG@.crypto_assets with input as req
+# Identity of the assets.
+#
+# CycloneDX lets a component omit its bom-ref, and nothing stops a CBOM from
+# using one twice. The policy names an asset by its bom-ref alone, so such
+# assets would share findings and results. Before the evaluation every
+# cryptographic asset without a bom-ref of its own (missing, empty, not a
+# string, or shared with another asset) gets its location as bom-ref, for
+# example "pqtrail-location:/components/3". bom_ref undoes this for the output.
+asset_nodes contains {"path": path, "ref": object.get(node, "bom-ref", "")} if {
+	walk(input, [path, node])
+	node.type == "cryptographic-asset"
 }
 
-ref(a) := object.get(a, "bom-ref", "")
+paths_by_ref[node.ref] contains node.path if {
+	some node in asset_nodes
+	is_string(node.ref)
+	node.ref != ""
+}
 
-unresolved_refs contains ref(a) if {
-	req := request
-	some a in crypto_assets
-	data.pqtrail.@PKG@.unresolved(a) with input as req
+# The same as one complete value: OPA would otherwise search all assets again
+# for every bom-ref that is looked up.
+ref_paths := paths_by_ref
+
+has_own_ref(node) if count(ref_paths[node.ref]) == 1
+
+location_key(path) := concat("", [location_prefix, pointer]) if {
+	pointer := concat("", [segment |
+		some step in path
+		segment := concat("", ["/", replace(replace(sprintf("%v", [step]), "~", "~0"), "/", "~1")])
+	])
+}
+
+# No bom-ref of the CBOM begins with location_prefix, so a location key never
+# equals a real bom-ref.
+default location_prefix := "pqtrail-location:"
+
+location_prefix := sprintf("pqtrail-location-%d:", [min(free)]) if {
+	count(taken_prefixes) > 0
+	free := {n |
+		some n in numbers.range(1, count(taken_prefixes) + 1)
+		not sprintf("pqtrail-location-%d", [n]) in taken_prefixes
+	}
+}
+
+taken_prefixes contains split(ref, ":")[0] if {
+	walk(input, [_, node])
+	ref := node["bom-ref"]
+	is_string(ref)
+	startswith(ref, "pqtrail-location")
+}
+
+original_refs[location_key(node.path)] := node.ref if {
+	some node in asset_nodes
+	count(ref_paths[node.ref]) > 1
+}
+
+# The pqtrail policy input, built from the CBOM that CBOMkit sends as input.
+request := {"bom": bom, "evaluation_date": info.evaluation_date} if {
+	bom := json.patch(input, [patch |
+		some node in asset_nodes
+		not has_own_ref(node)
+		patch := {"op": "add", "path": array.concat(node.path, ["bom-ref"]), "value": location_key(node.path)}
+	])
+}
+
+# The policy is evaluated once per query, with request as its input: the
+# findings and the sets of bom-refs from which result decides.
+evaluation := e if {
+	e := policy_evaluation with input as request
+}
+
+# The rules from here to symmetric_refs are only meaningful inside evaluation.
+policy_evaluation := {
+	"findings": policy.findings,
+	"unresolved": unresolved_refs,
+	"vulnerable": vulnerable_refs,
+	"conflicting": conflicting_refs,
+	"pq": pq_refs,
+	"symmetric": symmetric_refs,
+}
+
+unresolved_refs contains a["bom-ref"] if {
+	some a in policy.crypto_assets
+	policy.unresolved(a)
 }
 
 @VULNERABLE@
-pq_refs contains ref(a) if {
-	req := request
-	some a in crypto_assets
-	data.pqtrail.@PKG@.is_pq(a) with input as req
+conflicting_refs contains a["bom-ref"] if {
+	some a in policy.crypto_assets
+	policy.conflicting(a)
 }
 
-@CONFLICTING@
-# Assets with at least one finding that is an objection.
-objection_refs contains f.asset_ref if {
-	req := request
-	some f in data.pqtrail.@PKG@.findings with input as req
-	f.severity != "info"
+pq_refs contains a["bom-ref"] if {
+	some a in policy.crypto_assets
+	policy.is_pq(a)
 }
 
 # CycloneDX primitives that are never asymmetric.
@@ -422,36 +525,73 @@ symmetric_primitives := {
 	"key-wrap", "mac", "stream-cipher", "xof",
 }
 
-symmetric_refs contains ref(a) if {
-	some a in crypto_assets
+symmetric_refs contains a["bom-ref"] if {
+	some a in policy.crypto_assets
 	a.cryptoProperties.algorithmProperties.primitive in symmetric_primitives
 }
 
+@HASH@
+# A coverage notice says that no rule of the policy matches the asset. It is no
+# statement about the asset, whatever its severity, so it is not an objection.
+# pqtrail policies give this finding a rule id that ends in -NOT-COVERED.
+coverage_notice(f) if endswith(f.rule_id, "-NOT-COVERED")
+
+notice_refs contains asset_key(f) if {
+	some f in evaluation.findings
+	coverage_notice(f)
+}
+
+# Assets with at least one finding that is an objection.
+objection_refs contains asset_key(f) if {
+	some f in evaluation.findings
+	f.severity != "info"
+	not coverage_notice(f)
+}
+
+# asset_key: the bom-ref the policy saw. bom_ref: the one CBOMkit knows.
+# CBOMkit requires a string.
+asset_key(f) := f.asset_ref if {
+	is_string(f.asset_ref)
+} else := ""
+
+bom_ref(f) := object.get(original_refs, asset_key(f), asset_key(f))
+
 # result answers "is this asset quantum-safe?" for the asset of finding f.
-# An asset gets one result for all its findings. A post-quantum asset is
-# quantum-safe only if no finding objects to it (severity info): a parameter
-# set the policy does not recommend is unknown, not safe. Assets that cannot
-# be classified or whose fields contradict each other are unknown as well.
-# A symmetric algorithm or hash is na only when no finding objects to it.
-# An objection (severity above info) is quantum-vulnerable, which CBOMkit
-# 2.5.0 treats as uncompliant. CBOMkit has no fifth result for a classical
-# weakness that is not a quantum break.
+# An asset gets one result for all its findings. In this order:
+#   - An asset that cannot be classified is unknown.
+#   - A quantum-vulnerable asset is quantum-vulnerable.
+#   - An asset whose fields contradict each other is unknown.
+#   - A post-quantum asset is quantum-safe only if no finding objects to it
+#     (severity above info) and the policy covers it: a parameter set the
+#     policy does not recommend is unknown, not safe.
+#   - A symmetric algorithm or hash with an objection is quantum-vulnerable,
+#     which CBOMkit 2.5.0 treats as uncompliant. CBOMkit has no fifth result
+#     for a classical weakness that is not a quantum break.
+#   - A symmetric algorithm or hash with only a coverage notice, or with a
+#     notice and info findings, is unknown: the policy did not assess it.
+#   - Any other symmetric algorithm or hash is na.
+#   - Everything else is unknown, also a finding whose asset is not in the CBOM.
 result(f) := "unknown" if {
-	f.asset_ref in unresolved_refs
+	asset_key(f) in evaluation.unresolved
 } else := "quantum-vulnerable" if {
-	f.asset_ref in vulnerable_refs
+	asset_key(f) in evaluation.vulnerable
 } else := "unknown" if {
-	f.asset_ref in conflicting_refs
+	asset_key(f) in evaluation.conflicting
 } else := "unknown" if {
-	f.asset_ref in pq_refs
-	f.asset_ref in objection_refs
+	asset_key(f) in evaluation.pq
+	asset_key(f) in objection_refs
+} else := "unknown" if {
+	asset_key(f) in evaluation.pq
+	asset_key(f) in notice_refs
 } else := "quantum-safe" if {
-	f.asset_ref in pq_refs
+	asset_key(f) in evaluation.pq
 } else := "quantum-vulnerable" if {
-	f.asset_ref in symmetric_refs
-	f.asset_ref in objection_refs
+	asset_key(f) in evaluation.symmetric
+	asset_key(f) in objection_refs
+} else := "unknown" if {
+	asset_key(f) in notice_refs
 } else := "na" if {
-	f.asset_ref in symmetric_refs
+	asset_key(f) in evaluation.symmetric
 } else := "unknown"
 
 value(f) := sprintf("%s; deadline %s; evaluated as of %s; %s %s section %s%s", [
@@ -468,18 +608,20 @@ page(f) := "" if {
 } else := sprintf(", p. %s", [f.source.page])
 `
 
-const vulnerableTemplate = `vulnerable_refs contains ref(a) if {
-	req := request
-	some a in crypto_assets
-	data.pqtrail.@PKG@.@PREDICATE@(a) with input as req
+const vulnerableTemplate = `vulnerable_refs contains a["bom-ref"] if {
+	some a in policy.crypto_assets
+	policy.@PREDICATE@(a)
 }
 
 `
 
-const conflictingTemplate = `conflicting_refs contains ref(a) if {
-	req := request
-	some a in crypto_assets
-	data.pqtrail.@PKG@.conflicting(a) with input as req
+// hashTemplate is used if the policy defines is_hash_function.
+const hashTemplate = `# A hash the policy recognizes without a primitive in the CBOM. Certificates,
+# protocols and keys have free-text names and do not count.
+symmetric_refs contains a["bom-ref"] if {
+	some a in policy.crypto_assets
+	object.get(a, ["cryptoProperties", "assetType"], "algorithm") == "algorithm"
+	policy.is_hash_function(a)
 }
 
 `
@@ -488,14 +630,18 @@ func findingsModule(name, pkg string) []byte {
 	return []byte(strings.NewReplacer("@NAME@", name, "@PKG@", pkg).Replace(findingsTemplate))
 }
 
-func adapterModule(b *policy.Bundle, name, pkg, evaluationDate string, vulnerable []string) []byte {
+func adapterModule(b *policy.Bundle, name, pkg, evaluationDate string, p predicates) []byte {
 	var comment, list, vuln []string
 	for _, l := range limitations {
 		comment = append(comment, "# - "+l)
 		list = append(list, fmt.Sprintf("\t\t%q,", l))
 	}
-	for _, p := range vulnerable {
-		vuln = append(vuln, strings.NewReplacer("@PKG@", pkg, "@PREDICATE@", p).Replace(vulnerableTemplate))
+	for _, v := range p.vulnerable {
+		vuln = append(vuln, strings.ReplaceAll(vulnerableTemplate, "@PREDICATE@", v))
+	}
+	hash := ""
+	if p.hash {
+		hash = hashTemplate
 	}
 	// All quoted values are plain ASCII, for which %q yields a JSON string.
 	return []byte(strings.NewReplacer(
@@ -509,8 +655,98 @@ func adapterModule(b *policy.Bundle, name, pkg, evaluationDate string, vulnerabl
 		"@LIMITS_COMMENT@", strings.Join(comment, "\n"),
 		"@LIMITS_JSON@", strings.Join(list, "\n"),
 		"@VULNERABLE@\n", strings.Join(vuln, ""),
-		"@CONFLICTING@\n", strings.ReplaceAll(conflictingTemplate, "@PKG@", pkg),
+		"@HASH@\n", hash,
 	).Replace(adapterTemplate))
+}
+
+const readmeTemplate = `# @REF@ for CBOMkit
+
+This directory is an Open Policy Agent (OPA) bundle generated by
+[pqtrail](@URL@). It holds the pqtrail policy @REF@ and a
+translation of its findings to the format CBOMkit reads. CBOMkit queries it as
+policy @NAME@ (@BT@/v1/data/policies/@NAME@@BT@).
+
+@REVIEW@ The severities and the
+mapping to CBOMkit results are pqtrail's own.
+
+| | |
+| --- | --- |
+| Source | @URL@ |
+| Policy | @BT@@REF@@BT@ |
+| Policy digest | @BT@@DIGEST@@BT@ (@BT@revision@BT@ in @BT@.manifest@BT@) |
+| pqtrail commit | @COMMIT@ |
+| Evaluation date | @DATE@ |
+| License | Apache-2.0 |
+
+## Contents
+
+- @BT@policies/@BT@: the findings rule CBOMkit queries.
+- @BT@pqtrail_cbomkit/@BT@: the translation, with its limitations at the top of the file.
+- @BT@pqtrail/@BT@: the policy modules, copied unchanged from pqtrail.
+
+The three directories depend on each other. Load the whole directory, not single
+files.
+
+The CBOMkit 2.x backend sends CycloneDX 1.6, while pqtrail itself writes 1.7.
+Fields that only 1.7 has, such as @BT@algorithmFamily@BT@, are missing then, and the
+policy decides from what 1.6 provides.
+
+CBOMkit sends only the CBOM, without a date. The evaluation date is therefore
+fixed at export, and deadlines are compared with it, not with the day of the
+check. To move it, export again with a later @BT@--date@BT@.
+
+## Export
+
+The files are generated. Do not edit them; change the policy or the exporter in
+pqtrail and export again. In a pqtrail checkout @CHECKOUT@:
+
+@BT@@BT@@BT@sh
+npm ci --ignore-scripts --prefix scanners/jsts
+make build
+@EXPORT@
+@BT@@BT@@BT@
+
+@BT@--out@BT@ names a new or empty directory. The same policy, date and
+commit give the same files, byte for byte.
+
+## Check
+
+From the root of the CBOMkit repository, with this directory at
+@BT@opa/@NAME@/@BT@:
+
+@BT@@BT@@BT@sh
+opa test opa/
+opa eval -d opa/ -i example/keycloak-cbom.json 'data.policies.@NAME@.findings'
+@BT@@BT@@BT@
+`
+
+const sourceURL = "https://github.com/burakerdgn1/pqtrail"
+
+func readme(b *policy.Bundle, name string, opts Options) []byte {
+	// Only these policies cite documents of the BSI alone.
+	review := "The authority whose document the policy cites has not reviewed it."
+	if strings.HasPrefix(b.Ref.Name, "tr-") || strings.HasPrefix(b.Ref.Name, "bsi-") {
+		review = "The German Federal Office for Information Security (BSI), whose documents the\npolicy cites, has not reviewed it."
+	}
+	command := []string{"bin/pqtrail export cbomkit", "--policy " + b.Ref.String(), "--date " + opts.EvaluationDate}
+	commit, checkout := "not recorded at export; the policy digest is the pinned revision", "whose policy has the digest above"
+	if opts.SourceCommit != "" {
+		command = append(command, "--source-commit "+opts.SourceCommit)
+		commit, checkout = "`"+opts.SourceCommit+"`", "of the commit above"
+	}
+	command = append(command, "--out /path/to/new-directory")
+	return []byte(strings.NewReplacer(
+		"@BT@", "`",
+		"@NAME@", name,
+		"@REF@", b.Ref.String(),
+		"@URL@", sourceURL,
+		"@REVIEW@", review,
+		"@DIGEST@", b.Digest,
+		"@COMMIT@", commit,
+		"@DATE@", opts.EvaluationDate,
+		"@CHECKOUT@", checkout,
+		"@EXPORT@", strings.Join(command, " \\\n  "),
+	).Replace(readmeTemplate))
 }
 
 func manifestJSON(b *policy.Bundle, name, pkg string) ([]byte, error) {

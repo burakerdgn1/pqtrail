@@ -1,6 +1,6 @@
 # ADR 0009: Risk kabulü ve eylem onayı
 
-Durum: tasarım kabul edildi, **uygulanmadı** (F4). Tarih: 17.12.2026.
+Durum: kabul edildi, F4'te uygulandı. Tarih: 17.12.2026. Durum güncellemesi: 23.12.2026. Zaman kaynağı ADR 0010 ile kararlaştırıldı. Açık bulgular public dışı denetim notundadır.
 
 ## Bağlam
 

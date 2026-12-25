@@ -44,9 +44,12 @@ func HybridBOM(h HybridCheck) (*cbom.BOM, error) {
 	return b, nil
 }
 
-// EvaluateHybrid runs the existing TR-02102-1 and TR-02102-2 packs against the
-// CBOM of a live hybrid check and returns the finding rule IDs.
-func EvaluateHybrid(ctx context.Context, policyRoot string, h HybridCheck, date string) ([]string, error) {
+// DefaultTLSPolicy is the pack that judges the negotiated TLS group.
+var DefaultTLSPolicy = policy.Ref{Name: "tr-02102-2", Version: "2026-01.1"}
+
+// EvaluateHybrid runs tr-02102-1 and tlsPolicy, a version of tr-02102-2,
+// against the CBOM of a live hybrid check. It returns one finding per rule.
+func EvaluateHybrid(ctx context.Context, policyRoot string, tlsPolicy policy.Ref, h HybridCheck, date string) ([]policy.Finding, error) {
 	bom, err := HybridBOM(h)
 	if err != nil {
 		return nil, err
@@ -60,11 +63,8 @@ func EvaluateHybrid(ctx context.Context, policyRoot string, h HybridCheck, date 
 		return nil, err
 	}
 	seen := map[string]bool{}
-	var ids []string
-	for _, ref := range []policy.Ref{
-		{Name: "tr-02102-1", Version: "2026-01"},
-		{Name: "tr-02102-2", Version: "2026-01"},
-	} {
+	var out []policy.Finding
+	for _, ref := range []policy.Ref{{Name: "tr-02102-1", Version: "2026-01"}, tlsPolicy} {
 		bundle, err := policy.Load(policyRoot, ref)
 		if err != nil {
 			return nil, err
@@ -74,12 +74,11 @@ func EvaluateHybrid(ctx context.Context, policyRoot string, h HybridCheck, date 
 			return nil, err
 		}
 		for _, f := range res.Findings {
-			if seen[f.RuleID] {
-				continue
+			if !seen[f.RuleID] {
+				seen[f.RuleID] = true
+				out = append(out, f)
 			}
-			seen[f.RuleID] = true
-			ids = append(ids, f.RuleID)
 		}
 	}
-	return ids, nil
+	return out, nil
 }

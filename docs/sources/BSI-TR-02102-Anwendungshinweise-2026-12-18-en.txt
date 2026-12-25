@@ -1,0 +1,210 @@
+
+BSI  -  BSI TR-02102 Kryptographische Verfahren: Empfehlungen und Schlüssellängen
+Navigation and service
+Go to:
+ Content
+ Main Menu
+ Search
+Menu
+ Menu
+Service menu
+Servicemenue
+        Con­tact
+    Deutsch
+        Plain En­glish
+        Terms and con­di­tions
+Main Menu
+          The BSI
+              The BSI
+          Cy­ber­na­tion Ger­many
+          The BSI's Man­date
+          Or­gan­i­sa­tion and struc­ture
+          Mis­sion State­ment
+          Time­line
+          BSI Of­fices
+          Top­ics
+              All topics
+          Pub­lic ad­min­is­tra­tion
+Our top themes
+          The Na­tion­al IT Sit­u­a­tion Cen­tre
+          CERT-Bund
+          Co­op­er­a­tion be­tween fed­er­al and state gov­ern­ments
+          Se­cu­ri­ty con­sult­ing
+          Min­i­mum stan­dards -- Fed­er­al Gov­ern­ment
+                       All topics
+          Com­pa­nies and or­gan­i­sa­tions
+Our top themes
+          Cy­ber Re­silience Act
+          Threat In­tel­li­gence
+          IT Se­cu­ri­ty La­bel
+          Base­line Pro­tec­tion in In­for­ma­tion Se­cu­ri­ty
+          Cer­ti­fi­ca­tion and ap­proval
+                       All topics
+          Dig­i­tal con­sumer pro­tec­tion
+Our top themes
+          On­line shop­ping se­cu­ri­ty
+          Ac­count pro­tec­tion
+          Meth­o­d­en der Cy­ber-Krim­i­nal­ität
+          On­line Com­mu­ni­ca­tion
+          Smart Me­ter Gate­way
+                       All topics
+          KRI­TIS and reg­u­lat­ed com­pa­nies
+Our top themes
+          UP KRI­TIS
+                       All topics
+          IT se­cu­ri­ty in­ci­dent
+              IT security incident
+          Cit­i­zens
+          Com­pa­nies
+          Crit­i­cal in­fras­truc­tures and com­pa­nies with re­port­ing obli­ga­tions
+          BSI CVD guide­line for se­cu­ri­ty re­searchers
+          Ca­reers
+              Careers
+          Ca­reers
+          Ser­vice
+              Service
+          Press 
+    Media library
+          Pub­li­ca­tions
+          Newslet­ter and so­cial me­dia
+          Events
+          Pub­lic ten­ders
+          Con­tact
+          Ques­tions & An­swers
+SucheOeffnen
+Search
+    Search 
+              Frequently searched
+                        Technical Guidelines
+                        Ransomware -- Facts and defensive strategies
+                        Electronic Identities
+                        German IT Security Act 2.0
+                        Critical Infrastructures (KRITIS)
+                        Artificial Intelligence
+You are here:
+to homepage
+…
+          Standards and Certification
+          Technical Guidelines
+        BSI TR-02102
+BSI TR-02102 Cryptographic Mechanisms
+Note: The translations of these Technical Guidelines should be considered as courtesy translations. In principle, the  German versions
+ take precedence.
+With this Technical Guideline, the 
+BSI 
+presents an assessment of the security of selected cryptographic schemes, thus providing longer-term guidance in the selection of suitable methods. However, no claim to completeness is made, i.e. schemes that are not listed are not necessarily regarded by the 
+BSI 
+as insecure. The Technical Guideline TR-02102 is updated annually. As a result of new mathematical and cryptographic research, the assessment of individual cryptographic mechanisms may change at short notice or lead to new recommendations from the 
+BSI
+.
+Current Application Notes on TR-02102 in Light of New AI Advances
+Recent AI-powered advances in mathematics and cryptanalysis create a risk that the security margins of the schemes in use today could shrink faster than previously expected. Elliptic curve cryptography (
+ECC
+) in particular is currently the focus of AI-supported cryptanalysis. Recent 
+AI
+-generated publications claim substantial improvements in the asymptotic runtime of attacks on 
+ECC
+. If the results are confirmed and further optimised, the security level of 256-bit and 384-bit curves could fall below the 120-bit security level targeted in TR-02102-1. This work has not yet been scientifically validated, and the analysis is ongoing.
+According to current assessments, the publications do not pose an acute threat. In their current form, the described attacks are unlikely to be practically feasible, even for very well-resourced attackers.
+The 
+BSI 
+recommends a rapid transition to quantum-safe cryptography. The recommendations on the post-quantum cryptography (
+PQC
+) schemes in the current version of TR-02102-1 remain valid. In addition, the note on Classic McEliece on this website should be observed.
+The 
+BSI 
+also recommends carrying out a cryptographic inventory, a risk assessment and a resulting prioritisation as quickly as possible, and beginning the migration of the prioritised applications. The 
+BSI 
+provides comprehensive and concrete recommendations for the transition to quantum-safe cryptography in the guide "
+ Leitfaden Kryptografie quantensicher gestalten
+" and in the guideline on the transition to 
+PQC
+ (Leitlinie zur Umstellung auf PQC).
+If a direct transition to quantum-safe cryptography is not possible in a timely manner, the 
+BSI 
+advises increasing the key lengths of classical asymmetric cryptographic schemes. Within the recommendations of TR-02102-1, the largest practicable key length in each case should be chosen. In particular, as a precaution, elliptic curves with a key length of 256 bits should be promptly replaced by curves with a key length of at least 384 bits. Here, too, prioritisation should be risk-based. Increasing key lengths cannot replace the transition to quantum-safe cryptography and should not delay it.
+There are also application scenarios in which the use of pre-distributed symmetric keys is feasible and can provide additional security. The generation, distribution and storage of the symmetric long-term keys, as well as their integration into the cryptographic protocols, must be implemented securely.
+The 
+BSI 
+continues to monitor and assess developments and will adapt the Technical Guideline accordingly. The next regular update is scheduled for early 2027.
+BSI TR-02102-1
+This Technical Guideline contains the BSI's general recommendations on cryptographic schemes and key lengths. The document primarily addresses developers who are planning the introduction of new cryptographic infrastructures.
+    BSI TR-02102-1 "Cryptographic Mechanisms: Recommendations and Key Lengths" Version: 2026-01
+Notes on recent developments concerning Classic McEliece:
+ In 2026, significant progress was made in the cryptanalysis of the Classic McEliece key agreement scheme. The 
+BSI
+ is evaluating these findings and monitoring further developments. A recent advisory recommends that Classic McEliece should no longer be used for new developments or in the planning of new cryptographic applications at this time. However, the results to date do not allow for a practical attack on Classic McEliece using the parameter sets recommended in 
+TR
+-02102-1. Further developments and improvements are, however, possible and to be expected.
+ Download Notes on Classic McEliece
+BSI TR-02102-2
+This Technical Guideline provides recommendations for the use of the cryptographic protocol Transport Layer Security (TLS). It is used for the secure transmission of information in data networks, whereby particularly the confidentiality, integrity and authenticity of the information transmitted can be protected.
+    BSI TR-02102-2 "Cryptographic Mechanisms: Recommendations and Key Lengths: Use of Transport Layer Security (TLS)" Version: 2026-01
+Note on 
+TLS 
+1.3
+:  In the currently valid version 2026-01 of TR-02102-2, it was announced that the quantum-safe hybrid key agreement mechanisms SecP256r1MLKEM768 and SecP384r1MLKEM1024 after adoption of the associated RFC. Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for 
+TLS
+ 1.3 is now published as 
+RFC
+ 10024 as Proposed Standard. The supported groups SecP256r1MLKEM768 and SecP384r1MLKEM1024 from 
+RFC
+ 10024 will be recommended in the next version of TR-02102-2 and can now also be used TR-compliant in 
+TLS
+ 1.3. In addition to these two groups, X25519MLKEM768 can also be used.
+BSI TR-02102-3
+This Technical Guideline provides recommendations for the use of cryptographic mechanisms in the IPsec (short for Internet Protocol Security) and IKE (short for Internet Key Exchange) protocols. It contains only recommendations for version 2 of the IKE protocol (IKEv2). In this 
+TR
+, no statements about IKEv1 are made.
+    BSI TR-02102-3 "Cryptographic Mechanisms: Recommendations and Key Lengths – Use of Internet Protocol Security (IPsec) and Internet Key Exchange (IKEv2)" Version: 2026-01
+BSI TR-02102-4
+This Technical Guideline provides recommendations for the use of the cryptographic protocol Secure Shell (
+SSH
+). This protocol can be used to establish a secure channel within an insecure network.
+    BSI TR-02102-4 "Cryptographic Mechanisms: Recommendations and Key Lengths – Use of Secure Shell (SSH)" Version: 2026-01
+Similar topics
+    List of Technical Guidelines sorted by date
+    TR sorted by theme
+                          Back to Technical Guidelines
+Short URL:
+                                    https://www.bsi.bund.de/dok/TR-02102-en
+Footer
+             Seite drucken
+Subnavigation of all website sections
+            Highlights
+        Dig­i­tal con­sumer pro­tec­tion
+        Com­pa­nies and or­gan­i­sa­tions
+        Pub­lic ad­min­is­tra­tion
+        KRI­TIS and reg­u­lat­ed com­pa­nies
+            Federal office
+        Mis­sion State­ment
+        Or­gan­i­sa­tion and struc­ture
+        BSI Of­fices
+        The BSI's Man­date
+        Con­tact
+            Career
+        Ca­reers
+            IT security incident
+        IT se­cu­ri­ty in­ci­dent
+Follow us
+Das BSI auf Bluesky
+BSI-Instagram
+Das BSI auf LinkedIn
+Mastodon-Account des Bundesamt für Sicherheit in der Informationstechnik
+Newsletteradministration
+Das BSI auf YouTube
+Das BSI auf Xing
+RSS
+          Le­gal no­tice
+          Pri­va­cy pol­i­cy
+          Terms and con­di­tions
+          Ac­ces­si­bil­i­ty
+              © Federal Office for Information Security
+              Top
+TOP
+            Use of cookies
+The 
+BSI
+ does not save any personal data from our website visitors. Read more about our  Privacy Policy
+OK
+

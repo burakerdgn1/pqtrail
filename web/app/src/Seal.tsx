@@ -1,5 +1,5 @@
 import { t, type Lang } from "./i18n";
-import type { VerifyResult } from "./verify";
+import { warningNote, type VerifyResult } from "./verify";
 
 export type SealState = "unverified" | "verified" | "failed";
 
@@ -107,12 +107,20 @@ export function EvidenceSeal({
         <Mark kind={mark} />
       </div>
       <div className="seal-body">
-        <div className="seal-source">{source}</div>
+        <div className="seal-source">
+          {source}
+          {warningNote(verified, lang)}
+        </div>
         <div className="seal-hybrid">{hybridLine(lang, verified)}</div>
         <div className="seal-time">{witnessLine(lang, verified)}</div>
       </div>
     </div>
   );
+}
+
+/** Marks API data that does not equal the package verified in this browser. */
+export function ServerData({ lang }: { lang: Lang }) {
+  return <span className="server-data">{t(lang, "serverData")}</span>;
 }
 
 export function StatusMark({

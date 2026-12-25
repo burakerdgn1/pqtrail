@@ -1,4 +1,6 @@
-# pqtrail — local checks. Nothing here downloads anything (R2):
+# pqtrail — local checks. No target installs tools or packages (R2). Two need more than
+# the repository: vuln queries vuln.go.dev, and the Postgres tests use Docker, which pulls
+# the two pinned images (postgres:17, testcontainers/ryuk) when they are missing.
 # GOTOOLCHAIN=local stops Go from fetching a toolchain; missing tools fail loudly.
 SHELL := /bin/bash
 export GOTOOLCHAIN := local
@@ -9,15 +11,15 @@ GOVULNCHECK := $(or $(shell command -v govulncheck),$(GOBIN_DIR)/govulncheck)
 JSTS := scanners/jsts
 CBOM_SCHEMA := internal/cbom/schema/bom-1.7.schema.json
 
-.PHONY: check go-test lint vuln ts-test opa-test cbom-schema corpus tools build build-scanner api-check web-app e2e export-public check-public snapshot-local release-snapshot sign-local verify-release own-cbom demo
+.PHONY: check go-test lint vuln ts-test opa-test cbom-schema corpus cbommatch-test tools build build-scanner api-check web-app e2e export-public check-public snapshot-local release-snapshot sign-local verify-release own-cbom demo trial-check
 
-check: tools build api-check go-test lint vuln ts-test web-app opa-test cbom-schema corpus
+check: tools build api-check go-test lint vuln ts-test web-app opa-test cbom-schema corpus cbommatch-test
 	@echo "make check: OK"
 
 tools:
 	@missing=0; \
 	test -x $(GOVULNCHECK) || { echo "missing tool: govulncheck"; missing=1; }; \
-	for t in go golangci-lint opa node; do \
+	for t in go golangci-lint opa node python3; do \
 	  command -v $$t >/dev/null || { echo "missing tool: $$t (see docs/notes/r2-indirme-listesi.md)"; missing=1; }; \
 	done; \
 	go version | grep -Eq 'go1\.(2[7-9]|[3-9][0-9])' || { echo "Go >= 1.27 required, have: $$(go version)"; missing=1; }; \
@@ -26,7 +28,7 @@ tools:
 	exit $$missing
 
 COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null || echo unknown)
-VERSION ?= 0.8.0-dev
+VERSION ?= 0.9.0-rc1
 
 build: build-scanner
 	go build -trimpath -ldflags "-X main.version=$(VERSION) -X main.commit=$(COMMIT)" -o bin/pqtrail ./cmd/pqtrail
@@ -53,7 +55,7 @@ api-check:
 	rm -f "$$bak"
 
 go-test:
-	go test -race ./...
+	bash scripts/go-test.sh
 
 lint:
 	golangci-lint run ./...
@@ -75,8 +77,12 @@ e2e: build
 
 # No -v: it records a full evaluation trace and makes tests about 15x slower,
 # which pushes large table tests over OPA's 5 s limit. Failures are still shown.
+# Every pack on its own, as the engine loads it: two versions of a pack use the
+# same package name.
 opa-test:
-	opa test policy/
+	@set -e; for d in policy/*/; do \
+		if [ "$$d" != policy/profiles/ ]; then echo "opa test $$d"; opa test "$$d"; fi; \
+	done
 
 cbom-schema:
 	@test -f $(CBOM_SCHEMA) || { echo "missing $(CBOM_SCHEMA) (F1 WP3)"; exit 1; }
@@ -84,6 +90,10 @@ cbom-schema:
 
 corpus: build-scanner
 	cd $(JSTS) && node dist/measure.js --corpus ../../corpus/jsts --min-recall 0.90 --min-precision 0.95
+
+# Tests of the CBOM matcher. Python 3 standard library only; no tool is measured here.
+cbommatch-test:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools/cbommatch/tests
 
 # Public export and release helpers. Missing release tools fail; they are not skipped.
 export-public:
@@ -94,7 +104,7 @@ check-public:
 	@test -n "$(DIR)" || { echo "usage: make check-public DIR=/path/to/export"; exit 2; }
 	bash scripts/check-public.sh "$(DIR)"
 
-snapshot-local:
+snapshot-local: build-scanner
 	bash scripts/snapshot-local.sh
 
 release-snapshot: build-scanner
@@ -114,3 +124,10 @@ own-cbom: build
 
 demo: build
 	bash scripts/demo.sh
+
+# Runs the commands of TRIAL.md in a clean clone of HEAD, without network, then
+# builds the snapshot archives and scans and verifies with the unpacked one
+# (scripts/archive-check.sh). Not part of `check`.
+trial-check: build-scanner
+	PYTHONDONTWRITEBYTECODE=1 python3 scripts/trial-check.py
+	GOPROXY=off bash scripts/archive-check.sh

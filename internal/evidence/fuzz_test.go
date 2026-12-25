@@ -131,6 +131,16 @@ func FuzzParseBundle(f *testing.F) {
 		f.Fatalf("seed bundle does not parse: %v", err)
 	}
 	f.Add(raw)
+	b.Version, b.Trust = BundleVersionDecisions, [][]byte{[]byte("trust")}
+	b.Entries = append(b.Entries, BundleEntry{Name: "decision-0", Envelope: *env, LogIndex: 3, InclusionProof: [][]byte{h}, LeafHash: h})
+	b.EntryCheckpoints = []EntryCheckpoint{{Name: "decision-0", Checkpoint: b.Checkpoint, InclusionProof: [][]byte{h}}}
+	if raw, err = b.Marshal(); err != nil {
+		f.Fatal(err)
+	}
+	if _, err := ParseBundle(raw); err != nil {
+		f.Fatalf("seed bundle with an entry checkpoint does not parse: %v", err)
+	}
+	f.Add(raw)
 	f.Add([]byte(`{"version":"pqtrail-bundle/v0.1","entries":[],"checkpoint":""}` + "\n"))
 	f.Add([]byte(`{}`))
 	f.Fuzz(func(t *testing.T, data []byte) {

@@ -32,6 +32,7 @@ for (const name of [
   "ed25519.pub",
   "mldsa65.pub",
   "checkpoint.vkey",
+  "witness.vkey",
   "trust-root",
 ]) {
   cpSync(join(demo, name), join(pub, "demo", name));

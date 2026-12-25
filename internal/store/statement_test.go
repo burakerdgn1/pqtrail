@@ -288,7 +288,7 @@ func TestStatementRebuild(t *testing.T) {
 	}, fix.root)
 	reqRaw := mustEnvelope(t, reqEnv)
 	apRaw := mustEnvelope(t, signApproval(t, fix.keys[1], reqEnv, fix.root, approval.Identity{}))
-	if err := st.Rebuild(ctx, []Entry{{
+	if _, err := st.Rebuild(ctx, []Entry{{
 		Index: 2, Leaf: apRaw, Kind: KindApproval, RequestID: evidence.DigestOf(reqEnv.Payload),
 	}}); err == nil {
 		t.Fatal("approval restored without its request")
@@ -296,7 +296,7 @@ func TestStatementRebuild(t *testing.T) {
 	if n := countQuery(t, ctx, st, `SELECT count(*) FROM approvals`); n != 0 {
 		t.Fatalf("approvals %d", n)
 	}
-	if err := st.Rebuild(ctx, []Entry{{
+	if _, err := st.Rebuild(ctx, []Entry{{
 		Index: 1, Leaf: reqRaw, Kind: KindApprovalRequest, RequestID: envelopeID(reqRaw),
 	}}); err != nil {
 		t.Fatal(err)
@@ -305,13 +305,13 @@ func TestStatementRebuild(t *testing.T) {
 		t.Fatalf("rebuilt project %q", project)
 	}
 	assertStatementLog(t, ctx, conn, 1, KindApprovalRequest, reqRaw)
-	if err := st.Rebuild(ctx, []Entry{{
+	if _, err := st.Rebuild(ctx, []Entry{{
 		Index: 2, Leaf: apRaw, Kind: KindApproval, RequestID: evidence.DigestOf(reqEnv.Payload),
 	}}); err != nil {
 		t.Fatal(err)
 	}
 	assertStatementLog(t, ctx, conn, 2, KindApproval, apRaw)
-	if err := st.Rebuild(ctx, []Entry{
+	if _, err := st.Rebuild(ctx, []Entry{
 		{Index: 1, Leaf: reqRaw, Kind: KindApprovalRequest, RequestID: envelopeID(reqRaw)},
 		{Index: 2, Leaf: apRaw, Kind: KindApproval, RequestID: evidence.DigestOf(reqEnv.Payload)},
 	}); err != nil {
@@ -320,7 +320,7 @@ func TestStatementRebuild(t *testing.T) {
 	if n := countQuery(t, ctx, st, `SELECT count(*) FROM approval_requests`) + countQuery(t, ctx, st, `SELECT count(*) FROM approvals`); n != 2 {
 		t.Fatalf("rows %d", n)
 	}
-	if err := st.Rebuild(ctx, []Entry{{
+	if _, err := st.Rebuild(ctx, []Entry{{
 		Index: 4, Leaf: []byte("not-an-envelope"), Kind: KindApprovalRequest, RequestID: "x",
 	}}); err == nil {
 		t.Fatal("garbage request leaf")

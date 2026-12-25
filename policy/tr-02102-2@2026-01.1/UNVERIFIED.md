@@ -1,0 +1,20 @@
+# Doğrulanamayan / yorum gerektiren noktalar (tr-02102-2, sürüm 2026-01.1)
+
+Sayfa numaraları İngilizce PDF'e (BSI-TR-02102-2-en.pdf, 2026-01) göredir. "Web notu", BSI'nin TR-02102 sayfasının (18.12.2026) "BSI TR-02102-2" bölümündeki ikinci paragraftır ("Hinweis zu TLS 1.3"; `docs/sources/BSI-TR-02102-Anwendungshinweise-2026-12-18-de.html`).
+
+- doğrulanamadı: TR-02102-2 RC4, DES/3DES, NULL, EXPORT ve anonim takımları adıyla yasaklamıyor (RFC 7465 yalnız kaynakçada). Kurallar bu takımların Tablo 3, 4, 5 ve 13'te bulunmamasına dayanıyor; RC4 ve 3DES için mesaj TR-02102-1'i de gösteriyor. Bölüm 1 (s. 4): listelenmeyen mekanizma kendiliğinden güvensiz sayılmaz. Tüm dereceler pqtrail kararıdır.
+- doğrulanamadı: X25519 ve X448 ne TR metninde ne web notunda geçiyor; "BSI önerileri arasında değil; yasak değil" (low) olarak raporlanıyor. "Yasak değil" yalnız bu TR için bir okumadır: TR hiçbir grubu adıyla yasaklamıyor. RFC 9325 §4.5 sınırının altındaki gruplara bu ifade yazılmaz.
+- doğrulanamadı: X25519MLKEM768'in önerileceği ya da "TR-konform" olduğu. Web notu bunları yalnız SecP256r1MLKEM768 ve SecP384r1MLKEM1024 için yazar; X25519MLKEM768 için yalnız "Zusätzlich zu diesen beiden Gruppen kann auch X25519MLKEM768 eingesetzt werden" der. Mesaj bu yüzden "kullanılabilir de" der, "TR'ye uygun" demez. Not, bu grubun RFC 10024'te olup olmadığını da söylemez; mesaj RFC'yi anmaz.
+- doğrulanamadı: Web notunun adını anmadığı öteki hibrit ve PQ gruplar (X25519Kyber768Draft00 ve öteki taslak adlar, curveSM2MLKEM768, X25519MLKEM1024, SecP521r1MLKEM1024, saf ML-KEM). 2026-01'deki gibi GROUP-NOT-LISTED (low) alırlar.
+- doğrulanamadı: Üç hibrit grubun TLS 1.3 dışında (TLS 1.2, DTLS, IKEv2, SSH) kullanımı. Not "in TLS 1.3" der. Başka TLS sürümüyle görülen grup GROUP-NOT-LISTED (low) alır; öteki protokoller bu paketin kapsamında değildir.
+- doğrulanamadı: Hibrit gruplar için son tarih ya da sonraki TR sürümünün kesin tarihi. Sayfa yalnız düzenli güncellemenin "Anfang 2027" için planlandığını söyler ("Aktuelle Anwendungshinweise" bölümü, Abs. 7). Kurallar tarih taşımaz; yeni baskı çıkınca bu paket gözden geçirilmeli.
+- yorum: SecP256r1MLKEM768 / SecP384r1MLKEM1024 için öneri henüz yürürlükte değildir: web notu "werden in der nächsten Version der TR-02102-2 empfohlen" der, ama "ab sofort TR-konform in TLS 1.3" kullanıma izin verir. Derece `info` kalır, mesaj ikisini ayrı söyler. TR metnindeki niyet beyanı s. 12'dedir.
+- yorum: X25519MLKEM768 cümlesi TLS sürümünü yinelemez; "Hinweis zu TLS 1.3" paragrafının içinde olduğu için TLS 1.3 ile sınırlı okunur. `info` pqtrail kararıdır: metin kullanıma izin verir, eylem istemez.
+- yorum: Koddan okunan grupta (`node:tls.*`) TLS sürümü görünmez; bulgu yine `info` olur ve mesaj sürümün bilinmediğini, notun yalnız TLS 1.3 için olduğunu söyler. Sürüm, sunucu yoklamasının `versions=` belirtecinden okunur.
+- yorum: Web sayfasının sürümü (2026-12-18) `og:updated_time` değeridir; notun kendisi tarih taşımaz.
+- kodlanmadı: Aynı sayfanın eliptik eğri notu (256 bit eğriler) ve önceden dağıtılmış simetrik anahtar önerisi TLS'i anmaz; bu pakette bir kuralı değiştirmez. Eğri notu `bsi-ecc-hinweis@2026-12-18` paketindedir. TLS grupları için son tarih (2031) TR'deki gibidir.
+- yorum: ffdhe3072/4096 TLS 1.2'de 2029, TLS 1.3'te 2031'e kadar; varlıktan sürüm bilinmediği için erken tarih uygulanıyor.
+- sınır: CBC takımları yalnız Encrypt-then-MAC ile önerilir (s. 8, 11); koddan ya da el sıkışmadan bu uzantı okunmuyor, her listeli CBC takımı `CBC-ETM` alıyor.
+- sınır: anahtar uzunlukları (Tablo 14) burada kodlanmadı; TR-02102-1 kuralları algoritma varlıklarında aynı eşikleri uyguluyor.
+- kapsam dışı: imza algoritmaları (Tablo 7, 8, 11, 12; `sigalgs` seçeneği), PSK modları (Tablo 9), 0-RTT, sıkıştırma, Heartbeat, yeniden müzakere, Extended Master Secret.
+- sınır: grup varlığı TLS'e yalnız occurrence bağlamıyla bağlanır (`node:tls|https|http2.*` ya da sunucu yoklamasının `tls:key-exchange` belirteci). Başka araçtan içe aktarılan CBOM'daki gruplar TLS sayılmaz.

@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"os"
+	"slices"
 	"time"
 
 	"github.com/transparency-dev/merkle/proof"
@@ -31,6 +32,10 @@ type VerifiedEntry struct {
 	LogIndex  uint64
 	Statement *Statement
 	Envelope  *Envelope
+	// WitnessedAt is the earliest time at which a trusted witness cosigned a
+	// checkpoint of the bundle that holds this entry, or zero. The entry was
+	// logged no later than that. It may have been logged earlier.
+	WitnessedAt time.Time
 }
 
 // Verified is the result of a successful VerifyBundle.
@@ -79,9 +84,11 @@ func leafHash(entry []byte) []byte { return rfc6962.DefaultHasher.HashLeaf(entry
 //     keys sign them); their payload type and predicate type are checked, and
 //     the envelope bytes must still be the log entry;
 //  4. the subject chain cbom -> evaluation -> report and artifact digests;
-//  5. the log directory: its current checkpoint verifies, is not smaller than
-//     the bundle checkpoint and is consistent with it (proof computed from the
-//     tiles); each entry in the log at log_index equals the envelope bytes and
+//  5. entry checkpoints of consumptions, if any: signed like the bundle
+//     checkpoint, cosigned, not newer than it, and holding the entry;
+//  6. the log directory: its current checkpoint verifies, is not smaller than
+//     the bundle checkpoint and is consistent with it and with the entry
+//     checkpoints (proofs computed from the tiles); each entry in the log at log_index equals the envelope bytes and
 //     is included under the current root.
 //
 // f supplies the log checkpoint and tiles. Verify does not open directories.
@@ -119,7 +126,7 @@ func Verify(ctx context.Context, bundleBytes []byte, f Fetcher, v *Verifier) (*V
 		Legacy:     legacy,
 		Time:       cp.Time(),
 	}
-	if b.Version == BundleVersionDecisions {
+	if decisionVersion(b.Version) {
 		out.Trust = make([][]byte, len(b.Trust))
 		for i, blob := range b.Trust {
 			out.Trust[i] = bytes.Clone(blob)
@@ -161,7 +168,7 @@ func Verify(ctx context.Context, bundleBytes []byte, f Fetcher, v *Verifier) (*V
 		}
 		leaves[i] = envBytes
 		env := e.Envelope
-		ve := VerifiedEntry{Name: e.Name, LogIndex: e.LogIndex, Statement: st, Envelope: &env}
+		ve := VerifiedEntry{Name: e.Name, LogIndex: e.LogIndex, Statement: st, Envelope: &env, WitnessedAt: cp.EarliestTime()}
 		out.Entries = append(out.Entries, ve)
 		if decisionEntry(b.Version, e.Name) {
 			out.Decisions = append(out.Decisions, ve)
@@ -170,6 +177,13 @@ func Verify(ctx context.Context, bundleBytes []byte, f Fetcher, v *Verifier) (*V
 		}
 	}
 
+	if err := checkDecisionVersion(b.Version, out); err != nil {
+		return nil, err
+	}
+	older, err := verifyEntryCheckpoints(b, policy, out)
+	if err != nil {
+		return nil, err
+	}
 	if err := verifyChain(out, b.Version); err != nil {
 		return nil, err
 	}
@@ -180,12 +194,51 @@ func Verify(ctx context.Context, bundleBytes []byte, f Fetcher, v *Verifier) (*V
 	// A log appended to after an upgrade has hybrid checkpoints even when the
 	// bundle is a legacy one, so the ML-DSA line is verified if present.
 	logPolicy := checkpointPolicy{log: v.note, pq: v.pq, requirePQ: !legacy}
-	logCP, err := verifyLog(ctx, f, logPolicy, cp, b.Entries, leaves)
+	logCP, err := verifyLog(ctx, f, logPolicy, cp, older, b.Entries, leaves)
 	if err != nil {
 		return nil, err
 	}
 	out.LogCheckpoint = logCP
 	return out, nil
+}
+
+// verifyEntryCheckpoints checks the older checkpoints of b and moves
+// WitnessedAt of their decisions back. The returned checkpoints still have to
+// be checked for consistency with the log.
+func verifyEntryCheckpoints(b *Bundle, policy checkpointPolicy, out *Verified) ([]*Checkpoint, error) {
+	var older []*Checkpoint
+	for _, c := range b.EntryCheckpoints {
+		i := slices.IndexFunc(out.Decisions, func(d VerifiedEntry) bool { return d.Name == c.Name })
+		if i < 0 || out.Decisions[i].Statement.PredicateType != PredicateConsumption {
+			return nil, fmt.Errorf("%w: entry checkpoint %q is not for a consumption", ErrMalformedBundle, c.Name)
+		}
+		d := &out.Decisions[i]
+		cp, err := parseCheckpoint([]byte(c.Checkpoint), policy)
+		if err != nil {
+			return nil, fmt.Errorf("entry checkpoint %q: %w", c.Name, err)
+		}
+		if len(cp.Witnesses) == 0 {
+			return nil, fmt.Errorf("entry checkpoint %q: %w", c.Name, ErrNoWitness)
+		}
+		if cp.Size > out.Checkpoint.Size {
+			return nil, fmt.Errorf("%w: entry checkpoint %q has size %d, the bundle checkpoint %d", ErrMalformedBundle, c.Name, cp.Size, out.Checkpoint.Size)
+		}
+		if d.LogIndex >= cp.Size {
+			return nil, fmt.Errorf("entry checkpoint %q: %w: index %d, checkpoint size %d", c.Name, ErrIndexOutOfRange, d.LogIndex, cp.Size)
+		}
+		lh, err := EnvelopeLeafHash(d.Envelope)
+		if err != nil {
+			return nil, fmt.Errorf("entry checkpoint %q: %w", c.Name, err)
+		}
+		if err := proof.VerifyInclusion(rfc6962.DefaultHasher, d.LogIndex, cp.Size, lh, c.InclusionProof, cp.Root); err != nil {
+			return nil, fmt.Errorf("entry checkpoint %q: %w: %w", c.Name, ErrInclusionProof, err)
+		}
+		if t := cp.EarliestTime(); d.WitnessedAt.IsZero() || t.Before(d.WitnessedAt) {
+			d.WitnessedAt = t
+		}
+		older = append(older, cp)
+	}
+	return older, nil
 }
 
 func requireSubject(st *Statement, entry, subject string) (string, error) {
@@ -197,7 +250,7 @@ func requireSubject(st *Statement, entry, subject string) (string, error) {
 }
 
 func decisionEntry(version, name string) bool {
-	if version != BundleVersionDecisions {
+	if !decisionVersion(version) {
 		return false
 	}
 	_, fixed := entryPredicate[name]
@@ -283,7 +336,7 @@ func verifyChain(out *Verified, version string) error {
 }
 
 func checkDecisionsDigest(out *Verified, version string, rp *ReportPredicate) error {
-	if version != BundleVersionDecisions {
+	if !decisionVersion(version) {
 		if rp.DecisionsDigest != "" {
 			return fmt.Errorf("%w: report decisionsDigest is set", ErrSubjectChain)
 		}
@@ -328,8 +381,10 @@ func verifyArtifacts(out *Verified, artifacts map[string][]byte) error {
 	return nil
 }
 
-// verifyLog cross-checks the bundle against tiles from f.
-func verifyLog(ctx context.Context, f Fetcher, policy checkpointPolicy, bcp *Checkpoint, entries []BundleEntry, leaves [][]byte) (*Checkpoint, error) {
+// verifyLog cross-checks the bundle against tiles from f. older are the
+// verified entry checkpoints; like the bundle checkpoint bcp, each one must be
+// an earlier state of this log.
+func verifyLog(ctx context.Context, f Fetcher, policy checkpointPolicy, bcp *Checkpoint, older []*Checkpoint, entries []BundleEntry, leaves [][]byte) (*Checkpoint, error) {
 	raw, err := f.Read(ctx, layout.CheckpointPath)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %s: %w", ErrLogRead, layout.CheckpointPath, err)
@@ -345,14 +400,16 @@ func verifyLog(ctx context.Context, f Fetcher, policy checkpointPolicy, bcp *Che
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrLogRead, err)
 	}
-	var cproof [][]byte
-	if bcp.Size != lcp.Size {
-		if cproof, err = pb.ConsistencyProof(ctx, bcp.Size, lcp.Size); err != nil {
-			return nil, fmt.Errorf("%w: building consistency proof %d -> %d: %w", ErrConsistencyProof, bcp.Size, lcp.Size, err)
+	for _, cp := range append([]*Checkpoint{bcp}, older...) {
+		var cproof [][]byte
+		if cp.Size != lcp.Size {
+			if cproof, err = pb.ConsistencyProof(ctx, cp.Size, lcp.Size); err != nil {
+				return nil, fmt.Errorf("%w: building consistency proof %d -> %d: %w", ErrConsistencyProof, cp.Size, lcp.Size, err)
+			}
 		}
-	}
-	if err := proof.VerifyConsistency(rfc6962.DefaultHasher, bcp.Size, lcp.Size, cproof, bcp.Root, lcp.Root); err != nil {
-		return nil, fmt.Errorf("%w: %d -> %d: %w", ErrConsistencyProof, bcp.Size, lcp.Size, err)
+		if err := proof.VerifyConsistency(rfc6962.DefaultHasher, cp.Size, lcp.Size, cproof, cp.Root, lcp.Root); err != nil {
+			return nil, fmt.Errorf("%w: %d -> %d: %w", ErrConsistencyProof, cp.Size, lcp.Size, err)
+		}
 	}
 	for i, e := range entries {
 		got, err := readLogEntry(ctx, f, e.LogIndex, lcp.Size)

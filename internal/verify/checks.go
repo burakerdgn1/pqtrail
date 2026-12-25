@@ -248,7 +248,7 @@ func fillWitnessCheck(checks []Check, v *Verifier, b *Bundle) {
 }
 
 func fillTrustRootCheck(checks []Check, b *Bundle, root string) {
-	if b.Version != BundleVersionDecisions {
+	if !decisionVersion(b.Version) {
 		setCheck(checks, CheckTrustChain, CheckUnchecked, "", "")
 		return
 	}
@@ -431,7 +431,7 @@ func ReportBundle(ctx context.Context, bundleBytes []byte, f Fetcher, v *Verifie
 	fillSignatureChecks(checks, v, b)
 	fillCheckpointCheck(checks, v, b)
 	fillWitnessCheck(checks, v, b)
-	if b.Version == BundleVersionDecisions {
+	if decisionVersion(b.Version) {
 		setCheck(checks, CheckTrustChain, CheckUnchecked, "", "")
 	}
 	paths := inclusionPaths(v, b)
