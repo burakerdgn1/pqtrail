@@ -4,7 +4,7 @@ pqtrail discovers cryptography in JS/TS source, certificate and key files, allow
 
 ## Status
 
-Status on 2026-12-25. GitHub source is public (`github.com/burakerdgn1/pqtrail`). The latest signed release is v0.8.0; its signed artifacts are on the public release. v0.9.0 is prepared but not yet signed or published: the local build reports `0.9.0-rc1`, and the draft release notes are `docs/release-notes-v0.9.0.md`. F7 (upstream contribution and benchmark) closed on 2026-12-25; its conditions are under Limits. Early development; not for production.
+Status on 2026-12-25. GitHub source is public (`github.com/burakerdgn1/pqtrail`). The latest signed release is v0.9.0 (2026-12-25); its signed artifacts are on the public release, and its release notes are `docs/release-notes-v0.9.0.md`. The signed artifacts of v0.8.0 stay on their own release. F7 (upstream contribution and benchmark) closed on 2026-12-25; its conditions are under Limits. Early development; not for production.
 
 | Component | Status | Measurement / note |
 |---|---|---|
@@ -13,7 +13,7 @@ Status on 2026-12-25. GitHub source is public (`github.com/burakerdgn1/pqtrail`)
 | policy | Policy packs work | Sources and editions: see Policy packs. The NIS CG roadmap pack still rests on a secondary source. Unverified points: each pack's `UNVERIFIED.md` under `policy/` |
 | evidence | Hybrid signatures, local log, and offline verify work | Release signatures use a local cosign key with `--tlog-upload=false`. Verification uses `--insecure-ignore-tlog`. No Rekor transparency. Provenance is a local record, not SLSA Build L3. Detail: `docs/release.md`, `docs/adr/`, `docs/notes/f1-rapor.md` |
 | server/UI | Server works. The web UI works with its built-in demo keys only | It cannot verify packages from an installation with its own keys. See Limits. Detail: `docs/notes/f4-rapor.md`, `docs/notes/f5-rapor.md` |
-| limits | Early development; not for production. F7 closed on 2026-12-25 | CBOMkit PR https://github.com/cbomkit/cbomkit/pull/467 is open. The maintainer reviewed it on 2026-12-23 and requested changes; they are prepared locally as `tr-02102-1@2026-01.2` and not pushed. A benchmark draft exists and is not published. GitHub source is public. v0.8.0 signed artifacts are on the public release; v0.9.0 is not signed or published yet |
+| limits | Early development; not for production. F7 closed on 2026-12-25 | CBOMkit PR https://github.com/cbomkit/cbomkit/pull/467 is open. The maintainer reviewed it on 2026-12-23 and requested changes; the fixes, in `tr-02102-1@2026-01.2`, were pushed to the pull request and answered on 2026-12-25. A benchmark draft exists and is not published. GitHub source is public. The signed artifacts of v0.8.0 and v0.9.0 are on their public releases |
 
 ## Trying pqtrail
 
@@ -21,7 +21,7 @@ Status on 2026-12-25. GitHub source is public (`github.com/burakerdgn1/pqtrail`)
 
 ## Quick start
 
-Source build. Requires Go >= 1.27 and Node; OPA only for `make check`. Node 16.6 or later follows from the language features and APIs the scanner uses; only Node 22.20.0 was tried. The Makefile installs no tools; `npm ci` and the first `make build` download packages (npm packages, Go modules).
+Source build. Requires Go >= 1.27 and Node; OPA only for `make check`. Node 16.6 or later follows from the language features and APIs the scanner uses; only Node 22.20.0 and, from the linux_arm64 archive, Node 22.23.4 were tried. The Makefile installs no tools; `npm ci` and the first `make build` download packages (npm packages, Go modules).
 
 ```
 npm ci --ignore-scripts --prefix scanners/jsts
@@ -79,9 +79,9 @@ bin/pqtrail scan ... --witness-url http://127.0.0.1:7381 --witness w/witness.vke
 bin/pqtrail verify bundle.json --log L --keys K --witness w/witness.vkey [--max-age 24h]
 ```
 
-## Verify v0.8.0
+## Verify a release
 
-v0.8.0 signed artifacts are on the public GitHub release. GitHub source is public. Download these files from that release into one directory:
+The signed artifacts of v0.8.0 and v0.9.0 are on their public GitHub releases. GitHub source is public. Download these files from one release into one directory:
 
 - platform archives (`*.tar.gz`)
 - matching `.sig` files
@@ -94,12 +94,17 @@ A verifiable release needs a signed GitHub release, provenance, and the project'
 
 Signatures use a local cosign key with `--tlog-upload=false`. Verification uses `--insecure-ignore-tlog`. There is no Rekor transparency. Provenance is a local record, not SLSA Build L3. Detail: `docs/release.md`.
 
-Usage: `scripts/verify-release.sh DIST_DIR COMMIT [COSIGN_PUB [EXPECTED_COSIGN_SHA256]]`. The optional third argument is a public-key path relative to the current working directory, not a name looked up inside `DIST_DIR`. The optional fourth argument is the expected SHA-256 of that key file; the script fails if it differs. For a downloaded v0.8.0 release, COMMIT is the source commit recorded in `provenance.json` (`predicate.buildDefinition.externalParameters.commit`), not the current working-tree HEAD. Do not substitute a different commit hash.
+Usage: `scripts/verify-release.sh DIST_DIR COMMIT [COSIGN_PUB [EXPECTED_COSIGN_SHA256]]`. The optional third argument is a public-key path relative to the current working directory, not a name looked up inside `DIST_DIR`. The optional fourth argument is the expected SHA-256 of that key file; the script fails if it differs. For a downloaded release, COMMIT is the source commit recorded in `provenance.json` (`predicate.buildDefinition.externalParameters.commit`), not the current working-tree HEAD. Do not substitute a different commit hash.
 
 Expected values for v0.8.0:
 
 - source commit: `3c269fe58a53c477f82079a534d619571920b2fb`; `provenance.json` records the short form `3c269fe`
 - SHA-256 of `cosign.pub`: `15a75e9365d9f2b5b2341729641ea35829996abf633e31697b4649bcfaaa1dfa`
+
+Expected values for v0.9.0:
+
+- source commit: the commit of the tag `v0.9.0` in this repository; `provenance.json` records its short form, `git rev-parse --short 'v0.9.0^{commit}'` in a clone prints it
+- SHA-256 of `cosign.pub`: the same as for v0.8.0, `15a75e9365d9f2b5b2341729641ea35829996abf633e31697b4649bcfaaa1dfa`
 
 `cosign.pub` comes from the same download as the files it signs. Without the expected digest, the script shows only that the files match that key, not whose key it is. Take both values from this repository, not from the release page. The two share one GitHub account, so this does not protect against someone who controls that account.
 
@@ -107,9 +112,13 @@ Expected values for v0.8.0:
 # DIST_DIR holds the downloaded v0.8.0 files
 scripts/verify-release.sh DIST_DIR 3c269fe DIST_DIR/cosign.pub \
   15a75e9365d9f2b5b2341729641ea35829996abf633e31697b4649bcfaaa1dfa
+
+# DIST_DIR holds the downloaded v0.9.0 files; run in a clone of this repository
+scripts/verify-release.sh DIST_DIR "$(git rev-parse --short 'v0.9.0^{commit}')" DIST_DIR/cosign.pub \
+  15a75e9365d9f2b5b2341729641ea35829996abf633e31697b4649bcfaaa1dfa
 ```
 
-With `COSIGN_PUB`, the script checks checksums, provenance, and cosign signatures of `*.tar.gz`, `checksums.txt`, and `provenance.json`. It uses `--insecure-ignore-tlog`. It does not schema-check `cbom.json`. After the script succeeds, confirm that `cbom.json` is present and that it is CycloneDX 1.7 from a JS/TS scan, not a Go inventory. The repository copy is `demo/own-cbom-2026-12-19/`.
+With `COSIGN_PUB`, the script checks checksums, provenance, and cosign signatures of `*.tar.gz`, `checksums.txt`, and `provenance.json`. It uses `--insecure-ignore-tlog`. It does not schema-check `cbom.json`. After the script succeeds, confirm that `cbom.json` is present and that it is CycloneDX 1.7 from a JS/TS scan, not a Go inventory. The repository copy of the v0.8.0 one is `demo/own-cbom-2026-12-19/`; the v0.9.0 one was made with `make own-cbom` (see `docs/release.md`, "Own CBOM") from the tagged commit.
 
 Local unsigned snapshot (not a release):
 
@@ -145,7 +154,7 @@ Other measurement notes (Turkish): `docs/notes/olcum-f3.md`, `docs/notes/olcum-f
 - Own CBOM (`demo/own-cbom-2026-12-19/`) is a JS/TS scan of this tree. It is not a Go inventory. Go standard-library calls are absent from that CBOM.
 - Release signing uses a local cosign key and `--tlog-upload=false`. Verification uses `--insecure-ignore-tlog`. There is no Rekor transparency.
 - Provenance is a local record, not SLSA Build L3.
-- F7 closed on 2026-12-25 under its acceptance text as revised that day: the status of the pull request is recorded; a comparative benchmark was made on one corpus with a tool-independent matcher and is kept as an internal draft; it is published only after a question to the cdxgen maintainers. Merging the pull request is not a condition. The benchmark covers pqtrail and cdxgen only: CBOMkit does not scan JS/TS, and RivicQ's scanner was not measured. CBOMkit PR https://github.com/cbomkit/cbomkit/pull/467 is open: the maintainer asked to retarget it to `2.x` (done); on 2026-12-23 the maintainer requested changes; every point was reproduced (`docs/upstream/cbomkit-pr467-repro.md`) and fixed in `tr-02102-1@2026-01.2`, not yet pushed to the pull request. sonar-cryptography: no new issue; comment on existing #521 at https://github.com/cbomkit/sonar-cryptography/issues/521#issuecomment-7881427373. No sonar-cryptography maintainer reply.
+- F7 closed on 2026-12-25 under its acceptance text as revised that day: the status of the pull request is recorded; a comparative benchmark was made on one corpus with a tool-independent matcher and is kept as an internal draft; it is published only after a question to the cdxgen maintainers. Merging the pull request is not a condition. The benchmark covers pqtrail and cdxgen only: CBOMkit does not scan JS/TS, and RivicQ's scanner was not measured. CBOMkit PR https://github.com/cbomkit/cbomkit/pull/467 is open: the maintainer asked to retarget it to `2.x` (done); on 2026-12-23 the maintainer requested changes; every point was reproduced (`docs/upstream/cbomkit-pr467-repro.md`) and fixed in `tr-02102-1@2026-01.2`, pushed to the pull request and answered on 2026-12-25; no new review yet. sonar-cryptography: no new issue; comment on existing #521 at https://github.com/cbomkit/sonar-cryptography/issues/521#issuecomment-7881427373. No sonar-cryptography maintainer reply.
 - Dynamic uses (`eval`, computed module names) may be reported as `unresolved` or missed. See `docs/threat-model.md`.
 - Witness cosignatures, and so the evidence time, are Ed25519 only. They are not post-quantum.
 - Release signatures are ECDSA P-256 only. They are not post-quantum.

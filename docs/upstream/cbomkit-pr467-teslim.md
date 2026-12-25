@@ -1,90 +1,153 @@
-# CBOMkit PR #467: teslim (25.12.2026)
+# CBOMkit PR #467: teslim (25.12.2026, son hâl)
 
-Dışarıya hiçbir şey gönderilmedi: push yok, PR yorumu yok. Bu belge Burak'ın yapacağı adımları ve cevap taslağını taşır.
+Bu belge yazıldığında dışarıya hiçbir şey gönderilmemişti. Gönderim Burak'ın onayından sonra yapıldı; sonuç §6'da.
+
+Ön koşul doğrulandı: public pqtrail `4dd6af5fecc62242b338c01b533f37ee3603e547`, `git status -sb` → `## main...origin/main` (önde ya da geride değil), `policy/tr-02102-1@2026-01.2` public kopyada var.
 
 ## 1. Fark
 
-Fork klonu, dal `tr-02102-1-opa`, taban `origin/2.x` (`dcfc43b`; yerelde `2.x` adlı dal yok). Fork'un son bildiği taban budur, ağdan yenilenmedi.
+Fork klonu `~/Code/cbomkit-pr`, dal `tr-02102-1-opa`, taban `origin/2.x` (`dcfc43b`). Fork'un son bildiği taban budur, ağdan yenilenmedi. Push edilmiş hâl `origin/tr-02102-1-opa` = `fcb5ff5`.
 
 ```
-5726b42 Address review: correct verdicts of the BSI TR-02102-1 policy, add tests and a README   (Signed-off-by: burakerdgn1)
-d9db7df Add a BSI TR-02102-1 (2026-01) OPA compliance policy.                                   (Signed-off-by: burakerdgn1; ağacı fcb5ff5 ile aynı)
+a5c2ea6 Address review: correct verdicts of the BSI TR-02102-1 policy, add tests and a README
+53f02b6 Add a BSI TR-02102-1 (2026-01) OPA compliance policy.   (ağacı fcb5ff5 ile aynı: e1bac07)
 ```
 
 `git diff origin/2.x...tr-02102-1-opa --stat`:
 
 ```
  opa/tr_02102_1/.manifest                        |   14 +
- opa/tr_02102_1/README.md                        |   63 +
+ opa/tr_02102_1/README.md                        |   64 +
  opa/tr_02102_1/policies/tr_02102_1.rego         |   21 +
  opa/tr_02102_1/pqtrail/tr-02102-1/classify.rego | 1919 +++++++++++++++++++++++
  opa/tr_02102_1/pqtrail/tr-02102-1/rules.rego    | 1160 ++++++++++++++
  opa/tr_02102_1/pqtrail_cbomkit/tr_02102_1.rego  |  245 +++
- opa/tr_02102_1_test.rego                        |  265 ++++
- 7 files changed, 3687 insertions(+)
+ opa/tr_02102_1_test.rego                        |  305 ++++
+ 7 files changed, 3728 insertions(+)
 ```
 
-`opa/tr_02102_1/` altındaki altı dosya `bin/pqtrail export cbomkit --policy tr-02102-1@2026-01.2 --date 2026-12-25` çıktısıyla bayt bayt aynıdır. Bu çıktı ayrıca pqtrail'deki `docs/upstream/cbomkit/opa/tr_02102_1` ile de aynıdır; iki dışa aktarım birbirinin aynısıdır. `docs/upstream/cbomkit-tr-02102-1.patch`, `origin/2.x` üzerine temiz uygulanır ve aynı dizini üretir. Elle yazılan tek dosya `opa/tr_02102_1_test.rego`'dur.
+Tam fark: `~/Code/pr467-review-2026-12-25/diff-final.patch` (3770 satır, SHA-256 `380e833a34166b825c94b61aaeaf95dc22b38f274fd0f31409838fb9cb9e1a37`). Boş bir depoya `git apply` ile temiz uygulanır.
 
-Tam fark: `~/Code/pr467-review-2026-12-25/diff.patch`. Aynı dizinde inceleme JSON'ları, yeniden üretim girdileri ve arka uç yanıtları da durur.
+Önceki teslimdeki ikinci commit'e (`5726b42`, push edilmedi) göre değişen yalnız iki dosya:
 
-## 2. Test çıktıları
+```
+ opa/tr_02102_1/README.md |  5 +++--      (pqtrail commit satırı ve dışa aktarma komutu)
+ opa/tr_02102_1_test.rego | 40 ++++++++++ (iki yeni test, Edwards testi sıkılaştı)
+```
 
-- **pqtrail `make check`:** yeşil, 566 s, iki commit'ten önce bir koşu (`scripts/commit-checked.sh`). Korpus eşikleri: precision 1.0000, recall 1.0000 (`--min-precision 0.95 --min-recall 0.90`).
-- **`opa test opa/ -v`, fork:** `PASS: 49/49`. 19'u `policies_test` (upstream, `origin/2.x`'e göre değişmedi), 30'u `policies_tr_02102_1_test`. Düşen test yok.
-- **pqtrail politika testleri:** `opa test policy/tr-02102-1@2026-01.2` 254/254, `@2026-01.1` 214/214.
-- **Örnek CBOM'lar, bulgu sayısı** (ayrıntı: `docs/upstream/cbomkit-pr467-repro.md`):
+Kural kodu değişmedi: `.manifest`, `policies/`, `pqtrail/`, `pqtrail_cbomkit/` `5726b42` ile aynı. `tr-02102-1@2026-01.2` için yeni sürüm gerekmedi.
 
-  | Dosya | | quantum-vulnerable | unknown | na | quantum-safe | toplam | Genel durum |
-  |---|---|---|---|---|---|---|---|
-  | keycloak | önce | 27 | 39 | 5 | 0 | 71 | false |
-  | keycloak | sonra | 24 | 40 | 5 | 0 | 69 | false |
-  | kafka | önce ve sonra | 6 | 6 | 3 | 0 | 15 | false |
-  | flick | önce ve sonra | 1 | 0 | 1 | 0 | 2 | false |
+**README, yayımlanan commit ile.** Public kopyanın yerel bir klonunda (`git clone ~/Code/pqtrail-public`, `4dd6af5`; public kopyaya yazılmadı) `go build` ve README'deki komut yazıldığı gibi:
 
-- **Madde 12, süre:** `opa bench`, Keycloak örneği, OPA 1.23.2, Apple silikon. Ortanca süre 228–232 ms'den 146–147 ms'ye indi (oran 0,63). Ham bench çıktıları saklanmadı. R2'nin yük altındaki (load average 17) koşusu 241→197 ve 267→172 ms verdi. Kazanç tekrarlandı, oran yüke göre değişiyor.
+```sh
+bin/pqtrail export cbomkit --policy tr-02102-1@2026-01.2 --date 2026-12-25 \
+  --source-commit 4dd6af5fecc62242b338c01b533f37ee3603e547 --out "$OUT"
+diff -r "$OUT" ~/Code/cbomkit-pr/opa/tr_02102_1
+```
 
-Koşulmayanlar: CBOMkit'in Java testleri (bağımlılıkları ağ ister) ve `2.x` dalından derlenmiş arka uç. Arka uç denemesi resmi 2.5.0 imajıyladır; OPA yerine OPA'nın Go kütüphanesini kullanan küçük bir sunucu koştu.
+Yeni README konmadan önce `diff -r` yalnız `README.md` farkını verdi. Konduktan sonra fark yok. `npm ci` ve `make build`'in tarayıcı adımı koşulmadı; dışa aktarma yalnız Go ikilisini kullanır.
 
-## 3. Senin adımların
+pqtrail'deki kopya (`docs/upstream/cbomkit/opa/tr_02102_1`, `docs/upstream/cbomkit-tr-02102-1.patch`) commit'siz README'yi taşımaya devam eder; bu oturumda değiştirilmedi. Fork ile arasındaki tek fark README'dir. `TestUpstreamTR021021BundleMatchesExport` commit'i README'den okuduğu için iki hâl de kendi içinde tutarlıdır.
 
-**Önce pqtrail yayını.** Herkese açık pqtrail deposunda `tr-02102-1@2026-01.2` ve yeni dışa aktarıcı yok. Yayımdan önce push edilirse README'deki komut bakımcıda çalışmaz ve README commit satırı "not recorded at export" der.
+Yedek: eski ikinci commit `backup-pre-dco-name-2026-12-25` dalında (`5726b42`, yalnız yerel).
 
-1. pqtrail'i her zamanki yolla yayımla (`scripts/export-public.sh`, sonra kendi push'un).
-2. Yayımlanan commit ile yeniden dışa aktar. Yalnız README değişir:
+## 2. Testler
 
-   ```sh
-   cd ~/Code/pqtrail-public && npm ci --ignore-scripts --prefix scanners/jsts && make build
-   C=$(git rev-parse HEAD)
-   OUT=$(mktemp -d)/bundle
-   bin/pqtrail export cbomkit --policy tr-02102-1@2026-01.2 --date 2026-12-25 --source-commit "$C" --out "$OUT"
-   diff -r "$OUT" ~/Code/cbomkit-pr/opa/tr_02102_1      # yalnız README.md farklı olmalı
-   cp "$OUT/README.md" ~/Code/cbomkit-pr/opa/tr_02102_1/README.md
-   cd ~/Code/cbomkit-pr && opa test opa/ && git add opa/tr_02102_1/README.md && git commit --amend --no-edit
-   ```
+**Eklenen testler.** Her biri önce eski ya da bozulmuş kodda düştü, sonra geçti.
 
-3. Push:
+| Test | Yer | Önce düşen |
+|---|---|---|
+| `test_components_with_an_empty_bom_ref_do_not_share_a_result` | fork, `opa/tr_02102_1_test.rego` | `fcb5ff5` demetinde FAIL |
+| `test_components_with_a_duplicated_bom_ref_are_evaluated_apart` | fork | `fcb5ff5` demetinde FAIL |
+| `test_scanner_spelling_of_the_edwards_curves` (sıkılaştı) | fork | Bulgusuz demette eski hâli PASS, yenisi FAIL |
+| `TestEmptyBomRef` | pqtrail, `internal/export/cbomkit/bomref_test.go` | Boş `bom-ref`'i kimlik sayan bağdaştırıcı bozmasında FAIL |
+| `TestDuplicateBomRef` | pqtrail | Paylaşılan `bom-ref`'i kimlik sayan bozmada FAIL (sonuçlar `unknown`) |
 
-   ```sh
-   git -C ~/Code/cbomkit-pr push --force-with-lease origin tr-02102-1-opa
-   ```
+Edwards testi artık iki yazımın eşitliğine ek olarak her yazımda üç bulguyu ve kural kümesini (`TR02102-1-CLASSIC-SIG`, `TR02102-1-EC-PARAMS`, `TR02102-1-EDDSA-NOT-LISTED`, hepsi `quantum-vulnerable`) ister. Hiçbir doğrulama kaldırılmadı.
 
-   Force gerekir, çünkü DCO için `fcb5ff5` commit'i `Signed-off-by` satırıyla yeniden yazıldı ve hash'i değişti. İçeriği aynıdır.
+Go testleri iki sürümü de dener: `tr-02102-1@2026-01` ve `@2026-01.2`. Boş durumda biri yalnız tek bir boş `bom-ref`'tir: iki boş `bom-ref` zaten yinelenen sayılır, bozmayı tek başına o yakalar.
 
-4. Aşağıdaki cevapta köşeli parantezli yerleri doldur ya da sil, sonra gönder.
+**Sonuçlar.**
 
-Bakman gereken iki şey:
+- **`opa test opa/ -v`, fork:** `PASS: 51/51`. 19'u `policies_test` (upstream, `origin/2.x`'e göre değişmedi), 32'si `policies_tr_02102_1_test`. Çıktı: `~/Code/pr467-review-2026-12-25/opa-test-final.txt`.
+- **pqtrail `make check`:** yeşil, 419 s (`c9aa130`, `scripts/commit-checked.sh`). Önceki koşu kırmızıydı: `cmd/pqtrail-wasm` makine yükü altında (load average 42) 10 dakikalık paket sınırını aştı, tek başına 354 s'de geçti; commit atılmadı, sınır değişmedi.
+- **Örnek CBOM'lar:** kural kodu değişmediği için önceki teslimdeki sayılar geçerli (`docs/upstream/cbomkit-pr467-repro.md`): keycloak 27/39/5/0 → 24/40/5/0, kafka ve flick aynı, hepsinde genel durum `false`.
+- **Madde 12, süre:** önceki teslimdeki gibi: `opa bench`, Keycloak örneği, OPA 1.23.2, ortanca 228–232 ms → 146–147 ms; yük altında 241→197 ve 267→172 ms. Ham bench çıktıları saklanmadı.
 
-- İmza satırı `git config`'teki adla yazıldı: `burakerdgn1`. DCO metni gerçek ad bekleyebilir; istersen adı değiştirip iki commit'i yeniden imzala.
-- İkinci commit `Co-Authored-By: Claude Opus 5.6` satırı taşır. İstemezsen `git commit --amend` ile çıkar. Cevaptaki açıklık satırına vereceğin kararla tutarlı olsun.
+Koşulmayanlar: CBOMkit'in Java testleri ve `2.x` dalından derlenmiş arka uç.
 
-## 4. PR cevap taslağı (İngilizce)
+## 3. Commit'ler ve imzalar
+
+Ad Burak'ın kararıyla `Burak Erdoğan`; e-posta aynı. Global `git config` değişmedi; yalnız bu iş için `-c user.name="Burak Erdoğan"` kullanıldı. Yazar ve committer ikisi de yeni ad. Eski `Signed-off-by: burakerdgn1` satırı iki commit'te de yok.
+
+`git log --format='%h %an <%ae>%n%(trailers)' origin/2.x..`:
+
+```
+a5c2ea69b Burak Erdoğan <burakerdogan749@gmail.com>
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Signed-off-by: Burak Erdoğan <burakerdogan749@gmail.com>
+
+53f02b6f2 Burak Erdoğan <burakerdogan749@gmail.com>
+Signed-off-by: Burak Erdoğan <burakerdogan749@gmail.com>
+```
+
+Commit yapısı: iki commit. İnceleme düzeltmeleri, yeni testler ve yeni README tek "Address review" commit'inde. Üçüncü bir commit'e bölünmedi, çünkü önceki ikinci commit hiç push edilmedi; bakımcı inceleme cevabını tek bir commit'te görür. Mesajda iki satır güncellendi: `bom-ref` maddesi eksik, boş ve yinelenen durumu sayar; README satırı pqtrail commit'ini de anar.
+
+## 4. Gönderim
+
+Tek push komutu:
+
+```sh
+git -C ~/Code/cbomkit-pr push --force-with-lease origin tr-02102-1-opa
+```
+
+Force gerekir: `origin/tr-02102-1-opa` (`fcb5ff5`) imzasız commit'tir, yerine `53f02b6` gelir (aynı ağaç).
+
+Gönderim sırası:
+
+1. push;
+2. genel cevap (§5);
+3. satır içi cevaplar (§5), her biri ilgili inceleme yorumunun altına;
+4. "Re-request review" (`n1ckl0sk0rtge`).
+
+Cevap dosyaları: `~/Code/pr467-review-2026-12-25/replies/` (`general.md`, `inline-01.md` … `inline-12.md`), bu belgedeki metinden üretildi. Yorum kimlikleri `~/Code/pr467-review-2026-12-25/comments.json`'dan:
+
+| Madde | Yorum kimliği | Dosya ve satır |
+|---|---|---|
+| 1 | 5032425846 | `pqtrail_cbomkit/tr_02102_1.rego:47` |
+| 2 | 5032425852 | `pqtrail/tr-02102-1/classify.rego:222` |
+| 3 | 5032425864 | `classify.rego:453` |
+| 4 | 5032425869 | `pqtrail_cbomkit/tr_02102_1.rego:94` |
+| 5 | 5032425876 | `classify.rego:130` |
+| 6 | 5032425884 | `classify.rego:170` |
+| 7 | 5032425891 | `classify.rego:404` |
+| 8 | 5032425894 | `classify.rego:844` |
+| 9 | 5032425901 | `classify.rego:1022` |
+| 10 | 5032425907 | `.manifest:11` |
+| 11 | 5032425913 | `pqtrail_cbomkit/tr_02102_1.rego:83` |
+| 12 | 5032425922 | `policies/tr_02102_1.rego:14` |
+
+Satır içi cevap komutu: `gh api -X POST repos/cbomkit/cbomkit/pulls/467/comments/<kimlik>/replies -F body=@<dosya>`. `-f` (raw field) `@dosya`'yı okumaz, metni olduğu gibi gönderir; dosyadan okumak için `-F` gerekir.
+
+**DCO yedek komutu.** Push'tan sonra DCO denetimi `Co-Authored-By` satırı yüzünden düşerse, yalnız Burak'ın kararıyla:
+
+```sh
+cd ~/Code/cbomkit-pr \
+  && git log -1 --format=%B | grep -v '^Co-Authored-By: Claude Opus 5.6' \
+     | git -c user.name="Burak Erdoğan" commit --amend -F - \
+  && git log --format='%h %an <%ae>%n%(trailers)' origin/2.x.. \
+  && git push --force-with-lease origin tr-02102-1-opa
+```
+
+Ağaç ve `Signed-off-by` satırı aynı kalır, yalnız ikinci commit'in hash'i değişir. Açıklık satırı genel cevapta kalır.
+
+## 5. PR cevabı (İngilizce, son hâl)
 
 ### General reply
 
 > Thanks for the detailed review. I reproduced every point against `fcb5ff5` before changing anything, with `opa eval` and through the CBOMkit 2.5.0 backend image. All of them were correct. For the backend runs, a small server built on OPA's Go library stood in for the OPA server.
 >
-> The fixes are in pqtrail. The bundle is regenerated from policy version `tr-02102-1@2026-01.2` with evaluation date 2026-12-25; no generated file was edited by hand. `opa/tr_02102_1_test.rego` holds regression tests against `data.policies.tr_02102_1.findings`. `opa test opa/` now runs both policies: your 19 tests, unchanged, and 30 test results for this bundle.
+> The fixes are in pqtrail. The bundle is regenerated from policy version `tr-02102-1@2026-01.2` with evaluation date 2026-12-25; no generated file was edited by hand. `opa/tr_02102_1_test.rego` holds regression tests against `data.policies.tr_02102_1.findings`. `opa test opa/` now runs both policies: your 19 tests, unchanged, and 32 test results for this bundle.
 >
 > One rule changed on purpose apart from your points: the end date for DSA is now 2029-12-31 instead of 2028-12-31. TR-02102-1 says "only recommended until 2029" (Remark 5.5, footnotes to Tables 5.3 and 1.1), while its version history says "from 2029". The companion document TR-02102-2 defines such years as "until the end of the year stated" (Section 3.1.1). I follow that reading. BSI has not confirmed it.
 >
@@ -94,15 +157,15 @@ Bakman gereken iki şey:
 >
 > I did not run the Java test suite or a backend built from `2.x`.
 >
-> `[[BURAK: CEL/3.x takip PR'ı için cevabını buraya yaz]]`
+> Thanks for the pointer to `cbomkit eval` and `quantum_safe.yaml`. I'd like to keep this PR to the 2.x OPA bundle. I'm open to a CEL version for 3.x as a separate PR against `main` once this one is settled, but I can't commit to a timeline yet.
 >
-> `[[İSTEĞE BAĞLI: "This contribution was developed with AI coding agents and reviewed by me before submission."]]`
+> This contribution was developed with AI coding agents and reviewed by me before submission.
 
 ### Inline replies
 
 **1. `pqtrail_cbomkit/tr_02102_1.rego:47` (missing `bom-ref`)**
 
-> Reproduced. An asset whose `bom-ref` is missing, empty or duplicated now gets its own key from its position in the CBOM, such as `pqtrail-location:/components/1`. In your example TLS stays `unknown`, ML-KEM-768 is `quantum-safe`, and the check fails. A finding that matches no asset is reported as `unknown`, not dropped. If the CBOM has no `bom-ref`, the finding carries the position key, so CBOMkit cannot attach it to a component, but it counts for the overall status. Assets that share a `bom-ref` are evaluated separately, but their findings are reported under that shared `bom-ref`. Tests: `test_components_without_bom_ref_do_not_share_a_result`, `test_tls_without_bom_ref_is_unknown`, `test_bom_ref_does_not_change_the_results`. They cover a missing `bom-ref`; the empty and duplicated cases go through the same code and have no separate test.
+> Reproduced. An asset whose `bom-ref` is missing, empty or duplicated now gets its own key from its position in the CBOM, such as `pqtrail-location:/components/1`. In your example TLS stays `unknown`, ML-KEM-768 is `quantum-safe`, and the check fails. A finding that matches no asset is reported as `unknown`, not dropped. If the CBOM has no `bom-ref`, the finding carries the position key, so CBOMkit cannot attach it to a component, but it counts for the overall status. Assets that share a `bom-ref` are evaluated separately, but their findings are reported under that shared `bom-ref`. Tests: `test_components_without_bom_ref_do_not_share_a_result`, `test_tls_without_bom_ref_is_unknown`, `test_bom_ref_does_not_change_the_results`, `test_components_with_an_empty_bom_ref_do_not_share_a_result`, `test_components_with_a_duplicated_bom_ref_are_evaluated_apart`.
 
 **2. `classify.rego:222` (contradictory primitive or OID)**
 
@@ -118,7 +181,7 @@ Bakman gereken iki şey:
 
 **5. `classify.rego:130` (Edwards curve names)**
 
-> Reproduced. `Edwards25519` and `Edwards448` are in the alias table and give the same findings as `Ed25519` and `Ed448`. Tests: `test_scanner_spelling_of_the_edwards_curves`, `test_keycloak_shaped_cbom`.
+> Reproduced. `Edwards25519` and `Edwards448` are in the alias table and give the same findings as `Ed25519` and `Ed448`. Tests: `test_scanner_spelling_of_the_edwards_curves`, which also checks that each spelling gives the three expected findings, and `test_keycloak_shaped_cbom`.
 
 **6. `classify.rego:170` (hybrid roles)**
 
@@ -138,7 +201,7 @@ Bakman gereken iki şey:
 
 **10. `.manifest:11` (README)**
 
-> Added as `opa/tr_02102_1/README.md`. The exporter writes it, so it stays in step with the bundle. It has the pqtrail URL, the pinned revision, the license, the export and check commands, the reason for the fixed evaluation date, and the notes on loading the whole directory and on CycloneDX 1.6.
+> Added as `opa/tr_02102_1/README.md`. The exporter writes it, so it stays in step with the bundle. It has the pqtrail URL, the pinned revision (pqtrail commit `4dd6af5fecc62242b338c01b533f37ee3603e547` and the policy digest), the license, the export and check commands, the reason for the fixed evaluation date, and the notes on loading the whole directory and on CycloneDX 1.6.
 
 **11. `pqtrail_cbomkit/tr_02102_1.rego:83` (lone `NOT-COVERED`)**
 
@@ -147,3 +210,30 @@ Bakman gereken iki şey:
 **12. `policies/tr_02102_1.rego:14` (one evaluation)**
 
 > Done. The findings are evaluated once and used for both the output and the per-asset decision. On the Keycloak example the median `opa bench` time went from about 231 ms to 146 ms on my machine (OPA 1.23.2). On a busier machine the gain was smaller, 241 to 197 ms. The new classification checks take back part of the gain.
+
+## 6. Gönderim sonucu (25.12.2026, Burak'ın onayıyla)
+
+1. **Push:** `git push --force-with-lease origin tr-02102-1-opa` → `fcb5ff5...a5c2ea6 (forced update)`.
+2. **Genel cevap:** `gh pr comment 467 -R cbomkit/cbomkit --body-file replies/general.md` → gönderildi.
+3. **Satır içi cevaplar:** 12/12 gönderildi. GitHub'dan geri okundu: her inceleme yorumunun altında tek cevap var, metni dosyayla aynı.
+
+   | Madde | Yorum | Cevap |
+   |---|---|---|
+   | 1 | 5032425846 | 5055227067 |
+   | 2 | 5032425852 | 5055227148 |
+   | 3 | 5032425864 | 5055227222 |
+   | 4 | 5032425869 | 5055227296 |
+   | 5 | 5032425876 | 5055227392 |
+   | 6 | 5032425884 | 5055227572 |
+   | 7 | 5032425891 | 5055227698 |
+   | 8 | 5032425894 | 5055227819 |
+   | 9 | 5032425901 | 5055228035 |
+   | 10 | 5032425907 | 5055228150 |
+   | 11 | 5032425913 | 5055228245 |
+   | 12 | 5032425922 | 5055228321 |
+
+4. **Yeniden inceleme isteği düştü:** `gh api -X POST repos/cbomkit/cbomkit/pulls/467/requested_reviewers -f 'reviewers[]=n1ckl0sk0rtge'` → `HTTP 404 Not Found`. Hesabın depoda push yetkisi yok (izin sorgusu 403 verdi); API'nin bu isteği yetkisiz hesaba 404 ile reddettiği varsayılıyor, doğrulanmadı. Başka bir yol denenmedi. PR sayfasındaki "Re-request review" düğmesi Burak'a kaldı (`docs/notes/insan-gerekli.md`).
+
+Gönderimden sonra `gh pr view 467 -R cbomkit/cbomkit --json headRefOid,statusCheckRollup`: `headRefOid` `a5c2ea69b2e172c5885849aec50ce180649c14ef`, DCO denetimi `SUCCESS` (`Co-Authored-By` satırıyla). §4'teki DCO yedek komutu gerekmedi. `reviewRequests` boş.
+
+GitHub yanıtları: `~/Code/pr467-review-2026-12-25/replies/sent/all-comments.json`. Aynı dizindeki `inline-NN.json` dosyaları bozuk (zsh `echo`'su JSON'daki `\n`'i satır sonuna çevirdi); kaynak olarak `all-comments.json` geçerli.

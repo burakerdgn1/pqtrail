@@ -19,7 +19,7 @@ The full list is in the README under "Limits".
 | Tool | Version | Needed for |
 |---|---|---|
 | Go | 1.27 or later | the build |
-| Node | 16.6 or later by the language features and APIs the scanner uses; tried only with 22.20.0 | the scanner |
+| Node | 16.6 or later by the language features and APIs the scanner uses; tried only with 22.20.0 and 22.23.4 | the scanner |
 | npm | the one that comes with Node | the scanner's dependencies |
 | Python 3 | any | `make demo` and section 6 |
 | OPA | not needed for the trial | only `make check`; tested with 1.23.2. The policy engine is built into pqtrail |
@@ -44,7 +44,7 @@ commit
 
 ### The v0.8.0 binary
 
-The v0.9.0 archives, which are not published yet, contain the scanner's `typescript` package and need only Node. The v0.8.0 archives are the signed ones on the GitHub release; the README section "Verify v0.8.0" says how to check them. For this trial they have three limits:
+The signed v0.9.0 archives on the GitHub release contain the scanner's `typescript` package and need only Node; the README section "Verify a release" says how to check them, and the limits below do not apply to them. The older v0.8.0 archives, also signed, have three limits for this trial:
 
 - The archive does not contain the scanner's `typescript` package, so `pqtrail scan` stops with `Cannot find package 'typescript'`. In the unpacked directory, `npm install --ignore-scripts --prefix scanners/jsts typescript@6.0.3` adds it.
 - v0.8.0 does not know the profile `de-finance@2027-01`. Use `de-finance@2026-12` with it.
